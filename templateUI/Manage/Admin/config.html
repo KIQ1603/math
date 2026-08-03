@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathLearn | Cài đặt hệ thống</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['IBM Plex Sans', 'sans-serif'],
+                    display: ['Space Grotesk', 'sans-serif'],
+                    mono: ['IBM Plex Mono', 'monospace'],
+                },
+                colors: {
+                    dark: { bg: '#0f172a', card: '#1e293b', border: '#334155' },
+                    primary: { DEFAULT: '#4F46E5', dark: '#818CF8' },
+                    accent: '#22D3EE',
+                }
+            }
+        }
+    }
+</script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    body { font-family: 'IBM Plex Sans', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-num { font-family: 'IBM Plex Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .sider-transition { transition: width 0.3s cubic-bezier(0.2, 0, 0, 1); }
+    .menu-text { transition: opacity 0.2s, width 0.2s; white-space: nowrap; overflow: hidden; }
+
+    .ant-input, .ant-select, .ant-textarea {
+        border: 1px solid #d9d9d9; border-radius: 8px; transition: all 0.2s; width: 100%;
+        padding: 8px 12px; font-size: 14px; outline: none; background-color: transparent;
+    }
+    .ant-input:focus, .ant-select:focus, .ant-textarea:focus {
+        border-color: #4F46E5; box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+    }
+    .dark .ant-input, .dark .ant-select, .dark .ant-textarea {
+        border-color: #475569; color: #f1f5f9; background-color: #1e293b;
+    }
+    .dark .ant-input:focus, .dark .ant-select:focus, .dark .ant-textarea:focus {
+        border-color: #818CF8; box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2);
+    }
+
+    .toggle-checkbox:checked { right: 0; border-color: #4F46E5; }
+    .toggle-checkbox:checked + .toggle-label { background-color: #4F46E5; }
+    .dark .toggle-checkbox:checked { border-color: #818CF8; }
+    .dark .toggle-checkbox:checked + .toggle-label { background-color: #818CF8; }
+
+    .setting-tab.active { background-color: #e0e7ff; color: #4f46e5; font-weight: 700; border-right: 3px solid #4f46e5; }
+    .dark .setting-tab.active { background-color: #312e81; color: #818cf8; border-right-color: #818cf8; }
+</style>
+</head>
+<body class="bg-[#f4f7fe] dark:bg-dark-bg text-slate-800 dark:text-slate-200 antialiased h-screen overflow-hidden flex transition-colors duration-300">
+
+    <aside id="sider" class="bg-white dark:bg-dark-card border-r border-slate-200 dark:border-dark-border flex flex-col h-full sider-transition w-64 flex-shrink-0 z-20 relative transition-colors duration-300">
+        <div class="h-16 flex items-center justify-center gap-3 border-b border-slate-200 dark:border-dark-border px-4 overflow-hidden whitespace-nowrap">
+            <iconify-icon icon="solar:shield-keyhole-bold" class="text-2xl text-primary dark:text-primary-dark flex-shrink-0"></iconify-icon>
+            <span class="font-display font-bold text-lg tracking-tight menu-text text-slate-900 dark:text-white">MATH<span class="text-primary dark:text-primary-dark">LEARN</span></span>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <a href="dashboard.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:widget-5-bold" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tổng quan</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Cấu hình &amp; Chương trình học</p>
+            <a href="config.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:settings-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Cấu hình hệ thống</span>
+            </a>
+            <a href="curriculumtree.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:sitemap-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Khung chương trình</span>
+            </a>
+            <a href="managecurriculum.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:book-bookmark-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài học theo chương</span>
+            </a>
+            <a href="managelookup.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:list-check-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Danh mục (mức độ/loại đề...)</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Ngân hàng câu hỏi &amp; Đề thi</p>
+            <a href="createquestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:pen-new-square-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo câu hỏi hệ thống</span>
+            </a>
+            <a href="managequestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-text-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Ngân hàng câu hỏi</span>
+            </a>
+            <a href="createexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo đề thi hệ thống</span>
+            </a>
+            <a href="manageexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-list-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Kho đề thi hệ thống</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Kinh doanh</p>
+            <a href="manageplan.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:crown-star-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói thành viên</span>
+            </a>
+            <a href="managecoupon.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:ticket-sale-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Mã giảm giá</span>
+            </a>
+            <a href="managesubcription.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:refresh-circle-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói của người dùng</span>
+            </a>
+            <a href="managetransaction.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:wallet-money-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Giao dịch</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Vận hành</p>
+            <a href="manageuser.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:users-group-rounded-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Người dùng</span>
+            </a>
+            <a href="managenotifi.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:bell-bing-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Thông báo</span>
+            </a>
+            <a href="manageblog.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài viết Blog</span>
+            </a>
+            <a href="managereport.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:shield-warning-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Báo cáo vi phạm</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Analytics</p>
+            <a href="manageanalytics.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:graph-new-up-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Lượt truy cập</span>
+            </a>
+        </nav>
+        <button onclick="toggleSider()" class="h-12 border-t border-slate-200 dark:border-dark-border flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+            <iconify-icon icon="solar:double-alt-arrow-left-linear" id="sider-icon" class="text-xl transition-transform"></iconify-icon>
+        </button>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-white dark:bg-dark-card border-b border-slate-200 dark:border-dark-border flex items-center justify-between px-4 sm:px-6 z-10 flex-shrink-0 transition-colors duration-300">
+            <div class="flex items-center gap-4 w-full max-w-md">
+                <button class="md:hidden text-slate-500 hover:text-primary text-xl"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon></button>
+                <div class="relative w-full hidden sm:block">
+                    <iconify-icon icon="solar:magnifer-linear" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></iconify-icon>
+                    <input type="text" placeholder="Tìm kiếm hệ thống..." class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/50 text-slate-700 dark:text-slate-200 transition-colors">
+                </div>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-5">
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-primary dark:hover:text-primary-dark transition-colors text-xl flex items-center"><iconify-icon icon="solar:moon-linear" id="theme-icon"></iconify-icon></button>
+                <button class="relative text-slate-500 hover:text-primary dark:hover:text-primary-dark transition-colors text-xl flex items-center">
+                    <iconify-icon icon="solar:bell-bing-linear"></iconify-icon>
+                    <span class="absolute top-0 right-0.5 w-2 h-2 bg-emerald-500 rounded-full border-2 border-white dark:border-dark-card"></span>
+                </button>
+                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <img id="admin-avatar" src="https://ui-avatars.com/api/?name=Admin&background=4f46e5&color=fff" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700">
+                    <span id="admin-name" class="hidden sm:block text-sm font-bold text-slate-700 dark:text-slate-200">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc] dark:bg-[#0f172a]">
+
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
+                <span>Admin</span><iconify-icon icon="solar:alt-arrow-right-linear" class="text-[10px]"></iconify-icon>
+                <span class="text-primary dark:text-primary-dark font-bold">Cấu hình hệ thống</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <h1 class="font-display text-xl font-bold text-slate-800 dark:text-white">Cài đặt hệ thống</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Quản lý thông tin website, kết nối thanh toán, cấu hình Email/SMTP và bảo mật.</p>
+                </div>
+                <button onclick="saveSettings()" class="bg-primary hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm">
+                    <iconify-icon icon="solar:disk-bold"></iconify-icon> Lưu tất cả thay đổi
+                </button>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-64 flex-shrink-0 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl overflow-hidden h-fit">
+                    <ul class="flex flex-col">
+                        <li><button onclick="switchTab('brand', this)" class="setting-tab active w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3 border-b border-slate-100 dark:border-slate-700/50"><iconify-icon icon="solar:global-bold" class="text-lg"></iconify-icon> Thương hiệu</button></li>
+                        <li><button onclick="switchTab('contact', this)" class="setting-tab w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3 border-b border-slate-100 dark:border-slate-700/50"><iconify-icon icon="solar:phone-bold" class="text-lg"></iconify-icon> Liên hệ</button></li>
+                        <li><button onclick="switchTab('payment', this)" class="setting-tab w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3 border-b border-slate-100 dark:border-slate-700/50"><iconify-icon icon="solar:card-2-bold" class="text-lg"></iconify-icon> Thanh toán</button></li>
+                        <li><button onclick="switchTab('smtp', this)" class="setting-tab w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3 border-b border-slate-100 dark:border-slate-700/50"><iconify-icon icon="solar:letter-bold" class="text-lg"></iconify-icon> Email (SMTP)</button></li>
+                        <li><button onclick="switchTab('security', this)" class="setting-tab w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3"><iconify-icon icon="solar:shield-keyhole-bold" class="text-lg"></iconify-icon> Bảo mật</button></li>
+                    </ul>
+                </div>
+
+                <div class="flex-1">
+
+                    <!-- TAB: THƯƠNG HIỆU -->
+                    <div id="tab-brand" class="setting-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 space-y-6 block">
+                        <div>
+                            <h2 class="font-display text-base font-bold text-slate-800 dark:text-white mb-1">Thông tin thương hiệu</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Tên, khẩu hiệu, logo và favicon hiển thị trên toàn hệ thống.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Tên Website / Thương hiệu <span class="text-red-500">*</span></label>
+                                <input type="text" class="ant-input bg-slate-50 dark:bg-dark-bg font-bold" value="MathLearn - SpeedUp Math">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Khẩu hiệu (Slogan)</label>
+                                <input type="text" class="ant-input bg-slate-50 dark:bg-dark-bg" value="Nền tảng học Toán thông minh">
+                            </div>
+                        </div>
+                        <div class="border-t border-slate-100 dark:border-slate-700/50 pt-5 mt-5">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-3 uppercase tracking-wider">Logo &amp; Nhận diện thương hiệu</label>
+                            <div class="flex flex-wrap gap-6">
+                                <div>
+                                    <p class="text-xs text-slate-500 mb-2 font-medium">Logo chính (Ngang)</p>
+                                    <div class="w-48 h-20 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl flex items-center justify-center bg-slate-50 dark:bg-slate-800/50 hover:border-primary transition-colors cursor-pointer group relative overflow-hidden">
+                                        <span class="font-display font-black text-lg text-primary">MATHLEARN</span>
+                                        <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><span class="text-white text-xs font-bold">Thay đổi</span></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-500 mb-2 font-medium">Favicon (Hình vuông)</p>
+                                    <div class="w-20 h-20 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl flex items-center justify-center bg-slate-50 dark:bg-slate-800/50 hover:border-primary transition-colors cursor-pointer group relative overflow-hidden">
+                                        <iconify-icon icon="solar:shield-keyhole-bold" class="text-3xl text-primary"></iconify-icon>
+                                        <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><iconify-icon icon="solar:upload-bold" class="text-white text-xl"></iconify-icon></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: LIÊN HỆ -->
+                    <div id="tab-contact" class="setting-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 space-y-6 hidden">
+                        <div>
+                            <h2 class="font-display text-base font-bold text-slate-800 dark:text-white mb-1">Thông tin liên hệ</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Hiển thị ở trang liên hệ và email hỗ trợ học sinh/giáo viên.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Email hỗ trợ <span class="text-red-500">*</span></label>
+                                <input type="email" class="ant-input bg-slate-50 dark:bg-dark-bg" value="support@mathlearn.vn">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Hotline</label>
+                                <input type="text" class="ant-input bg-slate-50 dark:bg-dark-bg" value="1900 8888">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Địa chỉ trụ sở</label>
+                                <input type="text" class="ant-input bg-slate-50 dark:bg-dark-bg" value="Khu Công nghệ cao Hòa Lạc, TP Thủ Đức, Hà Nội">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: THANH TOÁN -->
+                    <div id="tab-payment" class="setting-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 space-y-6 hidden">
+                        <div>
+                            <h2 class="font-display text-base font-bold text-slate-800 dark:text-white mb-1">Cổng thanh toán</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Bật/tắt và nhập API key cho từng payment_methods (bảng payment_methods).</p>
+                        </div>
+
+                        <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded bg-white shadow-sm flex items-center justify-center text-blue-600 font-black font-num text-xs">VNP</div>
+                                    <div><h3 class="font-bold text-slate-800 dark:text-white">VNPAY</h3><p class="text-xs text-slate-500">Thẻ ATM nội địa &amp; QR Code</p></div>
+                                </div>
+                                <div class="relative inline-block w-10 align-middle select-none">
+                                    <input type="checkbox" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 dark:border-slate-500 z-10 transition-all"/>
+                                    <label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 dark:bg-slate-600 cursor-pointer"></label>
+                                </div>
+                            </div>
+                            <div class="p-5 space-y-4">
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">TmnCode</label><input type="text" class="ant-input font-num text-sm" value="MATHLEARN_VNP"></div>
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">HashSecret</label><input type="password" class="ant-input font-num text-sm" value="HJD8923H8923DH892D23H8D92"></div>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded bg-[#a50064] shadow-sm flex items-center justify-center text-white font-black font-num text-xs">Mo</div>
+                                    <div><h3 class="font-bold text-slate-800 dark:text-white">MoMo</h3><p class="text-xs text-slate-500">Ví điện tử MoMo</p></div>
+                                </div>
+                                <div class="relative inline-block w-10 align-middle select-none">
+                                    <input type="checkbox" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 dark:border-slate-500 z-10 transition-all"/>
+                                    <label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 dark:bg-slate-600 cursor-pointer"></label>
+                                </div>
+                            </div>
+                            <div class="p-5 space-y-4">
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">Partner Code</label><input type="text" class="ant-input font-num text-sm" placeholder="Chưa thiết lập"></div>
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">Secret Key</label><input type="password" class="ant-input font-num text-sm" placeholder="Chưa thiết lập"></div>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded bg-[#0068ff] shadow-sm flex items-center justify-center text-white font-black font-num text-xs">Za</div>
+                                    <div><h3 class="font-bold text-slate-800 dark:text-white">ZaloPay</h3><p class="text-xs text-slate-500">Ví điện tử ZaloPay</p></div>
+                                </div>
+                                <div class="relative inline-block w-10 align-middle select-none">
+                                    <input type="checkbox" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 dark:border-slate-500 z-10 transition-all"/>
+                                    <label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 dark:bg-slate-600 cursor-pointer"></label>
+                                </div>
+                            </div>
+                            <div class="p-5 space-y-4">
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">App ID</label><input type="text" class="ant-input font-num text-sm" placeholder="Chưa thiết lập"></div>
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">Key1 / Key2</label><input type="password" class="ant-input font-num text-sm" placeholder="Chưa thiết lập"></div>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-4 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded bg-emerald-600 shadow-sm flex items-center justify-center text-white font-black font-num text-xs">BT</div>
+                                    <div><h3 class="font-bold text-slate-800 dark:text-white">Chuyển khoản ngân hàng</h3><p class="text-xs text-slate-500">Đối soát thủ công qua managetransaction.html</p></div>
+                                </div>
+                                <div class="relative inline-block w-10 align-middle select-none">
+                                    <input type="checkbox" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 dark:border-slate-500 z-10 transition-all"/>
+                                    <label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 dark:bg-slate-600 cursor-pointer"></label>
+                                </div>
+                            </div>
+                            <div class="p-5 space-y-4">
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">Số tài khoản</label><input type="text" class="ant-input font-num text-sm" value="0123456789"></div>
+                                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase">Ngân hàng / Chủ tài khoản</label><input type="text" class="ant-input text-sm" value="Vietcombank - CONG TY MATHLEARN"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: SMTP -->
+                    <div id="tab-smtp" class="setting-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 space-y-6 hidden">
+                        <div>
+                            <h2 class="font-display text-base font-bold text-slate-800 dark:text-white mb-1">Cấu hình Email (SMTP)</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Dùng để gửi mã OTP, quên mật khẩu, thông báo gia hạn.</p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Loại dịch vụ</label>
+                                <select class="ant-select font-medium text-slate-800 dark:text-slate-200">
+                                    <option value="smtp">Custom SMTP</option>
+                                    <option value="gmail" selected>Google / Gmail (App Password)</option>
+                                    <option value="sendgrid">SendGrid</option>
+                                    <option value="aws">AWS SES</option>
+                                </select>
+                            </div>
+                            <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Máy chủ SMTP (Host)</label><input type="text" class="ant-input font-num text-sm" value="smtp.gmail.com"></div>
+                            <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Cổng (Port)</label><input type="number" class="ant-input font-num text-sm" value="465"></div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Mã hóa</label>
+                                <select class="ant-select"><option value="tls" selected>SSL/TLS</option><option value="starttls">STARTTLS</option><option value="none">Không mã hóa</option></select>
+                            </div>
+                            <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Email gửi đi (Username)</label><input type="email" class="ant-input" value="noreply.mathlearn@gmail.com"></div>
+                            <div class="md:col-span-2"><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Mật khẩu ứng dụng</label><input type="password" class="ant-input font-num text-sm" value="1234567890123456"></div>
+                        </div>
+                        <div class="flex items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-700/50">
+                            <button onclick="sendTestEmail()" class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-2">
+                                <iconify-icon icon="solar:letter-unread-bold"></iconify-icon> Gửi Email test kiểm tra kết nối
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- TAB: BẢO MẬT -->
+                    <div id="tab-security" class="setting-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl p-6 space-y-6 hidden">
+                        <div>
+                            <h2 class="font-display text-base font-bold text-slate-800 dark:text-white mb-1">Bảo mật &amp; Trạng thái hoạt động</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Thời hạn token, giới hạn đăng nhập sai, chế độ bảo trì.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Hạn Access Token (phút)</label>
+                                <input type="number" class="ant-input font-num" value="15" min="1">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Hạn Refresh Token (ngày)</label>
+                                <input type="number" class="ant-input font-num" value="30" min="1">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Số lần đăng nhập sai tối đa</label>
+                                <input type="number" class="ant-input font-num" value="5" min="1">
+                            </div>
+                            <div class="md:col-span-3">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Thời gian khóa tạm sau khi vượt giới hạn (phút)</label>
+                                <input type="number" class="ant-input font-num max-w-xs" value="15" min="1">
+                            </div>
+                        </div>
+
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-center justify-between p-4 border border-orange-200 dark:border-orange-900/30 rounded-xl bg-orange-50/50 dark:bg-orange-900/10">
+                                <div>
+                                    <p class="text-sm font-bold text-orange-600 dark:text-orange-400 flex items-center gap-1.5"><iconify-icon icon="solar:danger-triangle-bold" class="text-lg"></iconify-icon> Chế độ bảo trì hệ thống</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Nếu bật, chỉ Admin đăng nhập được. Học sinh/Giáo viên thấy trang "Bảo trì".</p>
+                                </div>
+                                <div class="relative inline-block w-12 align-middle select-none">
+                                    <input type="checkbox" id="maint-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 dark:border-slate-500 z-10 transition-all duration-300"/>
+                                    <label for="maint-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-slate-300 dark:bg-slate-600 cursor-pointer transition-colors duration-300"></label>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                <div><p class="text-sm font-bold text-slate-800 dark:text-white">Cho phép đăng ký tài khoản mới</p><p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Học sinh/Giáo viên tự tạo tài khoản từ trang Đăng ký.</p></div>
+                                <div class="relative inline-block w-10 align-middle select-none">
+                                    <input type="checkbox" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 dark:border-slate-500 z-10 transition-all"/>
+                                    <label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 dark:bg-slate-600 cursor-pointer"></label>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                                <div><p class="text-sm font-bold text-slate-800 dark:text-white">Yêu cầu xác thực OTP qua Email</p><p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bắt buộc xác thực OTP trước khi đăng nhập lần đầu.</p></div>
+                                <div class="relative inline-block w-10 align-middle select-none">
+                                    <input type="checkbox" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 dark:border-slate-500 z-10 transition-all"/>
+                                    <label class="toggle-label block overflow-hidden h-5 rounded-full bg-slate-300 dark:bg-slate-600 cursor-pointer"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const htmlEl = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        function applyTheme(isDark) {
+            htmlEl.classList.toggle('dark', isDark);
+            htmlEl.classList.toggle('light', !isDark);
+            if (themeIcon) themeIcon.setAttribute('icon', isDark ? 'solar:sun-linear' : 'solar:moon-linear');
+        }
+        function toggleTheme() {
+            const isDark = !htmlEl.classList.contains('dark');
+            applyTheme(isDark);
+            localStorage.setItem('adminTheme', isDark ? 'dark' : 'light');
+        }
+        applyTheme(localStorage.getItem('adminTheme') === 'dark');
+
+        let isCollapsed = false;
+        function toggleSider() {
+            const sider = document.getElementById('sider');
+            const menuTexts = document.querySelectorAll('.menu-text');
+            const icon = document.getElementById('sider-icon');
+            isCollapsed = !isCollapsed;
+            sider.classList.toggle('w-64', !isCollapsed);
+            sider.classList.toggle('w-20', isCollapsed);
+            icon.setAttribute('icon', isCollapsed ? 'solar:double-alt-arrow-right-linear' : 'solar:double-alt-arrow-left-linear');
+            menuTexts.forEach(function (txt) {
+                txt.style.opacity = isCollapsed ? '0' : '1';
+                txt.style.width = isCollapsed ? '0px' : 'auto';
+            });
+        }
+
+        (function markActiveSiderLink() {
+            const current = window.location.pathname.split('/').pop() || 'dashboard.html';
+            document.querySelectorAll('.sider-link').forEach(function (a) {
+                if (a.getAttribute('href') === current) {
+                    a.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+                    a.classList.add('bg-primary/10', 'text-primary', 'dark:text-primary-dark', 'font-bold');
+                }
+            });
+        })();
+
+        function switchTab(tabId, btnEl) {
+            document.querySelectorAll('.setting-tab').forEach(function (btn) { btn.classList.remove('active'); });
+            btnEl.classList.add('active');
+            document.querySelectorAll('.setting-content').forEach(function (content) {
+                content.classList.add('hidden'); content.classList.remove('block');
+            });
+            const target = document.getElementById('tab-' + tabId);
+            target.classList.remove('hidden'); target.classList.add('block');
+        }
+
+        function saveSettings() { alert('Đã lưu toàn bộ cấu hình hệ thống thành công!'); }
+        function sendTestEmail() { alert('Đã gửi email test tới địa chỉ Username SMTP hiện tại!'); }
+    </script>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Thêm bài lý thuyết với AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .preview-content p { margin-bottom: 1rem; line-height: 1.6; }
+        .preview-content img { max-width: 100%; border-radius: 8px; margin: 1rem 0; }
+        .preview-content h2 { font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.25rem; color: #1e40af;}
+        .preview-content ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased h-screen flex flex-col overflow-hidden relative">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between flex-shrink-0 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 text-white rounded-lg flex items-center justify-center shadow-md">
+                <iconify-icon icon="solar:document-add-bold" class="text-xl"></iconify-icon>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">Thêm lý thuyết mới</h1>
+                <p class="text-xs text-gray-500">Soạn thảo nội dung và xem trước trực tiếp công thức Toán học.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="px-5 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors">
+                Hủy bỏ
+            </button>
+            <button class="px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm flex items-center gap-2">
+                <iconify-icon icon="solar:disk-bold"></iconify-icon> Lưu bài học
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col min-h-0">
+        
+        <!-- Cấu hình cơ bản -->
+        <div class="bg-white border-b border-gray-200 p-4 flex-shrink-0 flex items-center gap-4">
+            <div class="w-1/3">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Chuyên đề</label>
+                <select class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-blue-500 focus:bg-white">
+                    <option>Chương 1: Ứng dụng đạo hàm</option>
+                </select>
+            </div>
+            <div class="flex-1">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tiêu đề bài học</label>
+                <input type="text" placeholder="Ví dụ: Sự đồng biến và nghịch biến của hàm số" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-blue-500 focus:bg-white">
+            </div>
+        </div>
+
+        <!-- Split Screen: Editor & Preview -->
+        <div class="flex-1 flex flex-col md:flex-row min-h-0 bg-gray-100 p-4 gap-4">
+            
+            <!-- Left: Soạn thảo (Editor) -->
+            <div class="flex-1 flex flex-col bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 flex items-center justify-between">
+                    <span class="text-sm font-bold text-gray-700 flex items-center gap-2">
+                        <iconify-icon icon="solar:pen-new-square-bold" class="text-blue-500"></iconify-icon> Mã nguồn HTML/LaTeX
+                    </span>
+                    <!-- Các nút công cụ -->
+                    <div class="flex gap-1 items-center">
+                        <button onclick="insertTag('<h2>', '</h2>')" class="p-1.5 text-gray-500 hover:text-black hover:bg-gray-200 rounded text-xs font-bold">H2</button>
+                        <button onclick="insertTag('$', '$')" class="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded font-bold text-xs">Math</button>
+                        
+                        <div class="w-px h-5 bg-gray-300 mx-2 self-center"></div>
+                        
+                        <!-- NÚT GỌI AI ASSISTANT -->
+                        <button onclick="toggleAiModal()" class="px-3 py-1.5 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-md text-xs font-bold hover:shadow-lg hover:opacity-90 transition-all flex items-center gap-1.5 animate-pulse">
+                            <iconify-icon icon="solar:magic-stick-3-bold"></iconify-icon> Dùng AI chuyển ảnh thành Text
+                        </button>
+                    </div>
+                </div>
+                <!-- Vùng gõ Text -->
+                <textarea id="source-editor" oninput="updatePreview()" class="flex-1 w-full p-4 text-sm font-mono text-gray-800 outline-none resize-none bg-gray-50 focus:bg-white transition-colors" placeholder="Gõ mã HTML/LaTeX hoặc dùng AI để tự động tạo..."></textarea>
+            </div>
+
+            <!-- Right: Xem trước (Live Preview) -->
+            <div class="flex-1 flex flex-col bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden relative">
+                <div class="bg-gray-50 px-4 py-2 border-b border-gray-200 flex items-center">
+                    <span class="text-sm font-bold text-gray-700 flex items-center gap-2">
+                        <iconify-icon icon="solar:eye-bold" class="text-teal-500"></iconify-icon> Xem trước thực tế
+                    </span>
+                </div>
+                <!-- Vùng hiển thị -->
+                <div id="preview-pane" class="flex-1 overflow-y-auto p-6 preview-content text-gray-800">
+                    <div class="h-full flex flex-col items-center justify-center text-gray-400">
+                        <iconify-icon icon="solar:document-text-linear" class="text-6xl mb-2 opacity-50"></iconify-icon>
+                        <p class="text-sm">Nội dung xem trước sẽ hiển thị ở đây</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL AI ASSISTANT -->
+    <div id="ai-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl p-6 transform scale-95 transition-transform duration-300" id="ai-modal-content">
+            
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-lg font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600 flex items-center gap-2">
+                    <iconify-icon icon="solar:magic-stick-3-bold" class="text-purple-600"></iconify-icon> AI Math Assistant
+                </h2>
+                <button onclick="toggleAiModal()" class="text-gray-400 hover:text-black transition-colors">
+                    <iconify-icon icon="solar:close-circle-bold" class="text-2xl"></iconify-icon>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Chỗ Upload Ảnh -->
+                <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 flex flex-col items-center justify-center text-center hover:border-purple-500 hover:bg-purple-50 transition-colors cursor-pointer group">
+                    <iconify-icon icon="solar:gallery-add-bold" class="text-4xl text-gray-400 group-hover:text-purple-500 mb-2"></iconify-icon>
+                    <p class="text-sm font-bold text-gray-700">Kéo thả ảnh tài liệu hoặc bấm để chọn</p>
+                    <p class="text-xs text-gray-500 mt-1">Hỗ trợ JPG, PNG (Tối đa 5MB)</p>
+                </div>
+
+                <!-- Prompt yêu cầu thêm -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1">Ghi chú thêm cho AI (Tùy chọn)</label>
+                    <textarea class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-purple-500 resize-none h-16" placeholder="Ví dụ: Chú ý định dạng chuẩn công thức tích phân..."></textarea>
+                </div>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+                <button onclick="toggleAiModal()" class="flex-1 py-2.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors text-sm">Hủy</button>
+                <button onclick="generateWithAI()" id="btn-generate" class="flex-1 py-2.5 bg-gradient-to-r from-purple-600 to-blue-600 text-white font-bold rounded-xl hover:shadow-lg transition-all text-sm flex items-center justify-center gap-2">
+                    <iconify-icon icon="solar:cpu-bolt-bold" class="text-lg"></iconify-icon> Quét & Tạo mã
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('source-editor');
+        const previewPane = document.getElementById('preview-pane');
+        const aiModal = document.getElementById('ai-modal');
+        const aiModalContent = document.getElementById('ai-modal-content');
+        const btnGenerate = document.getElementById('btn-generate');
+
+        // Hàm Render Live Preview
+        function updatePreview() {
+            let rawContent = editor.value;
+            
+            if(rawContent.trim() === '') {
+                previewPane.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-gray-400"><iconify-icon icon="solar:document-text-linear" class="text-6xl mb-2 opacity-50"></iconify-icon><p class="text-sm">Nội dung xem trước sẽ hiển thị ở đây</p></div>`;
+                return;
+            }
+
+            // Chuyển đổi ký tự xuống dòng thành thẻ <br>
+            let formattedHTML = rawContent.replace(/\n/g, '<br>');
+            previewPane.innerHTML = formattedHTML;
+
+            // Kích hoạt KaTeX để render Toán
+            renderMathInElement(previewPane, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true}, 
+                    {left: '$', right: '$', display: false}   
+                ],
+                throwOnError: false
+            });
+        }
+
+        function insertTag(openTag, closeTag) {
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const text = editor.value;
+            editor.value = text.substring(0, start) + openTag + text.substring(start, end) + closeTag + text.substring(end);
+            editor.focus();
+            editor.setSelectionRange(start + openTag.length, start + openTag.length + (end - start));
+            updatePreview();
+        }
+
+        // --- LOGIC XỬ LÝ AI ---
+        function toggleAiModal() {
+            if(aiModal.classList.contains('hidden')) {
+                aiModal.classList.remove('hidden');
+                setTimeout(() => {
+                    aiModal.classList.remove('opacity-0');
+                    aiModalContent.classList.remove('scale-95');
+                }, 10);
+            } else {
+                aiModal.classList.add('opacity-0');
+                aiModalContent.classList.add('scale-95');
+                setTimeout(() => { aiModal.classList.add('hidden'); }, 300);
+            }
+        }
+
+        // Hàm GIẢ LẬP việc gọi API tới máy chủ AI (Ví dụ: OpenAI Vision API, Gemini Pro Vision)
+        function generateWithAI() {
+            // 1. Đổi trạng thái nút thành Loading
+            const originalBtnHtml = btnGenerate.innerHTML;
+            btnGenerate.innerHTML = `<iconify-icon icon="line-md:loading-twotone-loop" class="text-lg"></iconify-icon> AI đang đọc ảnh...`;
+            btnGenerate.disabled = true;
+            btnGenerate.classList.add('opacity-70', 'cursor-not-allowed');
+
+            // 2. Dùng setTimeout giả lập thời gian AI xử lý mất khoảng 2 giây
+            setTimeout(() => {
+                // 3. Chuỗi HTML & LaTeX AI trả về sau khi quét ảnh thành công
+                const aiGeneratedCode = `<h2>1. Định lý Vi-ét</h2>\n<p>Nếu phương trình bậc hai $ax^2 + bx + c = 0 \\ (a \\neq 0)$ có hai nghiệm $x_1, x_2$ thì:</p>\n<ul>\n<li>Tổng hai nghiệm: $S = x_1 + x_2 = -\\frac{b}{a}$</li>\n<li>Tích hai nghiệm: $P = x_1 \\cdot x_2 = \\frac{c}{a}$</li>\n</ul>\n\n<h2>2. Ứng dụng</h2>\n<p>Dùng để nhẩm nghiệm phương trình bậc hai. Ví dụ giải phương trình:</p>\n$$ x^2 - 5x + 6 = 0 $$\n<p>Ta nhẩm được $x_1 = 2$ và $x_2 = 3$ vì tổng bằng 5 và tích bằng 6.</p>`;
+
+                // 4. Điền chuỗi vào khung mã nguồn
+                editor.value = aiGeneratedCode;
+                
+                // 5. Kích hoạt tự động Preview
+                updatePreview();
+
+                // 6. Tắt Loading và đóng Modal
+                btnGenerate.innerHTML = originalBtnHtml;
+                btnGenerate.disabled = false;
+                btnGenerate.classList.remove('opacity-70', 'cursor-not-allowed');
+                toggleAiModal();
+
+            }, 2000); // Đợi 2 giây
+        }
+    </script>
+</body>
+</html>

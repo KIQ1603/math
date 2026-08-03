@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Lịch sử làm bài</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-gray-900 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-100">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 md:h-16">
+                
+                <div class="flex items-center gap-3 md:gap-8">
+                    <button class="md:hidden p-1.5 -ml-1.5 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <a href="student-home.html" class="font-bold tracking-tighter text-lg md:text-xl flex items-center gap-1.5 md:gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <iconify-icon icon="solar:calculator-minimalistic-linear" class="text-xl md:text-2xl text-blue-600"></iconify-icon>
+                        <span>MATH<span class="text-blue-600">LEARN</span></span>
+                    </a>
+                    
+                    <nav class="hidden md:flex items-center gap-1">
+                        <a href="student-home.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:home-smile-linear"></iconify-icon> Trang chủ
+                        </a>
+                        <a href="list-class-learn.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:book-bookmark-linear"></iconify-icon> Học bài
+                        </a>
+                        <a href="practice-room.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:pen-new-square-linear"></iconify-icon> Luyện tập
+                        </a>
+                        <a href="student-exams.html" class="px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:history-bold"></iconify-icon> Lịch sử
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button class="relative p-1.5 text-gray-500 hover:text-black transition-colors rounded-full hover:bg-gray-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                    </button>
+                    
+                    <button class="flex items-center gap-2 hover:opacity-80 transition-opacity md:ml-1">
+                        <div class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xs md:text-sm font-bold shadow-sm">
+                            K
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-6 md:space-y-8">
+        
+        <div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Lịch sử làm bài</h1>
+            <p class="text-sm md:text-base text-gray-500 mt-1 md:mt-2">Xem lại toàn bộ kết quả luyện tập và bài kiểm tra của bạn.</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:document-text-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-gray-500 font-bold uppercase tracking-wider">Đã hoàn thành</p>
+                    <p class="text-lg md:text-xl font-black text-gray-900">42 <span class="text-xs font-medium text-gray-400">bài</span></p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:ranking-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-gray-500 font-bold uppercase tracking-wider">Điểm trung bình</p>
+                    <p class="text-lg md:text-xl font-black text-gray-900">8.4</p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:medal-star-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-gray-500 font-bold uppercase tracking-wider">Điểm tuyệt đối</p>
+                    <p class="text-lg md:text-xl font-black text-gray-900">5 <span class="text-xs font-medium text-gray-400">bài</span></p>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:clock-circle-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-gray-500 font-bold uppercase tracking-wider">Tổng thời gian</p>
+                    <p class="text-lg md:text-xl font-black text-gray-900">24<span class="text-sm font-medium">h</span> 15<span class="text-sm font-medium">m</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full">
+            <div class="relative flex-1 w-full">
+                <iconify-icon icon="solar:magnifer-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></iconify-icon>
+                <input type="text" placeholder="Tìm kiếm tên bài thi..." 
+                       class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-all shadow-sm">
+            </div>
+            <div class="flex gap-2 w-full sm:w-auto">
+                <select class="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 outline-none hover:bg-gray-50 transition-colors shadow-sm cursor-pointer appearance-none">
+                    <option>Tất cả loại bài</option>
+                    <option>Luyện tập</option>
+                    <option>Thi thử</option>
+                    <option>Đánh giá năng lực</option>
+                </select>
+                <select class="flex-1 sm:flex-none px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 outline-none hover:bg-gray-50 transition-colors shadow-sm cursor-pointer appearance-none">
+                    <option>Mới nhất</option>
+                    <option>Cũ nhất</option>
+                    <option>Điểm cao xuống thấp</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="space-y-3 md:space-y-4">
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 md:p-5 hover:border-blue-300 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start md:items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                        <iconify-icon icon="solar:diploma-verified-bold" class="text-2xl"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-red-600 bg-red-50 rounded uppercase border border-red-100">Thi thử QG</span>
+                            <span class="text-xs font-medium text-gray-500 flex items-center gap-1"><iconify-icon icon="solar:calendar-mark-linear"></iconify-icon> 28/05/2026 - 19:16</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900 leading-tight">Đề thi thử THPT QG 2026 - Môn Toán (Lần 1)</h3>
+                        <p class="text-xs text-gray-500 mt-1 flex items-center gap-3">
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:clock-circle-linear"></iconify-icon> 85/90 phút</span>
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:check-circle-linear"></iconify-icon> Đúng 46/50 câu</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                    <div class="text-center sm:text-right px-2">
+                        <span class="block text-2xl md:text-3xl font-black text-emerald-600">9.2</span>
+                        <span class="block text-[10px] text-gray-400 font-bold uppercase">Điểm</span>
+                    </div>
+                    <a href="exam-review.html" class="px-4 py-2.5 bg-gray-100 text-gray-700 text-sm font-bold rounded-xl hover:bg-gray-200 hover:text-black transition-colors flex items-center gap-1.5 flex-shrink-0">
+                        Chi tiết <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 md:p-5 hover:border-blue-300 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start md:items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                        <iconify-icon icon="solar:pen-new-square-bold" class="text-2xl"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-purple-600 bg-purple-50 rounded uppercase border border-purple-100">Luyện tập</span>
+                            <span class="text-xs font-medium text-gray-500 flex items-center gap-1"><iconify-icon icon="solar:calendar-mark-linear"></iconify-icon> 25/05/2026 - 20:30</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900 leading-tight">Chương 4: Hàm số $y = ax^2$ & PT Bậc 2</h3>
+                        <p class="text-xs text-gray-500 mt-1 flex items-center gap-3">
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:clock-circle-linear"></iconify-icon> 25/45 phút</span>
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:check-circle-linear"></iconify-icon> Đúng 16/20 câu</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                    <div class="text-center sm:text-right px-2">
+                        <span class="block text-2xl md:text-3xl font-black text-blue-600">8.0</span>
+                        <span class="block text-[10px] text-gray-400 font-bold uppercase">Điểm</span>
+                    </div>
+                    <a href="exam-review.html" class="px-4 py-2.5 bg-gray-100 text-gray-700 text-sm font-bold rounded-xl hover:bg-gray-200 hover:text-black transition-colors flex items-center gap-1.5 flex-shrink-0">
+                        Chi tiết <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 md:p-5 hover:border-red-300 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start md:items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-gray-100 text-gray-500 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                        <iconify-icon icon="solar:notes-bold" class="text-2xl"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-gray-600 bg-gray-100 rounded uppercase border border-gray-200">Bài tập về nhà</span>
+                            <span class="text-xs font-medium text-gray-500 flex items-center gap-1"><iconify-icon icon="solar:calendar-mark-linear"></iconify-icon> 20/05/2026 - 09:15</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900 leading-tight">Cấp số cộng và Cấp số nhân</h3>
+                        <p class="text-xs text-gray-500 mt-1 flex items-center gap-3">
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:clock-circle-linear"></iconify-icon> 15/15 phút (Hết giờ)</span>
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:close-circle-linear"></iconify-icon> Đúng 6/15 câu</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                    <div class="text-center sm:text-right px-2">
+                        <span class="block text-2xl md:text-3xl font-black text-red-500">4.0</span>
+                        <span class="block text-[10px] text-gray-400 font-bold uppercase">Điểm</span>
+                    </div>
+                    <a href="exam-review.html" class="px-4 py-2.5 bg-gray-100 text-gray-700 text-sm font-bold rounded-xl hover:bg-gray-200 hover:text-black transition-colors flex items-center gap-1.5 flex-shrink-0">
+                        Chi tiết <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-4 md:p-5 hover:border-orange-300 hover:shadow-md transition-all group flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-80">
+                <div class="flex items-start md:items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center flex-shrink-0">
+                        <iconify-icon icon="line-md:loading-twotone-loop" class="text-2xl"></iconify-icon>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-orange-600 bg-orange-50 rounded uppercase border border-orange-100">Tự luận</span>
+                            <span class="text-xs font-medium text-gray-500 flex items-center gap-1"><iconify-icon icon="solar:calendar-mark-linear"></iconify-icon> Vừa xong</span>
+                        </div>
+                        <h3 class="text-base md:text-lg font-bold text-gray-900 leading-tight">Kiểm tra 15 phút: Hình học không gian</h3>
+                        <p class="text-xs text-gray-500 mt-1 flex items-center gap-3">
+                            <span class="flex items-center gap-1 text-orange-500 font-bold"><iconify-icon icon="solar:info-circle-linear"></iconify-icon> Đang chờ giáo viên chấm điểm</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                    <div class="text-center sm:text-right px-2">
+                        <span class="block text-2xl md:text-3xl font-black text-gray-300">--</span>
+                        <span class="block text-[10px] text-gray-400 font-bold uppercase">Điểm</span>
+                    </div>
+                    <button disabled class="px-4 py-2.5 bg-gray-50 text-gray-400 text-sm font-bold rounded-xl cursor-not-allowed flex items-center gap-1.5 flex-shrink-0 border border-gray-200">
+                        Đang xử lý
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="flex items-center justify-center gap-2 pt-6">
+            <button class="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-black transition-colors disabled:opacity-50">
+                <iconify-icon icon="solar:alt-arrow-left-linear" class="text-lg"></iconify-icon>
+            </button>
+            <button class="w-10 h-10 rounded-xl bg-blue-600 text-white font-bold shadow-sm">1</button>
+            <button class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors">2</button>
+            <button class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors">3</button>
+            <span class="px-2 text-gray-400">...</span>
+            <button class="w-10 h-10 rounded-xl bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors">8</button>
+            <button class="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 hover:text-black transition-colors">
+                <iconify-icon icon="solar:alt-arrow-right-linear" class="text-lg"></iconify-icon>
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+</body>
+</html>

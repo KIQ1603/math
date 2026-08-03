@@ -1,0 +1,25 @@
+{
+  "name": "mathverse",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@mathverse/api",
+    "dev:web": "turbo run dev --filter=@mathverse/web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d",
+    "db:down": "docker compose -f docker-compose.dev.yml down",
+    "db:migrate": "pnpm --filter @mathverse/api prisma:migrate",
+    "db:seed": "pnpm --filter @mathverse/api prisma:seed",
+    "db:studio": "pnpm --filter @mathverse/api prisma:studio"
+  },
+  "devDependencies": {
+    "turbo": "^2.1.0"
+  },
+  "packageManager": "pnpm@9.15.0"
+}

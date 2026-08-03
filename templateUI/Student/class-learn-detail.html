@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Khóa học: Toán 12</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        @media (min-width: 768px) { ::-webkit-scrollbar { width: 6px; height: 6px; } }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
+        iconify-icon { stroke-width: 1.5; stroke: currentColor; fill: none; }
+        
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-gray-900 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-100">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 md:h-16">
+                
+                <div class="flex items-center gap-3 md:gap-8">
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-1.5 -ml-1.5 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <a href="student-home.html" class="font-bold tracking-tighter text-lg md:text-xl flex items-center gap-1.5 md:gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <iconify-icon icon="solar:calculator-minimalistic-linear" class="text-xl md:text-2xl text-blue-600"></iconify-icon>
+                        <span>MATH<span class="text-blue-600">LEARN</span></span>
+                    </a>
+                    
+                    <nav class="hidden md:flex items-center gap-1">
+                        <a href="student-home.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:home-smile-linear"></iconify-icon> Trang chủ
+                        </a>
+                        <a href="student-courses.html" class="px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:book-bookmark-bold"></iconify-icon> Học bài
+                        </a>
+                        <a href="practice-room.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:pen-new-square-linear"></iconify-icon> Luyện tập
+                        </a>
+                        <a href="student-exams.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:document-text-linear"></iconify-icon> Kiểm tra
+                        </a>
+                        <a href="student-classrooms.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:users-group-rounded-linear"></iconify-icon> Lớp học
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button class="relative p-1.5 text-gray-500 hover:text-black transition-colors rounded-full hover:bg-gray-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 md:w-2.5 md:h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
+                    </button>
+                    
+                    <button class="flex items-center gap-2 hover:opacity-80 transition-opacity md:ml-1">
+                        <div class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xs md:text-sm font-bold shadow-sm">
+                            A
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100 absolute w-full left-0 top-full shadow-lg origin-top scale-y-0 opacity-0 transition-all duration-200 ease-in-out pointer-events-none z-40">
+            <nav class="flex flex-col p-4 space-y-1">
+                <a href="student-home.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:home-smile-linear" class="text-lg"></iconify-icon> Trang chủ
+                </a>
+                <a href="student-courses.html" class="px-4 py-3 text-sm font-bold text-blue-600 bg-blue-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:book-bookmark-bold" class="text-lg"></iconify-icon> Học bài
+                </a>
+                <a href="practice-room.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:pen-new-square-linear" class="text-lg"></iconify-icon> Luyện tập
+                </a>
+                <a href="student-exams.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:document-text-linear" class="text-lg"></iconify-icon> Kiểm tra
+                </a>
+                <a href="student-classrooms.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:users-group-rounded-linear" class="text-lg"></iconify-icon> Lớp học
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-6 md:space-y-8">
+        
+        <nav class="flex items-center gap-1.5 md:gap-2 text-[11px] md:text-xs font-medium text-gray-500 overflow-x-auto hide-scrollbar whitespace-nowrap pb-1">
+            <a href="student-home.html" class="hover:text-black transition-colors">Trang chủ</a>
+            <iconify-icon icon="solar:alt-arrow-right-linear" class="flex-shrink-0"></iconify-icon>
+            <a href="student-courses.html" class="hover:text-black transition-colors">Lộ trình học</a>
+            <iconify-icon icon="solar:alt-arrow-right-linear" class="flex-shrink-0"></iconify-icon>
+            <span class="text-black font-bold">Toán 12</span>
+        </nav>
+
+        <div class="bg-white border border-gray-200 rounded-2xl md:rounded-3xl p-5 md:p-10 relative overflow-hidden shadow-sm">
+            <div class="absolute top-0 right-0 w-64 h-64 md:w-96 md:h-96 bg-gradient-to-bl from-blue-50 to-transparent rounded-bl-full -z-10"></div>
+            
+            <div class="flex flex-col md:flex-row gap-5 md:gap-8 items-start md:items-center">
+                <div class="w-16 h-16 md:w-24 md:h-24 rounded-2xl bg-blue-600 text-white flex items-center justify-center flex-shrink-0 shadow-lg">
+                    <iconify-icon icon="solar:box-minimalistic-bold" class="text-3xl md:text-5xl"></iconify-icon>
+                </div>
+                
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1.5 md:mb-2">
+                        <span class="px-2 md:px-2.5 py-0.5 md:py-1 bg-blue-100 text-blue-700 text-[9px] md:text-[10px] font-bold rounded uppercase tracking-wider">Khóa học cốt lõi</span>
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight mb-2">Chương trình Toán 12</h1>
+                    <p class="text-xs md:text-sm text-gray-500 max-w-2xl leading-relaxed">Bao trọn kiến thức Giải tích và Hình học 12. Lộ trình cơ bản theo Sách Giáo Khoa và các chuyên đề nâng cao hướng tới kỳ thi THPT Quốc Gia.</p>
+                </div>
+                
+                <div class="w-full md:w-auto flex flex-row md:flex-col gap-4 md:gap-2 p-3 md:p-4 bg-gray-50 rounded-xl md:rounded-2xl border border-gray-100 mt-2 md:mt-0">
+                    <div class="flex-1 text-center md:text-left border-r border-gray-200 md:border-r-0 pr-4 md:pr-0">
+                        <p class="text-[9px] md:text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-0.5">Tiến độ chung</p>
+                        <p class="text-xl md:text-2xl font-black text-blue-600">15%</p>
+                    </div>
+                    <div class="flex-1 text-center md:text-left">
+                        <p class="text-[9px] md:text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-0.5">Tổng bài học</p>
+                        <p class="text-lg md:text-xl font-bold text-gray-900">84 <span class="text-[10px] md:text-xs font-normal text-gray-500">bài</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-center md:justify-start">
+            <div class="bg-gray-100 p-1 md:p-1.5 rounded-xl flex items-center gap-1 w-full md:w-auto shadow-inner">
+                <button onclick="switchTab('sgk')" id="tab-sgk" class="flex-1 md:w-48 py-2 md:py-2.5 px-2 md:px-4 rounded-lg text-xs md:text-sm font-bold shadow-sm bg-white text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2">
+                    <iconify-icon icon="solar:book-bookmark-bold" class="text-base md:text-lg"></iconify-icon> <span class="truncate">Chương trình SGK</span>
+                </button>
+                <button onclick="switchTab('chuyende')" id="tab-chuyende" class="flex-1 md:w-48 py-2 md:py-2.5 px-2 md:px-4 rounded-lg text-xs md:text-sm font-medium text-gray-500 hover:text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2">
+                    <iconify-icon icon="solar:star-fall-bold" class="text-base md:text-lg"></iconify-icon> <span class="truncate">Theo chuyên đề</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="content-sgk" class="space-y-4 md:space-y-6 block animate-[fadeIn_0.3s_ease-out]">
+            
+            <h2 class="text-base md:text-lg font-bold text-gray-900 ml-1">Phần 1: Giải Tích</h2>
+            
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+                <button onclick="toggleAccordion('chap1-content', 'chap1-icon')" class="w-full bg-gray-50 hover:bg-gray-100 border-b border-gray-100 p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors text-left">
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-base md:text-lg leading-snug">Chương 1: Ứng dụng đạo hàm khảo sát hàm số</h3>
+                        <div class="flex items-center gap-3 md:gap-4 text-[11px] md:text-xs font-medium text-gray-500 mt-1.5 md:mt-1">
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:play-circle-linear" class="text-sm"></iconify-icon> 5 Bài học</span>
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:pen-new-square-linear" class="text-sm"></iconify-icon> 5 Luyện tập</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between md:justify-end w-full md:w-auto gap-4">
+                        <div class="flex items-center gap-2 w-full md:w-32">
+                            <div class="flex-1 bg-gray-200 rounded-full h-1.5"><div class="bg-blue-600 h-1.5 rounded-full" style="width: 40%"></div></div>
+                            <span class="text-[10px] md:text-xs font-bold text-blue-600 w-8 text-right">40%</span>
+                        </div>
+                        <iconify-icon id="chap1-icon" icon="solar:alt-arrow-up-linear" class="text-gray-400 text-lg transition-transform duration-300"></iconify-icon>
+                    </div>
+                </button>
+                
+                <div id="chap1-content" class="divide-y divide-gray-100 p-2 block transition-all duration-300">
+                    <a href="study-room.html" class="flex items-center justify-between p-2.5 md:p-3 hover:bg-gray-50 rounded-xl transition-colors group">
+                        <div class="flex items-start md:items-center gap-3 md:gap-4 flex-1">
+                            <div class="w-8 h-8 rounded-full bg-green-50 text-green-600 flex items-center justify-center flex-shrink-0 mt-0.5 md:mt-0">
+                                <iconify-icon icon="solar:check-circle-bold" class="text-lg"></iconify-icon>
+                            </div>
+                            <div class="flex-1 pr-2">
+                                <p class="text-sm font-bold text-gray-900 leading-snug mb-0.5">Bài 1: Sự đồng biến, nghịch biến của hàm số</p>
+                                <p class="text-[11px] md:text-xs text-gray-500">Lý thuyết & Ví dụ • 15 phút</p>
+                            </div>
+                        </div>
+                        <button class="hidden sm:block px-4 py-1.5 border border-gray-200 rounded-lg text-xs font-medium text-gray-600 hover:border-black hover:text-black transition-colors opacity-0 group-hover:opacity-100">Học lại</button>
+                    </a>
+
+                    <a href="study-room.html" class="flex items-center justify-between p-2.5 md:p-3 bg-blue-50/50 rounded-xl transition-colors border border-blue-100 group">
+                        <div class="flex items-start md:items-center gap-3 md:gap-4 flex-1">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0 mt-0.5 md:mt-0">
+                                <iconify-icon icon="solar:play-bold" class="text-lg"></iconify-icon>
+                            </div>
+                            <div class="flex-1 pr-2">
+                                <p class="text-sm font-bold text-blue-900 leading-snug mb-0.5">Bài 2: Cực trị của hàm số</p>
+                                <p class="text-[11px] md:text-xs text-blue-700/70">Đang học dở (Còn 10 phút)</p>
+                            </div>
+                        </div>
+                        <button class="px-3 md:px-4 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold shadow-sm hover:bg-blue-700 transition-colors flex-shrink-0">Tiếp tục</button>
+                    </a>
+
+                    <div class="flex items-center justify-between p-2.5 md:p-3 opacity-60">
+                        <div class="flex items-start md:items-center gap-3 md:gap-4 flex-1">
+                            <div class="w-8 h-8 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center flex-shrink-0 mt-0.5 md:mt-0">
+                                <iconify-icon icon="solar:lock-password-bold" class="text-lg"></iconify-icon>
+                            </div>
+                            <div class="flex-1 pr-2">
+                                <p class="text-sm font-medium text-gray-600 leading-snug mb-0.5">Bài 3: Giá trị lớn nhất và nhỏ nhất của hàm số</p>
+                                <p class="text-[11px] md:text-xs text-gray-400">Yêu cầu hoàn thành Bài 2</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden hover:border-gray-300 transition-colors">
+                <button onclick="toggleAccordion('chap2-content', 'chap2-icon')" class="w-full p-4 md:p-5 flex items-center justify-between text-left">
+                    <div>
+                        <h3 class="font-bold text-gray-700 text-base md:text-lg">Chương 2: Hàm số lũy thừa, mũ & logarit</h3>
+                        <p class="text-[11px] md:text-xs font-medium text-gray-400 mt-1">6 Bài học • Chưa bắt đầu</p>
+                    </div>
+                    <iconify-icon id="chap2-icon" icon="solar:alt-arrow-down-linear" class="text-gray-400 text-lg transition-transform duration-300"></iconify-icon>
+                </button>
+                <div id="chap2-content" class="hidden border-t border-gray-100 p-4 text-sm text-gray-500 text-center bg-gray-50">
+                    Bạn cần hoàn thành Chương 1 để mở khóa nội dung này.
+                </div>
+            </div>
+
+            <h2 class="text-base md:text-lg font-bold text-gray-900 mt-8 pt-4 border-t border-gray-200 ml-1">Phần 2: Hình Học</h2>
+            
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden hover:border-gray-300 transition-colors">
+                <button onclick="toggleAccordion('chap3-content', 'chap3-icon')" class="w-full p-4 md:p-5 flex items-center justify-between text-left">
+                    <div>
+                        <h3 class="font-bold text-gray-700 text-base md:text-lg">Chương 1: Khối đa diện</h3>
+                        <p class="text-[11px] md:text-xs font-medium text-gray-400 mt-1">4 Bài học • Chưa bắt đầu</p>
+                    </div>
+                    <iconify-icon id="chap3-icon" icon="solar:alt-arrow-down-linear" class="text-gray-400 text-lg transition-transform duration-300"></iconify-icon>
+                </button>
+                <div id="chap3-content" class="hidden border-t border-gray-100 p-4 text-sm text-gray-500 text-center bg-gray-50">
+                    Bài học đang được cập nhật.
+                </div>
+            </div>
+        </div>
+
+        <div id="content-chuyende" class="space-y-4 md:space-y-6 hidden animate-[fadeIn_0.3s_ease-out]">
+            
+            <div class="bg-indigo-50 border border-indigo-100 p-3 md:p-4 rounded-xl flex items-start gap-2.5 md:gap-3">
+                <iconify-icon icon="solar:info-circle-bold" class="text-indigo-600 text-lg md:text-xl flex-shrink-0 mt-0.5 md:mt-0"></iconify-icon>
+                <p class="text-xs md:text-sm text-indigo-900 leading-relaxed">Các chuyên đề được thiết kế độc lập nhằm rèn luyện kỹ năng giải nhanh trắc nghiệm và xử lý các câu Vận dụng cao (VDC) trong đề thi Đại học.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                <div class="bg-white border border-gray-200 rounded-2xl p-5 md:p-6 hover:shadow-md hover:border-indigo-300 transition-all cursor-pointer group">
+                    <div class="flex justify-between items-start mb-3 md:mb-4">
+                        <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <iconify-icon icon="solar:magic-stick-3-bold" class="text-xl md:text-2xl"></iconify-icon>
+                        </div>
+                        <span class="bg-red-50 text-red-600 text-[9px] md:text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Vận dụng cao</span>
+                    </div>
+                    <h3 class="text-base md:text-lg font-bold text-gray-900 mb-1.5 md:mb-2">Kỹ thuật Ghép trục (Hàm hợp)</h3>
+                    <p class="text-xs md:text-sm text-gray-500 mb-5 md:mb-6 line-clamp-2">Độc chiêu giải quyết cực trị và tương giao của các bài toán hàm hợp chỉ trong 30 giây.</p>
+                    <div class="flex items-center justify-between border-t border-gray-100 pt-3 md:pt-4">
+                        <div class="flex items-center gap-3 text-[11px] md:text-xs font-medium text-gray-500">
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:play-circle-linear"></iconify-icon> 3 Video</span>
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:document-text-linear"></iconify-icon> 50 Bài tập</span>
+                        </div>
+                        <iconify-icon icon="solar:arrow-right-linear" class="text-gray-400 group-hover:text-indigo-600 transition-colors text-lg"></iconify-icon>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-2xl p-5 md:p-6 hover:shadow-md hover:border-teal-300 transition-all cursor-pointer group">
+                    <div class="flex justify-between items-start mb-3 md:mb-4">
+                        <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <iconify-icon icon="solar:calculator-minimalistic-bold" class="text-xl md:text-2xl"></iconify-icon>
+                        </div>
+                        <span class="bg-green-50 text-green-700 text-[9px] md:text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Mẹo giải nhanh</span>
+                    </div>
+                    <h3 class="text-base md:text-lg font-bold text-gray-900 mb-1.5 md:mb-2">Kỹ năng bấm máy tính CASIO</h3>
+                    <p class="text-xs md:text-sm text-gray-500 mb-5 md:mb-6 line-clamp-2">Thủ thuật CALC, SHIFT SOLVE, TABLE để tìm nhanh min/max, tiệm cận và nghiệm phương trình.</p>
+                    <div class="flex items-center justify-between border-t border-gray-100 pt-3 md:pt-4">
+                        <div class="flex items-center gap-3 text-[11px] md:text-xs font-medium text-gray-500">
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:play-circle-linear"></iconify-icon> 5 Video</span>
+                            <span class="flex items-center gap-1"><iconify-icon icon="solar:document-text-linear"></iconify-icon> 100 Bài tập</span>
+                        </div>
+                        <iconify-icon icon="solar:arrow-right-linear" class="text-gray-400 group-hover:text-teal-600 transition-colors text-lg"></iconify-icon>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Điều khiển Mobile Menu
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('scale-y-0')) {
+                menu.classList.remove('scale-y-0', 'opacity-0', 'pointer-events-none');
+                menu.classList.add('scale-y-100', 'opacity-100', 'pointer-events-auto');
+            } else {
+                menu.classList.add('scale-y-0', 'opacity-0', 'pointer-events-none');
+                menu.classList.remove('scale-y-100', 'opacity-100', 'pointer-events-auto');
+            }
+        }
+
+        // Logic Accordion Đóng/Mở chương học
+        function toggleAccordion(contentId, iconId) {
+            const content = document.getElementById(contentId);
+            const icon = document.getElementById(iconId);
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                content.classList.add('block');
+                icon.setAttribute('icon', 'solar:alt-arrow-up-linear');
+            } else {
+                content.classList.remove('block');
+                content.classList.add('hidden');
+                icon.setAttribute('icon', 'solar:alt-arrow-down-linear');
+            }
+        }
+
+        // Logic Chuyển Tab (SGK / Chuyên đề)
+        function switchTab(tabId) {
+            const sgkContent = document.getElementById('content-sgk');
+            const chuyendeContent = document.getElementById('content-chuyende');
+            const sgkTab = document.getElementById('tab-sgk');
+            const chuyendeTab = document.getElementById('tab-chuyende');
+
+            const inactiveClass = "flex-1 md:w-48 py-2 md:py-2.5 px-2 md:px-4 rounded-lg text-xs md:text-sm font-medium text-gray-500 hover:text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2";
+            const activeClass = "flex-1 md:w-48 py-2 md:py-2.5 px-2 md:px-4 rounded-lg text-xs md:text-sm font-bold shadow-sm bg-white text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2";
+
+            if (tabId === 'sgk') {
+                sgkContent.classList.remove('hidden');
+                sgkContent.classList.add('block');
+                chuyendeContent.classList.remove('block');
+                chuyendeContent.classList.add('hidden');
+                sgkTab.className = activeClass;
+                chuyendeTab.className = inactiveClass;
+            } else {
+                sgkContent.classList.remove('block');
+                sgkContent.classList.add('hidden');
+                chuyendeContent.classList.remove('hidden');
+                chuyendeContent.classList.add('block');
+                sgkTab.className = inactiveClass;
+                chuyendeTab.className = activeClass;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+export interface HistoryItem {
+  type: 'practice' | 'assignment' | 'exam';
+  id: number;
+  /** id of the practice set / assignment / exam itself (not the attempt/submission row) — lets the FE deep-link back to the right page. */
+  parentId: number;
+  title: string;
+  score: number | null;
+  date: string | null;
+  totalQuestions: number | null;
+  correctCount: number | null;
+  /** Only ever set for `type: 'exam'` — practice/assignment don't track elapsed time. */
+  timeSpentSeconds: number | null;
+  /** The exam's allotted duration, for rendering "12/45 phút" — exam only. */
+  durationMinutes: number | null;
+}
+
+export interface LessonProgressByParent {
+  parentType: string;
+  parentId: number;
+  completed: number;
+  total: number;
+  percent: number;
+}
+
+export interface LessonProgressSummary {
+  overallPercent: number;
+  completedLessons: number;
+  totalLessons: number;
+  byParent: LessonProgressByParent[];
+}
+
+export interface DifficultyBreakdown {
+  difficultyLevelId: number;
+  code: string | null;
+  name: string | null;
+  correctRate: number;
+  total: number;
+}
+
+export interface ChapterBreakdown {
+  parentType: string;
+  parentId: number;
+  correct: number;
+  total: number;
+  correctRate: number;
+}
+
+export interface StrengthsWeaknesses {
+  byDifficulty: DifficultyBreakdown[];
+  byChapter: ChapterBreakdown[];
+}
+
+export interface StatisticsBundle {
+  history: HistoryItem[];
+  scoreOverTime: HistoryItem[];
+  lessonProgress: LessonProgressSummary;
+  strengthsWeaknesses: StrengthsWeaknesses;
+}
+
+export interface LeaderboardEntry {
+  studentId: number;
+  fullName: string | null;
+  averageScore: number;
+  examCount: number;
+}
+
+export interface ClassOverviewEntry {
+  student: { id: number; fullName: string | null; email: string };
+  lessonCompletionPercent: number;
+  averageExamScore: number | null;
+  examCount: number;
+}
+
+export interface TeacherActivityEntry {
+  id: number;
+  studentName: string | null;
+  className: string | null;
+  reason: string;
+  relatedType: string | null;
+  relatedTitle: string | null;
+  createdAt: string;
+}

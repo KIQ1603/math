@@ -1,0 +1,454 @@
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
+import { paginate, toSkipTake } from '../../common/pagination.util';
+import { PrismaService } from '../../prisma/prisma.service';
+import { gradeAnswer } from '../06-practice/grading.util';
+
+interface QuestionOutcome {
+  // Null when the question was never filed under a chapter/topic — still
+  // counts toward the by-difficulty breakdown, just excluded from by-chapter.
+  parentType: string | null;
+  parentId: number | null;
+  difficultyLevelId: number;
+  isCorrect: boolean;
+}
+
+/**
+ * docs/define.md PHẦN 8: read-only aggregation computed straight from source
+ * tables (lesson_progress, practice_attempts, assignment_submissions,
+ * exam_submissions) — no dedicated stats table, per 8.2's own guidance.
+ */
+@Injectable()
+export class StatisticsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Paginated view for the dedicated history endpoint — slices the merged, sorted history. */
+  async getSubmissionHistory(studentId: number, page?: number, limit?: number) {
+    const all = await this.fetchAllHistory(studentId);
+    const { skip, take, page: p, limit: l } = toSkipTake(page, limit);
+    return paginate(all.slice(skip, skip + take), all.length, p, l);
+  }
+
+  /** Unpaginated — used internally to build the "me"/"students/:id" bundle. */
+  getFullHistory(studentId: number) {
+    return this.fetchAllHistory(studentId);
+  }
+
+  private async fetchAllHistory(studentId: number) {
+    const [practiceAttempts, assignmentSubs, examSubs] = await Promise.all([
+      this.prisma.practiceAttempt.findMany({
+        where: { studentId },
+        include: { practiceSet: { select: { title: true } } },
+      }),
+      this.prisma.assignmentSubmission.findMany({
+        where: { studentId },
+        include: { assignment: { select: { title: true } } },
+      }),
+      this.prisma.examSubmission.findMany({
+        where: { studentId, status: { not: 'in_progress' } },
+        include: { exam: { select: { title: true, durationMinutes: true } } },
+      }),
+    ]);
+
+    const history = [
+      ...practiceAttempts.map((a) => ({
+        type: 'practice' as const,
+        id: a.id,
+        parentId: a.practiceSetId,
+        title: a.practiceSet.title,
+        score: a.score ? Number(a.score) : null,
+        date: a.submittedAt,
+        totalQuestions: a.totalQuestions,
+        correctCount: a.correctCount,
+        timeSpentSeconds: null,
+        durationMinutes: null,
+      })),
+      ...assignmentSubs.map((a) => ({
+        type: 'assignment' as const,
+        id: a.id,
+        parentId: a.assignmentId,
+        title: a.assignment.title,
+        score: a.finalScore ? Number(a.finalScore) : null,
+        date: a.submittedAt,
+        totalQuestions: a.totalQuestions,
+        correctCount: a.correctCount,
+        timeSpentSeconds: null,
+        durationMinutes: null,
+      })),
+      ...examSubs.map((e) => ({
+        type: 'exam' as const,
+        id: e.id,
+        parentId: e.examId,
+        title: e.exam.title,
+        score: e.score ? Number(e.score) : null,
+        date: e.submittedAt,
+        totalQuestions: e.totalQuestions,
+        correctCount: e.correctCount,
+        timeSpentSeconds: e.timeSpentSeconds,
+        durationMinutes: e.exam.durationMinutes,
+      })),
+    ];
+
+    return history.sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
+  }
+
+  async getScoreOverTime(studentId: number) {
+    const history = await this.fetchAllHistory(studentId);
+    return history
+      .filter((h) => h.score !== null)
+      .sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
+  }
+
+  async getLessonProgress(studentId: number) {
+    const [totalPublished, completedRows, totalByParent] = await Promise.all([
+      this.prisma.lesson.count({ where: { tenantId: DEFAULT_TENANT_ID, status: 'published' } }),
+      this.prisma.lessonProgress.findMany({
+        where: { studentId, isCompleted: true },
+        include: { lesson: { select: { parentType: true, parentId: true } } },
+      }),
+      this.prisma.lesson.groupBy({
+        by: ['parentType', 'parentId'],
+        where: { tenantId: DEFAULT_TENANT_ID, status: 'published' },
+        _count: { id: true },
+      }),
+    ]);
+
+    const completedByParent = new Map<string, number>();
+    for (const row of completedRows) {
+      const key = `${row.lesson.parentType}:${row.lesson.parentId}`;
+      completedByParent.set(key, (completedByParent.get(key) ?? 0) + 1);
+    }
+
+    const byParent = totalByParent.map((row) => {
+      const key = `${row.parentType}:${row.parentId}`;
+      const completed = completedByParent.get(key) ?? 0;
+      return {
+        parentType: row.parentType,
+        parentId: row.parentId,
+        completed,
+        total: row._count.id,
+        percent: row._count.id ? Math.round((completed / row._count.id) * 10000) / 100 : 0,
+      };
+    });
+
+    return {
+      overallPercent: totalPublished
+        ? Math.round((completedRows.length / totalPublished) * 10000) / 100
+        : 0,
+      completedLessons: completedRows.length,
+      totalLessons: totalPublished,
+      byParent,
+    };
+  }
+
+  async getStrengthsWeaknesses(studentId: number) {
+    const outcomes = await this.collectQuestionOutcomes(studentId);
+
+    const byDifficulty = new Map<number, { correct: number; total: number }>();
+    const byChapter = new Map<
+      string,
+      { parentType: string; parentId: number; correct: number; total: number }
+    >();
+
+    for (const o of outcomes) {
+      const d = byDifficulty.get(o.difficultyLevelId) ?? { correct: 0, total: 0 };
+      d.total += 1;
+      if (o.isCorrect) d.correct += 1;
+      byDifficulty.set(o.difficultyLevelId, d);
+
+      // Unfiled questions (no chapter/topic) have nothing to attribute a
+      // "weak chapter" to — they still count above, just not here.
+      if (o.parentType === null || o.parentId === null) continue;
+      const key = `${o.parentType}:${o.parentId}`;
+      const c = byChapter.get(key) ?? {
+        parentType: o.parentType,
+        parentId: o.parentId,
+        correct: 0,
+        total: 0,
+      };
+      c.total += 1;
+      if (o.isCorrect) c.correct += 1;
+      byChapter.set(key, c);
+    }
+
+    const difficultyLevels = await this.prisma.difficultyLevel.findMany({
+      where: { tenantId: DEFAULT_TENANT_ID },
+    });
+    const dlById = new Map(difficultyLevels.map((d) => [d.id, d]));
+
+    return {
+      byDifficulty: Array.from(byDifficulty.entries()).map(([id, v]) => ({
+        difficultyLevelId: id,
+        code: dlById.get(id)?.code ?? null,
+        name: dlById.get(id)?.name ?? null,
+        correctRate: v.total ? Math.round((v.correct / v.total) * 10000) / 100 : 0,
+        total: v.total,
+      })),
+      byChapter: Array.from(byChapter.values()).map((v) => ({
+        ...v,
+        correctRate: v.total ? Math.round((v.correct / v.total) * 10000) / 100 : 0,
+      })),
+    };
+  }
+
+  async getLeaderboard(classId?: number) {
+    let studentIds: number[] | undefined;
+    if (classId) {
+      const members = await this.prisma.classMember.findMany({
+        where: { classId, status: 'approved' },
+        select: { studentId: true },
+      });
+      studentIds = members.map((m) => m.studentId);
+    }
+
+    const examSubs = await this.prisma.examSubmission.findMany({
+      where: {
+        tenantId: DEFAULT_TENANT_ID,
+        status: { not: 'in_progress' },
+        score: { not: null },
+        ...(studentIds ? { studentId: { in: studentIds } } : {}),
+      },
+      include: { student: { select: { id: true, fullName: true } } },
+    });
+
+    const byStudent = new Map<
+      number,
+      { studentId: number; fullName: string | null; totalScore: number; count: number }
+    >();
+    for (const sub of examSubs) {
+      const entry = byStudent.get(sub.studentId) ?? {
+        studentId: sub.studentId,
+        fullName: sub.student.fullName,
+        totalScore: 0,
+        count: 0,
+      };
+      entry.totalScore += Number(sub.score);
+      entry.count += 1;
+      byStudent.set(sub.studentId, entry);
+    }
+
+    return Array.from(byStudent.values())
+      .map((e) => ({
+        studentId: e.studentId,
+        fullName: e.fullName,
+        averageScore: Math.round((e.totalScore / e.count) * 100) / 100,
+        examCount: e.count,
+      }))
+      .sort((a, b) => b.averageScore - a.averageScore);
+  }
+
+  async getClassOverview(classId: number, userId: number, roleCode: string) {
+    await this.assertClassOwnerOrAdmin(classId, userId, roleCode);
+    const members = await this.prisma.classMember.findMany({
+      where: { classId, status: 'approved' },
+      include: { student: { select: { id: true, fullName: true, email: true } } },
+    });
+
+    return Promise.all(
+      members.map(async (m) => {
+        const [progress, leaderboardRow] = await Promise.all([
+          this.getLessonProgress(m.studentId),
+          this.getLeaderboard(classId).then((rows) =>
+            rows.find((r) => r.studentId === m.studentId),
+          ),
+        ]);
+        return {
+          student: m.student,
+          lessonCompletionPercent: progress.overallPercent,
+          averageExamScore: leaderboardRow?.averageScore ?? null,
+          examCount: leaderboardRow?.examCount ?? 0,
+        };
+      }),
+    );
+  }
+
+  /** Real recent-activity feed for the teacher dashboard — built from user_exp_log,
+   * the same ledger gamification writes to on submission/completion, scoped to
+   * students enrolled in the teacher's own classes (or all classes for admin). */
+  async getTeacherActivityFeed(teacherId: number, roleCode: string, limit = 10) {
+    const classes = await this.prisma.class.findMany({
+      where:
+        roleCode === 'admin'
+          ? { tenantId: DEFAULT_TENANT_ID, deletedAt: null }
+          : { tenantId: DEFAULT_TENANT_ID, teacherId, deletedAt: null },
+      select: { id: true, name: true },
+    });
+    const classIds = classes.map((c) => c.id);
+    if (classIds.length === 0) return [];
+    const classNameById = new Map(classes.map((c) => [c.id, c.name]));
+
+    const members = await this.prisma.classMember.findMany({
+      where: { classId: { in: classIds }, status: 'approved' },
+      select: { classId: true, studentId: true },
+    });
+    if (members.length === 0) return [];
+    const classIdByStudent = new Map(members.map((m) => [m.studentId, m.classId]));
+    const studentIds = [...new Set(members.map((m) => m.studentId))];
+
+    const logs = await this.prisma.userExpLog.findMany({
+      where: { userId: { in: studentIds } },
+      include: { user: { select: { id: true, fullName: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+    if (logs.length === 0) return [];
+
+    const idsByType = new Map<string, number[]>();
+    for (const log of logs) {
+      if (!log.relatedType || !log.relatedId) continue;
+      const arr = idsByType.get(log.relatedType) ?? [];
+      arr.push(log.relatedId);
+      idsByType.set(log.relatedType, arr);
+    }
+    const [assignments, exams, lessons, practiceSets] = await Promise.all([
+      idsByType.has('assignment')
+        ? this.prisma.assignment.findMany({
+            where: { id: { in: idsByType.get('assignment')! } },
+            select: { id: true, title: true },
+          })
+        : [],
+      idsByType.has('exam')
+        ? this.prisma.exam.findMany({
+            where: { id: { in: idsByType.get('exam')! } },
+            select: { id: true, title: true },
+          })
+        : [],
+      idsByType.has('lesson')
+        ? this.prisma.lesson.findMany({
+            where: { id: { in: idsByType.get('lesson')! } },
+            select: { id: true, title: true },
+          })
+        : [],
+      idsByType.has('practice_set')
+        ? this.prisma.practiceSet.findMany({
+            where: { id: { in: idsByType.get('practice_set')! } },
+            select: { id: true, title: true },
+          })
+        : [],
+    ]);
+    const titleByKey = new Map<string, string>();
+    assignments.forEach((a) => titleByKey.set(`assignment:${a.id}`, a.title));
+    exams.forEach((e) => titleByKey.set(`exam:${e.id}`, e.title));
+    lessons.forEach((l) => titleByKey.set(`lesson:${l.id}`, l.title));
+    practiceSets.forEach((p) => titleByKey.set(`practice_set:${p.id}`, p.title ?? 'Bài luyện tập'));
+
+    return logs.map((log) => {
+      const classId = classIdByStudent.get(log.userId) ?? null;
+      return {
+        id: log.id,
+        studentName: log.user.fullName,
+        className: classId ? (classNameById.get(classId) ?? null) : null,
+        reason: log.reason,
+        relatedType: log.relatedType,
+        relatedTitle:
+          log.relatedType && log.relatedId
+            ? (titleByKey.get(`${log.relatedType}:${log.relatedId}`) ?? null)
+            : null,
+        createdAt: log.createdAt,
+      };
+    });
+  }
+
+  async assertCanViewStudent(studentId: number, requesterId: number, roleCode: string) {
+    if (roleCode === 'admin' || studentId === requesterId) return;
+    if (roleCode !== 'teacher') throw new ForbiddenException();
+
+    const teachesStudent = await this.prisma.classMember.findFirst({
+      where: { studentId, status: 'approved', class: { teacherId: requesterId } },
+    });
+    if (!teachesStudent) throw new ForbiddenException('Học sinh này không thuộc lớp bạn chủ nhiệm');
+  }
+
+  private async assertClassOwnerOrAdmin(classId: number, userId: number, roleCode: string) {
+    if (roleCode === 'admin') return;
+    const klass = await this.prisma.class.findFirst({
+      where: { id: classId, tenantId: DEFAULT_TENANT_ID, deletedAt: null },
+    });
+    if (!klass) throw new NotFoundException('Không tìm thấy lớp học');
+    if (klass.teacherId !== userId)
+      throw new ForbiddenException('Bạn không phải chủ nhiệm lớp này');
+  }
+
+  private async collectQuestionOutcomes(studentId: number): Promise<QuestionOutcome[]> {
+    const outcomes: QuestionOutcome[] = [];
+
+    const practiceAttempts = await this.prisma.practiceAttempt.findMany({ where: { studentId } });
+    for (const attempt of practiceAttempts) {
+      const links = await this.prisma.practiceSetQuestion.findMany({
+        where: { practiceSetId: attempt.practiceSetId },
+        include: { question: { include: { questionType: true } } },
+      });
+      const answers = (attempt.answers ?? {}) as Record<string, unknown>;
+      for (const { question } of links) {
+        if (question.questionType.code === 'essay') continue;
+        const fraction = gradeAnswer(
+          question.questionType.code,
+          question.correctAnswer,
+          answers[String(question.id)],
+        );
+        outcomes.push({
+          parentType: question.parentType,
+          parentId: question.parentId,
+          difficultyLevelId: question.difficultyLevelId,
+          isCorrect: fraction >= 1,
+        });
+      }
+    }
+
+    const assignmentSubs = await this.prisma.assignmentSubmission.findMany({
+      where: { studentId },
+    });
+    for (const sub of assignmentSubs) {
+      const links = await this.prisma.assignmentQuestion.findMany({
+        where: { assignmentId: sub.assignmentId },
+        include: { question: { include: { questionType: true } } },
+      });
+      const answers = (sub.answers ?? {}) as Record<string, unknown>;
+      for (const { question } of links) {
+        if (question.questionType.code === 'essay') continue;
+        const fraction = gradeAnswer(
+          question.questionType.code,
+          question.correctAnswer,
+          answers[String(question.id)],
+        );
+        outcomes.push({
+          parentType: question.parentType,
+          parentId: question.parentId,
+          difficultyLevelId: question.difficultyLevelId,
+          isCorrect: fraction >= 1,
+        });
+      }
+    }
+
+    const examSubs = await this.prisma.examSubmission.findMany({
+      where: { studentId, status: { not: 'in_progress' } },
+    });
+    for (const sub of examSubs) {
+      if (!sub.examCodeId) continue;
+      const code = await this.prisma.examCode.findUnique({ where: { id: sub.examCodeId } });
+      if (!code) continue;
+      const ids = code.questionOrder as number[];
+      const questions = await this.prisma.question.findMany({
+        where: { id: { in: ids } },
+        include: { questionType: true },
+      });
+      const answers = (sub.answers ?? {}) as Record<string, unknown>;
+      for (const question of questions) {
+        if (question.questionType.code === 'essay') continue;
+        const fraction = gradeAnswer(
+          question.questionType.code,
+          question.correctAnswer,
+          answers[String(question.id)],
+        );
+        outcomes.push({
+          parentType: question.parentType,
+          parentId: question.parentId,
+          difficultyLevelId: question.difficultyLevelId,
+          isCorrect: fraction >= 1,
+        });
+      }
+    }
+
+    return outcomes;
+  }
+}

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Nâng cấp gói Giáo viên</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-grid-slate {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, rgba(226, 232, 240, 0.4) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
+        }
+        
+        /* Toggle Switch Custom */
+        .toggle-checkbox:checked { right: 0; border-color: #4f46e5; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #4f46e5; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] bg-grid-slate text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100 relative overflow-x-hidden">
+
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40">
+        <div class="absolute top-24 left-10 text-slate-300 transform -rotate-12 text-2xl hidden lg:block">
+            $$ \lim_{x \to \infty} \left(1 + \frac{1}{x}\right)^x = e $$
+        </div>
+        <div class="absolute bottom-20 right-10 text-slate-300 transform rotate-12 text-3xl hidden md:block">
+            $$ \int e^x dx = e^x + C $$
+        </div>
+    </div>
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm transition-all">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-18">
+                
+                <div class="flex items-center gap-4 md:gap-8">
+                    <button class="md:hidden p-1.5 -ml-1.5 text-slate-600 hover:text-black hover:bg-slate-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <a href="teacher-dashboard.html" class="font-black tracking-tighter text-xl flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-md shadow-indigo-200">
+                            <iconify-icon icon="solar:screencast-2-bold" class="text-xl"></iconify-icon>
+                        </div>
+                        <span class="text-slate-900">MATH<span class="text-indigo-600">LEARN</span> <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 hidden sm:inline-block">Teacher</span></span>
+                    </a>
+                    
+                    <nav class="hidden md:flex items-center gap-1.5">
+                        <a href="teacher-dashboard.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:widget-5-linear" class="text-lg"></iconify-icon> Tổng quan
+                        </a>
+                        <a href="teacher-classes.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:users-group-two-rounded-linear" class="text-lg"></iconify-icon> Quản lý lớp
+                        </a>
+                        <a href="question-bank.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:server-square-linear" class="text-lg"></iconify-icon> Ngân hàng CH
+                        </a>
+                        <a href="#" class="px-4 py-2.5 text-sm font-bold text-indigo-700 bg-indigo-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:crown-star-bold" class="text-lg"></iconify-icon> Gói cước
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="relative p-2 text-slate-500 hover:text-indigo-600 transition-colors rounded-full hover:bg-indigo-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 hidden sm:block mx-1"></div>
+                    <a href="profile.html" class="flex items-center gap-3 hover:bg-slate-50 p-1.5 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-slate-200">
+                        <div class="hidden sm:block text-right">
+                            <p class="text-xs font-bold text-slate-900 leading-none">Thầy Phạm Văn Khoa</p>
+                            <p class="text-[10px] font-medium text-slate-500 mt-1">Giáo viên Toán</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-sm font-bold shadow-sm">
+                            K
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 relative z-10">
+        
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <h1 class="text-3xl md:text-5xl font-black text-slate-900 tracking-tight mb-4">
+                Giải phóng <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-600">80% thời gian</span> giảng dạy
+            </h1>
+            <p class="text-base md:text-lg text-slate-500">
+                Lựa chọn gói công cụ quản lý lớp học, tự động hóa chấm thi bằng AI và thư viện học liệu độc quyền phù hợp nhất với nhu cầu của thầy cô.
+            </p>
+
+            <div class="flex items-center justify-center gap-4 mt-8">
+                <span class="text-sm font-bold text-slate-600" id="label-monthly">Thanh toán theo tháng</span>
+                
+                <div class="relative inline-block w-14 align-middle select-none transition duration-200 ease-in">
+                    <input type="checkbox" id="billing-toggle" class="toggle-checkbox absolute block w-7 h-7 rounded-full bg-white border-4 appearance-none cursor-pointer border-slate-300 z-10 transition-all duration-300" onchange="toggleBilling()"/>
+                    <label for="billing-toggle" class="toggle-label block overflow-hidden h-7 rounded-full bg-slate-300 cursor-pointer transition-colors duration-300"></label>
+                </div>
+
+                <span class="text-sm font-bold text-slate-900 flex items-center gap-2" id="label-yearly">
+                    Thanh toán theo năm 
+                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] uppercase rounded-full border border-emerald-200 shadow-sm animate-pulse">Giảm 20%</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-center max-w-5xl mx-auto">
+            
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="mb-5">
+                    <h3 class="text-lg font-bold text-slate-800 mb-1">Gói Cơ Bản</h3>
+                    <p class="text-sm text-slate-500">Dành cho giáo viên muốn trải nghiệm hệ thống.</p>
+                </div>
+                <div class="mb-6">
+                    <span class="text-4xl font-black text-slate-900">Miễn phí</span>
+                </div>
+                <ul class="space-y-4 mb-8 flex-1 text-sm text-slate-600">
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Quản lý tối đa 2 lớp học (80 Học sinh)
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Chấm điểm tự động trắc nghiệm
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Ngân hàng câu hỏi: Tối đa 500 câu
+                    </li>
+                    <li class="flex items-start gap-3 opacity-50">
+                        <iconify-icon icon="solar:close-circle-linear" class="text-slate-400 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Chấm tự luận bằng AI
+                    </li>
+                    <li class="flex items-start gap-3 opacity-50">
+                        <iconify-icon icon="solar:close-circle-linear" class="text-slate-400 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Hệ thống chống gian lận (Anti-cheat)
+                    </li>
+                </ul>
+                <button class="w-full py-3 bg-slate-100 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-200 transition-colors">
+                    Đang sử dụng
+                </button>
+            </div>
+
+            <div class="bg-indigo-600 border-2 border-indigo-500 rounded-3xl p-6 md:p-8 shadow-2xl shadow-indigo-600/30 transform md:-translate-y-4 flex flex-col h-full relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-bold px-4 py-1.5 rounded-bl-xl uppercase tracking-wider shadow-sm">
+                    Khuyên dùng
+                </div>
+                
+                <div class="mb-5 relative z-10">
+                    <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                        <iconify-icon icon="solar:crown-star-bold" class="text-amber-400"></iconify-icon> Premium
+                    </h3>
+                    <p class="text-sm text-indigo-200">Đầy đủ công cụ tối ưu hóa hiệu suất.</p>
+                </div>
+                <div class="mb-6 relative z-10 flex items-baseline gap-2">
+                    <span class="text-4xl font-black text-white price-display" data-monthly="149k" data-yearly="119k">149k</span>
+                    <span class="text-sm text-indigo-200">/tháng</span>
+                </div>
+                <div class="text-xs text-indigo-300 mb-6 hidden yearly-billing-text">
+                    (Thanh toán 1.428.000đ mỗi năm)
+                </div>
+                
+                <ul class="space-y-4 mb-8 flex-1 text-sm text-white relative z-10">
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-emerald-400 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Không giới hạn lớp & Học sinh
+                    </li>
+                    <li class="flex items-start gap-3 font-bold text-amber-300">
+                        <iconify-icon icon="solar:magic-stick-3-bold" class="text-amber-400 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Trợ lý AI: Sinh câu hỏi & Chấm tự luận
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-emerald-400 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Chống gian lận (Anti-cheat) phòng thi
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-emerald-400 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Xuất báo cáo Excel, PDF chi tiết
+                    </li>
+                    <li class="flex items-start gap-3 opacity-80">
+                        <iconify-icon icon="solar:close-circle-linear" class="text-indigo-300 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Chia sẻ giáo án liên trường
+                    </li>
+                </ul>
+                <button class="w-full py-3.5 bg-white text-indigo-600 text-sm font-bold rounded-xl hover:bg-gray-50 transition-colors shadow-lg relative z-10">
+                    Nâng cấp Premium
+                </button>
+                
+                <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-indigo-500 rounded-full blur-3xl opacity-50 z-0"></div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col h-full">
+                <div class="mb-5">
+                    <h3 class="text-lg font-bold text-slate-800 mb-1">Gói Chuyên Gia</h3>
+                    <p class="text-sm text-slate-500">Phù hợp tổ khối, trường học hoặc trung tâm.</p>
+                </div>
+                <div class="mb-6 flex items-baseline gap-2">
+                    <span class="text-4xl font-black text-slate-900 price-display" data-monthly="299k" data-yearly="239k">299k</span>
+                    <span class="text-sm text-slate-500">/tháng</span>
+                </div>
+                <div class="text-xs text-slate-400 mb-6 hidden yearly-billing-text">
+                    (Thanh toán 2.868.000đ mỗi năm)
+                </div>
+
+                <ul class="space-y-4 mb-8 flex-1 text-sm text-slate-600">
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> <b>Tất cả tính năng của gói Premium</b>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Kho 100+ Đề thi THPT QG độc quyền
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Chia sẻ giáo án, câu hỏi liên giáo viên
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Tích hợp API/LMS của Nhà trường
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-indigo-600 text-lg flex-shrink-0 mt-0.5"></iconify-icon> Hỗ trợ kỹ thuật ưu tiên 24/7
+                    </li>
+                </ul>
+                <button class="w-full py-3 bg-indigo-50 text-indigo-700 border border-indigo-200 text-sm font-bold rounded-xl hover:bg-indigo-100 transition-colors">
+                    Nâng cấp Chuyên gia
+                </button>
+            </div>
+
+        </div>
+        
+        <div class="mt-20 max-w-4xl mx-auto">
+            <h2 class="text-2xl font-black text-center text-slate-800 mb-8">Câu hỏi thường gặp</h2>
+            
+            <div class="space-y-4">
+                <details class="bg-white border border-slate-200 rounded-2xl group cursor-pointer shadow-sm">
+                    <summary class="flex justify-between items-center p-5 font-bold text-slate-800 list-none">
+                        AI chấm điểm tự luận hoạt động như thế nào?
+                        <iconify-icon icon="solar:alt-arrow-down-linear" class="text-lg text-slate-400 group-open:rotate-180 transition-transform"></iconify-icon>
+                    </summary>
+                    <div class="p-5 pt-0 text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-2">
+                        Giáo viên thiết lập sẵn "Hướng dẫn chấm" (Rubric). Học sinh chụp ảnh bài làm tay tải lên. Trợ lý AI (Tích hợp công nghệ OCR và LLM) sẽ đọc chữ viết tay, so sánh với đáp án chuẩn và đề xuất số điểm kèm nhận xét lỗi sai để giáo viên duyệt lại. Tính năng này giúp tiết kiệm đến 70% thời gian chấm bài.
+                    </div>
+                </details>
+
+                <details class="bg-white border border-slate-200 rounded-2xl group cursor-pointer shadow-sm">
+                    <summary class="flex justify-between items-center p-5 font-bold text-slate-800 list-none">
+                        Tôi có thể xuất hóa đơn (VAT) cho trường học không?
+                        <iconify-icon icon="solar:alt-arrow-down-linear" class="text-lg text-slate-400 group-open:rotate-180 transition-transform"></iconify-icon>
+                    </summary>
+                    <div class="p-5 pt-0 text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-2">
+                        Hoàn toàn được. Sau khi thanh toán, thầy cô có thể điền thông tin Mã số thuế của Trường học/Trung tâm trong phần Cài đặt thanh toán. Hệ thống sẽ tự động xuất hóa đơn điện tử gửi về email trong vòng 24h.
+                    </div>
+                </details>
+
+                <details class="bg-white border border-slate-200 rounded-2xl group cursor-pointer shadow-sm">
+                    <summary class="flex justify-between items-center p-5 font-bold text-slate-800 list-none">
+                        Tôi có thể nâng cấp hoặc hủy gói bất kỳ lúc nào không?
+                        <iconify-icon icon="solar:alt-arrow-down-linear" class="text-lg text-slate-400 group-open:rotate-180 transition-transform"></iconify-icon>
+                    </summary>
+                    <div class="p-5 pt-0 text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-2">
+                        Có. Thầy cô có thể nâng cấp từ gói Cơ bản lên Premium/Chuyên gia bất kỳ lúc nào. Nếu muốn hủy, hệ thống sẽ ngừng tự động gia hạn vào chu kỳ thanh toán tiếp theo mà không thu thêm bất kỳ khoản phí nào.
+                    </div>
+                </details>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // Init KaTeX
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [{left: '$$', right: '$$', display: true}],
+                throwOnError: false
+            });
+        });
+
+        // Xử lý nút gạt Tháng/Năm
+        function toggleBilling() {
+            const toggle = document.getElementById('billing-toggle');
+            const priceDisplays = document.querySelectorAll('.price-display');
+            const yearlyTexts = document.querySelectorAll('.yearly-billing-text');
+            
+            const labelMonthly = document.getElementById('label-monthly');
+            const labelYearly = document.getElementById('label-yearly');
+
+            if (toggle.checked) {
+                // Sang thanh toán Năm
+                labelMonthly.classList.replace('text-slate-900', 'text-slate-600');
+                labelYearly.classList.replace('text-slate-600', 'text-slate-900');
+                
+                priceDisplays.forEach(el => {
+                    el.innerText = el.getAttribute('data-yearly');
+                });
+                
+                yearlyTexts.forEach(el => {
+                    el.classList.remove('hidden');
+                });
+            } else {
+                // Sang thanh toán Tháng
+                labelYearly.classList.replace('text-slate-900', 'text-slate-600');
+                labelMonthly.classList.replace('text-slate-600', 'text-slate-900');
+
+                priceDisplays.forEach(el => {
+                    el.innerText = el.getAttribute('data-monthly');
+                });
+                
+                yearlyTexts.forEach(el => {
+                    el.classList.add('hidden');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

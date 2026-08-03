@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Câu hỏi đã lưu</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
+        
+        /* Hiệu ứng gạch ngang khi bỏ lưu */
+        .unbookmarked { opacity: 0.5; filter: grayscale(100%); transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-gray-900 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-100">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 md:h-16">
+                
+                <div class="flex items-center gap-3 md:gap-8">
+                    <button class="md:hidden p-1.5 -ml-1.5 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <a href="student-home.html" class="font-bold tracking-tighter text-lg md:text-xl flex items-center gap-1.5 md:gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <iconify-icon icon="solar:calculator-minimalistic-linear" class="text-xl md:text-2xl text-blue-600"></iconify-icon>
+                        <span>MATH<span class="text-blue-600">LEARN</span></span>
+                    </a>
+                    
+                    <nav class="hidden md:flex items-center gap-1">
+                        <a href="student-home.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:home-smile-linear"></iconify-icon> Trang chủ
+                        </a>
+                        <a href="list-class-learn.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:book-bookmark-linear"></iconify-icon> Học bài
+                        </a>
+                        <a href="practice-room.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:pen-new-square-linear"></iconify-icon> Luyện tập
+                        </a>
+                        <a href="bookmarked-questions.html" class="px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:bookmark-circle-bold"></iconify-icon> Đã lưu
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button class="relative p-1.5 text-gray-500 hover:text-black transition-colors rounded-full hover:bg-gray-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                    </button>
+                    
+                    <button class="flex items-center gap-2 hover:opacity-80 transition-opacity md:ml-1">
+                        <div class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xs md:text-sm font-bold shadow-sm">
+                            K
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 md:py-10 space-y-6 md:space-y-8">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
+                    Câu hỏi đã lưu
+                </h1>
+                <p class="text-sm md:text-base text-gray-500 mt-1 md:mt-2">Ngân hàng câu hỏi cá nhân giúp bạn ôn tập lại các dạng bài khó, hay sai.</p>
+            </div>
+            
+            <div class="bg-blue-50 border border-blue-100 px-4 py-2 rounded-xl flex items-center gap-2 flex-shrink-0 w-fit">
+                <iconify-icon icon="solar:bookmark-circle-bold" class="text-blue-600 text-lg"></iconify-icon>
+                <span class="text-xs font-bold text-blue-700">Đã lưu: 128 câu</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full bg-white p-2 rounded-2xl border border-gray-200 shadow-sm">
+            <div class="relative flex-1 w-full">
+                <iconify-icon icon="solar:magnifer-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></iconify-icon>
+                <input type="text" placeholder="Tìm kiếm nội dung câu hỏi..." 
+                       class="w-full pl-10 pr-4 py-2.5 bg-transparent text-sm font-medium focus:outline-none focus:ring-0 transition-all border-none">
+            </div>
+            <div class="w-px h-6 bg-gray-200 hidden sm:block"></div>
+            <div class="flex gap-2 w-full sm:w-auto px-2 pb-2 sm:pb-0">
+                <select class="flex-1 sm:flex-none py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-gray-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Tất cả chuyên đề</option>
+                    <option>Hàm số - Giải tích 12</option>
+                    <option>Hình học không gian</option>
+                    <option>Phương trình Logarit</option>
+                </select>
+                <div class="w-px h-6 bg-gray-200 self-center"></div>
+                <select class="flex-1 sm:flex-none py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-gray-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%236B7280%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Tất cả mức độ</option>
+                    <option>Nhận biết</option>
+                    <option>Vận dụng</option>
+                    <option>Vận dụng cao</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex flex-col group relative" id="q-card-1">
+                <div class="flex items-start justify-between mb-3 border-b border-gray-100 pb-3">
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-blue-700 bg-blue-100 rounded uppercase">Chọn 1 đáp án</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-orange-700 bg-orange-100 rounded uppercase">Vận dụng</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-gray-500 bg-gray-100 rounded uppercase">Chương 1 - Lớp 12</span>
+                    </div>
+                    <button onclick="toggleBookmark('q-card-1', this)" class="text-red-500 hover:text-red-600 transition-colors tooltip-trigger" title="Bỏ lưu câu hỏi">
+                        <iconify-icon icon="solar:bookmark-circle-bold" class="text-2xl"></iconify-icon>
+                    </button>
+                </div>
+                
+                <div class="text-sm md:text-base text-gray-800 flex-1 mb-4 leading-relaxed line-clamp-4 group-hover:line-clamp-none transition-all">
+                    Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y = \frac{x + m}{x - 1}$ đồng biến trên từng khoảng xác định của nó.
+                </div>
+                
+                <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
+                    <span class="text-xs text-gray-400 font-medium flex items-center gap-1">
+                        <iconify-icon icon="solar:calendar-linear"></iconify-icon> Lưu ngày 25/05/2026
+                    </span>
+                    <a href="practice-room.html" class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-black hover:text-white transition-colors flex items-center gap-1.5">
+                        Làm lại câu này <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex flex-col group relative" id="q-card-2">
+                <div class="flex items-start justify-between mb-3 border-b border-gray-100 pb-3">
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-purple-700 bg-purple-100 rounded uppercase">Tự luận</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-red-700 bg-red-100 rounded uppercase">Vận dụng cao</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-gray-500 bg-gray-100 rounded uppercase">Tích phân</span>
+                    </div>
+                    <button onclick="toggleBookmark('q-card-2', this)" class="text-red-500 hover:text-red-600 transition-colors tooltip-trigger">
+                        <iconify-icon icon="solar:bookmark-circle-bold" class="text-2xl"></iconify-icon>
+                    </button>
+                </div>
+                
+                <div class="text-sm md:text-base text-gray-800 flex-1 mb-4 leading-relaxed line-clamp-4 group-hover:line-clamp-none transition-all">
+                    Cho hàm số $f(x)$ liên tục trên $\mathbb{R}$ và thỏa mãn $f(x) + f(-x) = x^2 \cos x$. Tính tích phân:
+                    $$ I = \int_{-\frac{\pi}{2}}^{\frac{\pi}{2}} f(x) dx $$
+                </div>
+                
+                <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
+                    <span class="text-xs text-gray-400 font-medium flex items-center gap-1">
+                        <iconify-icon icon="solar:calendar-linear"></iconify-icon> Lưu ngày 22/05/2026
+                    </span>
+                    <a href="practice-room.html" class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-black hover:text-white transition-colors flex items-center gap-1.5">
+                        Xem lời giải <iconify-icon icon="solar:eye-bold"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex flex-col group relative" id="q-card-3">
+                <div class="flex items-start justify-between mb-3 border-b border-gray-100 pb-3">
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-indigo-700 bg-indigo-100 rounded uppercase">Điền đáp án</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-yellow-700 bg-yellow-100 rounded uppercase">Thông hiểu</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-gray-500 bg-gray-100 rounded uppercase">Hình học 12</span>
+                    </div>
+                    <button onclick="toggleBookmark('q-card-3', this)" class="text-red-500 hover:text-red-600 transition-colors tooltip-trigger">
+                        <iconify-icon icon="solar:bookmark-circle-bold" class="text-2xl"></iconify-icon>
+                    </button>
+                </div>
+                
+                <div class="text-sm md:text-base text-gray-800 flex-1 mb-4 leading-relaxed line-clamp-4 group-hover:line-clamp-none transition-all">
+                    Cho hình chóp $S.ABC$ có đáy $ABC$ là tam giác vuông tại $B$, $AB = a, BC = a\sqrt{3}$. Cạnh bên $SA$ vuông góc với đáy và $SA = 2a$. Tính thể tích $V$ của khối chóp $S.ABC$. Nhập phần hệ số của $a^3$ vào ô trống.
+                </div>
+                
+                <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
+                    <span class="text-xs text-gray-400 font-medium flex items-center gap-1">
+                        <iconify-icon icon="solar:calendar-linear"></iconify-icon> Lưu ngày 15/05/2026
+                    </span>
+                    <a href="practice-room.html" class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-black hover:text-white transition-colors flex items-center gap-1.5">
+                        Làm lại câu này <iconify-icon icon="solar:arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:border-blue-300 hover:shadow-md transition-all flex flex-col group relative" id="q-card-4">
+                <div class="flex items-start justify-between mb-3 border-b border-gray-100 pb-3">
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-teal-700 bg-teal-100 rounded uppercase">Đúng / Sai</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-orange-700 bg-orange-100 rounded uppercase">Vận dụng</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-gray-500 bg-gray-100 rounded uppercase">Đại số 11</span>
+                    </div>
+                    <button onclick="toggleBookmark('q-card-4', this)" class="text-red-500 hover:text-red-600 transition-colors tooltip-trigger">
+                        <iconify-icon icon="solar:bookmark-circle-bold" class="text-2xl"></iconify-icon>
+                    </button>
+                </div>
+                
+                <div class="text-sm md:text-base text-gray-800 flex-1 mb-4 leading-relaxed line-clamp-4 group-hover:line-clamp-none transition-all">
+                    Xét tính đúng sai của các mệnh đề sau đối với dãy số $(u_n)$ được xác định bởi: $u_1 = 1$, $u_{n+1} = \frac{1}{3}u_n + 2$. <br><br>
+                    a) Dãy $(u_n)$ là một cấp số nhân.<br>
+                    b) Giới hạn của dãy $(u_n)$ khi $n \to +\infty$ bằng 3.
+                </div>
+                
+                <div class="flex items-center justify-between pt-3 border-t border-gray-100 mt-auto">
+                    <span class="text-xs text-gray-400 font-medium flex items-center gap-1">
+                        <iconify-icon icon="solar:calendar-linear"></iconify-icon> Lưu ngày 10/05/2026
+                    </span>
+                    <a href="practice-room.html" class="px-4 py-2 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg hover:bg-black hover:text-white transition-colors flex items-center gap-1.5">
+                        Xem lời giải <iconify-icon icon="solar:eye-bold"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="flex items-center justify-center gap-2 pt-4 border-t border-gray-200 mt-8">
+            <button class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors disabled:opacity-50" disabled>
+                <iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon>
+            </button>
+            <button class="w-9 h-9 rounded-lg bg-blue-600 text-white font-bold shadow-sm text-sm">1</button>
+            <button class="w-9 h-9 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors text-sm">2</button>
+            <button class="w-9 h-9 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-50 transition-colors text-sm">3</button>
+            <button class="w-9 h-9 rounded-lg bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors">
+                <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+            </button>
+        </div>
+
+    </main>
+
+    <script>
+        // Kích hoạt KaTeX để render Toán học trên các card
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });
+        });
+
+        // Xử lý hiệu ứng click nút Bỏ lưu (Un-bookmark)
+        function toggleBookmark(cardId, btnElement) {
+            const card = document.getElementById(cardId);
+            const icon = btnElement.querySelector('iconify-icon');
+            
+            if (card.classList.contains('unbookmarked')) {
+                // Khôi phục lại
+                card.classList.remove('unbookmarked');
+                icon.setAttribute('icon', 'solar:bookmark-circle-bold');
+                btnElement.classList.replace('text-gray-400', 'text-red-500');
+            } else {
+                // Bỏ lưu (Hiệu ứng mờ đi)
+                card.classList.add('unbookmarked');
+                icon.setAttribute('icon', 'solar:bookmark-circle-linear');
+                btnElement.classList.replace('text-red-500', 'text-gray-400');
+            }
+        }
+    </script>
+</body>
+</html>

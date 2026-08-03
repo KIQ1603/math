@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Sửa bài học</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <style>
+        .prevent-select { -webkit-user-select: none; user-select: none; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        
+        /* Ẩn nút tăng giảm của input number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* CSS cho Toggle Switch (Công tắc gạt) */
+        .toggle-checkbox:checked { right: 0; border-color: #3b82f6; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #3b82f6; }
+    </style>
+</head>
+<body class="bg-gray-500/50 text-gray-900 font-sans antialiased min-h-screen flex items-center justify-center p-0 md:p-4 prevent-select">
+
+    <!-- Modal Container -->
+    <div class="bg-white w-full max-w-[850px] md:rounded-xl shadow-2xl flex flex-col h-screen md:h-auto md:max-h-[95vh] overflow-hidden relative">
+        
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between flex-shrink-0 bg-white z-10">
+            <h1 class="text-xl font-bold tracking-tight">Sửa bài học</h1>
+            <button class="text-gray-400 hover:text-gray-800 transition-colors p-1">
+                <iconify-icon icon="solar:close-circle-linear" class="text-2xl"></iconify-icon>
+            </button>
+        </div>
+
+        <!-- Modal Body (Có thể cuộn) -->
+        <div class="flex-1 overflow-y-auto p-6 space-y-8 bg-white hide-scrollbar">
+            
+            <!-- SECTION 1: THÔNG TIN CƠ BẢN -->
+            <div class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5"><span class="text-red-500">*</span> Danh mục</label>
+                        <select class="w-full px-3 py-2 bg-white border border-gray-300 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%239CA3AF%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0.5rem_center] bg-[length:1.2em_1.2em] pr-10">
+                            <option>Bài 1: Tính đơn điệu của hàm số</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5"><span class="text-red-500">*</span> Loại</label>
+                        <select class="w-full px-3 py-2 bg-white border border-gray-300 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%239CA3AF%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0.5rem_center] bg-[length:1.2em_1.2em] pr-10">
+                            <option>Luyện tập</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Đã sửa: Gộp Tiêu đề và Thời gian vào cùng 1 hàng -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5"><span class="text-red-500">*</span> Tiêu đề</label>
+                        <input type="text" value="Luyện tập 1" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1.5"><span class="text-red-500">*</span> Thời gian (Phút)</label>
+                        <input type="number" min="0" placeholder="Ví dụ: 45" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Nội dung lý thuyết (LaTeX)</label>
+                    <textarea class="w-full min-h-[100px] px-3 py-2.5 bg-white border border-gray-300 rounded-md text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400 resize-y" placeholder="Nhập nội dung lý thuyết (hỗ trợ LaTeX: $...$)"></textarea>
+                </div>
+
+                <!-- CÔNG TẮC NỘI DUNG PREMIUM -->
+                <div class="flex items-center gap-3 pt-1">
+                    <div class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" id="premium-toggle" class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-300 z-10 transition-all duration-300"/>
+                        <label for="premium-toggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-300 cursor-pointer transition-colors duration-300"></label>
+                    </div>
+                    <label for="premium-toggle" class="text-sm font-medium text-gray-700 cursor-pointer">Nội dung Premium</label>
+                </div>
+            </div>
+
+            <!-- Divider: Cấu hình luyện tập -->
+            <div class="relative py-4">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-gray-100"></div></div>
+                <div class="relative flex justify-center">
+                    <span class="bg-white px-4 text-sm font-bold text-gray-700 flex items-center gap-2">
+                        <iconify-icon icon="solar:settings-bold" class="text-gray-400 text-lg"></iconify-icon> Cấu hình luyện tập
+                    </span>
+                </div>
+            </div>
+
+            <!-- SECTION 2: CẤU HÌNH MA TRẬN & ĐIỂM SỐ -->
+            <div class="bg-[#f9fafb] border border-gray-50 rounded-xl p-5 md:p-6 space-y-6">
+                
+                <div>
+                    <h3 class="text-base font-bold text-gray-900 mb-1">Loại câu hỏi</h3>
+                    <p class="text-sm text-gray-500 mb-4">Chọn các loại câu hỏi được phép sử dụng trong bài luyện tập.</p>
+                    
+                    <p class="text-sm font-medium text-gray-800 mb-3">Cấu hình theo loại + mức độ</p>
+                    
+                    <div class="flex items-center gap-3">
+                        <div class="relative inline-block w-10 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" id="matrix-toggle" checked class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-blue-500 right-0 z-10 transition-all duration-300"/>
+                            <label for="matrix-toggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-blue-500 cursor-pointer transition-colors duration-300"></label>
+                        </div>
+                        <label for="matrix-toggle" class="text-sm font-medium text-gray-800 cursor-pointer">Cho phép nhập số câu theo từng loại và mức độ</label>
+                    </div>
+                </div>
+
+                <!-- Container chứa Ma trận render bằng JS -->
+                <div id="matrix-render-area" class="space-y-8">
+                    <!-- Javascript sẽ đổ dữ liệu vào đây -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="border-t border-gray-200 px-6 py-4 bg-white flex flex-col sm:flex-row items-center justify-between gap-4 flex-shrink-0 z-10">
+            
+            <!-- Thống kê Tự động Cân bằng điểm -->
+            <div class="flex items-center gap-4 w-full sm:w-auto">
+                <div>
+                    <p class="text-[10px] text-gray-500 font-bold uppercase">Tổng số câu</p>
+                    <p class="text-lg font-black text-gray-900" id="stat-total-q">0</p>
+                </div>
+                <div class="w-px h-8 bg-gray-200"></div>
+                <div>
+                    <p class="text-[10px] text-gray-500 font-bold uppercase">Tổng điểm</p>
+                    <p class="text-lg font-black" id="stat-total-p">0.00<span class="text-sm text-gray-400 font-medium">/10</span></p>
+                </div>
+                <!-- Cảnh báo nếu cấu hình tay vượt quá 10 điểm -->
+                <div id="stat-error" class="hidden text-xs font-bold text-red-600 bg-red-50 px-2 py-1.5 rounded border border-red-200">
+                    <iconify-icon icon="solar:danger-triangle-bold"></iconify-icon> Lỗi điểm!
+                </div>
+            </div>
+
+            <!-- Nút Action -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+                <button class="px-5 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 transition-colors">
+                    Hủy
+                </button>
+                <button class="px-5 py-2 bg-blue-500 text-white text-sm font-medium rounded-md hover:bg-blue-600 transition-colors shadow-sm">
+                    Cập nhật
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT: Logic Render & Auto-balancing -->
+    <script>
+        const TARGET_SCORE = 10;
+        
+        // Dữ liệu UI Loại câu hỏi
+        const questionTypes = [
+            { id: 'single', name: 'Trắc nghiệm 1 đáp án', badgeColor: 'bg-blue-50 text-blue-600' },
+            { id: 'multi', name: 'Trắc nghiệm nhiều đáp án', badgeColor: 'bg-purple-50 text-purple-600' },
+            { id: 'tf', name: 'Đúng/Sai', badgeColor: 'bg-teal-50 text-teal-600' },
+            { id: 'grid', name: 'Điền ô', badgeColor: 'bg-orange-50 text-orange-600' },
+            { id: 'short', name: 'Trả lời ngắn', badgeColor: 'bg-pink-50 text-pink-600' }
+        ];
+
+        const difficultyLevels = [
+            { id: 'nb', name: 'Nhận biết' },
+            { id: 'th', name: 'Thông hiểu' },
+            { id: 'vd', name: 'Vận dụng' },
+            { id: 'vdc', name: 'Vận dụng cao' }
+        ];
+
+        let matrixData = {};
+
+        // Khởi tạo dữ liệu mẫu
+        function initData() {
+            questionTypes.forEach(type => {
+                matrixData[type.id] = {};
+                difficultyLevels.forEach(level => {
+                    matrixData[type.id][level.id] = { quantity: 0, points: 0, isUserDefined: false };
+                });
+            });
+            // Fake data mẫu
+            matrixData['single']['nb'].quantity = 0;
+            matrixData['single']['th'].quantity = 0;
+            matrixData['single']['vd'].quantity = 3;
+            matrixData['single']['vdc'].quantity = 0;
+            
+            matrixData['multi']['nb'].quantity = 0;
+            matrixData['multi']['th'].quantity = 0;
+            matrixData['multi']['vd'].quantity = 2;
+            matrixData['multi']['vdc'].quantity = 0;
+        }
+
+        // Render Giao diện HTML
+        function renderMatrixUI() {
+            const container = document.getElementById('matrix-render-area');
+            let html = '';
+
+            questionTypes.forEach(type => {
+                html += `
+                    <div class="pb-2">
+                        <span class="inline-block px-3 py-1.5 text-sm font-bold rounded-lg ${type.badgeColor} mb-4">
+                            ${type.name}
+                        </span>
+                        
+                        <!-- Lưới Responsive -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                `;
+
+                difficultyLevels.forEach(level => {
+                    const cell = matrixData[type.id][level.id];
+                    const isActive = cell.quantity > 0;
+                    const cardClass = isActive ? 'bg-blue-50/40 border-blue-200' : 'bg-white border-gray-200';
+
+                    html += `
+                        <div id="card-${type.id}-${level.id}" class="${cardClass} border rounded-xl p-3 md:p-4 shadow-sm flex flex-col justify-between transition-colors duration-300 focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-400">
+                            <label class="text-sm font-bold text-gray-800 mb-3">${level.name}</label>
+                            
+                            <div class="flex items-center gap-2 md:gap-3">
+                                <!-- Ô nhập số câu -->
+                                <div class="flex-1">
+                                    <span class="block text-[10px] text-gray-500 mb-1">Số câu</span>
+                                    <input type="number" min="0" value="${cell.quantity === 0 ? '0' : cell.quantity}" 
+                                           oninput="updateQuantity('${type.id}', '${level.id}', this.value)"
+                                           class="w-full px-2 md:px-3 py-1.5 md:py-2 bg-gray-50 border border-gray-200 rounded-md text-sm font-bold text-gray-900 focus:outline-none focus:bg-white transition-colors">
+                                </div>
+                                
+                                <!-- Ô nhập Điểm/Câu (Khóa ngầm) -->
+                                <div class="flex-1 relative">
+                                    <span class="block text-[10px] text-gray-500 mb-1">Điểm/câu</span>
+                                    <input type="number" step="0.1" placeholder="0" id="pt-${type.id}-${level.id}"
+                                           oninput="updatePoints('${type.id}', '${level.id}', this.value)"
+                                           class="w-full px-2 md:px-3 py-1.5 md:py-2 bg-gray-50 border border-gray-200 rounded-md text-sm font-bold outline-none focus:bg-white transition-colors ${cell.isUserDefined ? 'text-blue-600' : 'text-gray-500'}">
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // Cập nhật Số lượng câu hỏi
+        function updateQuantity(typeId, levelId, value) {
+            let val = parseInt(value) || 0;
+            matrixData[typeId][levelId].quantity = val < 0 ? 0 : val;
+            calculatePoints();
+        }
+
+        // Cập nhật Điểm cố định
+        function updatePoints(typeId, levelId, value) {
+            const cell = matrixData[typeId][levelId];
+            const inputEl = document.getElementById(`pt-${typeId}-${levelId}`);
+            
+            if (value.trim() === '') {
+                cell.isUserDefined = false;
+                if(inputEl) inputEl.classList.replace('text-blue-600', 'text-gray-500');
+            } else {
+                cell.isUserDefined = true;
+                cell.points = parseFloat(value) || 0;
+                if(inputEl) inputEl.classList.replace('text-gray-500', 'text-blue-600');
+            }
+            calculatePoints();
+        }
+
+        // Thuật toán Tính toán Auto-balancing 10 điểm
+        function calculatePoints() {
+            let totalQ = 0;
+            let userDefinedPoints = 0;
+            let autoQ = 0;
+
+            for (let t in matrixData) {
+                for (let l in matrixData[t]) {
+                    let cell = matrixData[t][l];
+                    totalQ += cell.quantity;
+                    
+                    if (cell.quantity > 0) {
+                        if (cell.isUserDefined) {
+                            userDefinedPoints += (cell.quantity * cell.points);
+                        } else {
+                            autoQ += cell.quantity; 
+                        }
+                    } else {
+                        cell.points = 0;
+                    }
+
+                    // --- CẬP NHẬT MÀU THẺ DỰA TRÊN SỐ LƯỢNG ---
+                    let cardEl = document.getElementById(`card-${t}-${l}`);
+                    if (cardEl) {
+                        if (cell.quantity > 0) {
+                            cardEl.classList.remove('bg-white', 'border-gray-200');
+                            cardEl.classList.add('bg-blue-50/40', 'border-blue-200');
+                        } else {
+                            cardEl.classList.remove('bg-blue-50/40', 'border-blue-200');
+                            cardEl.classList.add('bg-white', 'border-gray-200');
+                        }
+                    }
+                }
+            }
+
+            let remainingPoints = TARGET_SCORE - userDefinedPoints;
+            let autoPointsPerQ = 0;
+            const errorBadge = document.getElementById('stat-error');
+            const totalScoreText = document.getElementById('stat-total-p');
+
+            if (remainingPoints < 0) {
+                errorBadge.classList.remove('hidden');
+                totalScoreText.classList.add('text-red-600');
+            } else {
+                errorBadge.classList.add('hidden');
+                totalScoreText.classList.remove('text-red-600');
+                if (autoQ > 0) {
+                    autoPointsPerQ = remainingPoints / autoQ;
+                }
+            }
+
+            let finalTotalScore = 0;
+            for (let t in matrixData) {
+                for (let l in matrixData[t]) {
+                    let cell = matrixData[t][l];
+                    let inputEl = document.getElementById(`pt-${t}-${l}`);
+                    
+                    if (cell.quantity > 0) {
+                        if (!cell.isUserDefined) {
+                            cell.points = autoPointsPerQ;
+                            if (inputEl && document.activeElement !== inputEl) {
+                                inputEl.value = parseFloat(autoPointsPerQ.toFixed(3));
+                            }
+                        }
+                        finalTotalScore += (cell.quantity * cell.points);
+                    } else {
+                        if (inputEl && !cell.isUserDefined && document.activeElement !== inputEl) {
+                            inputEl.value = '0';
+                        }
+                    }
+                }
+            }
+
+            document.getElementById('stat-total-q').innerText = totalQ;
+            document.getElementById('stat-total-p').innerHTML = `${finalTotalScore.toFixed(2)}<span class="text-sm text-gray-400 font-medium">/10</span>`;
+        }
+
+        window.onload = () => {
+            initData();
+            renderMatrixUI();
+            calculatePoints();
+        };
+    </script>
+</body>
+</html>

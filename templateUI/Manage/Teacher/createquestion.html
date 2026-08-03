@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>MathLearn | Create Question Ultimate</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+<link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css">
+<script src="https://tikzjax.com/v1/tikzjax.js"></script>
+
+<style>
+
+::-webkit-scrollbar{
+    width:6px;
+    height:6px;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:999px;
+}
+
+body{
+    background:#f8fafc;
+}
+
+.preview-box img{
+    max-width:100%;
+    border-radius:16px;
+    margin:auto;
+}
+
+.preview-box svg{
+    max-width:100%;
+}
+
+.glow{
+    box-shadow:
+    0 0 0 1px rgba(99,102,241,.1),
+    0 10px 40px rgba(99,102,241,.12);
+}
+
+.card{
+    background:white;
+    border:1px solid #e2e8f0;
+    border-radius:24px;
+}
+
+.editor{
+    min-height:180px;
+}
+
+.animate-fade{
+    animation:fade .25s ease;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.bg-grid{
+    background-size:30px 30px;
+    background-image:
+    linear-gradient(to right, rgba(226,232,240,.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226,232,240,.5) 1px, transparent 1px);
+}
+
+.answer-hover:hover{
+    transform:translateY(-2px);
+}
+
+</style>
+</head>
+
+<body class="bg-grid min-h-screen text-slate-800">
+
+<!-- HEADER -->
+
+<header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
+
+<div class="max-w-[1800px] mx-auto px-6">
+
+<div class="h-16 flex items-center justify-between">
+
+<div class="flex items-center gap-3">
+
+<div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-200">
+<iconify-icon icon="solar:shield-keyhole-bold" class="text-2xl"></iconify-icon>
+</div>
+
+<div>
+<h1 class="font-black text-xl tracking-tight">
+MATH<span class="text-indigo-600">LEARN</span>
+</h1>
+
+<p class="text-xs text-slate-500">
+Ultimate Question Creator
+</p>
+</div>
+
+</div>
+
+<div class="flex items-center gap-3">
+
+<button class="px-5 py-2 rounded-xl border border-slate-200 text-sm font-bold hover:bg-slate-50">
+Nháp
+</button>
+
+<button class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-200">
+Lưu câu hỏi
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</header>
+
+<!-- MAIN -->
+
+<main class="max-w-[1800px] mx-auto px-6 py-6">
+
+<!-- TOP -->
+
+<div class="mb-6">
+
+<div class="flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-black text-indigo-600 mb-2">
+<iconify-icon icon="solar:shield-check-bold"></iconify-icon>
+Admin Workspace
+</div>
+
+<h2 class="text-3xl font-black tracking-tight mb-2">
+Create Question System
+</h2>
+
+<p class="text-slate-500">
+Hỗ trợ KaTeX, TikZ, SVG, AI Import, Multiple Question Types, Live Preview.
+</p>
+
+</div>
+
+<!-- TABS -->
+
+<div class="flex flex-wrap gap-3 mb-6">
+
+<button onclick="switchTab('manual')" id="tab-manual"
+class="tab-btn px-5 py-3 rounded-2xl bg-indigo-50 text-indigo-700 font-bold border border-indigo-100">
+Tạo thủ công
+</button>
+
+<button onclick="switchTab('bulk')" id="tab-bulk"
+class="tab-btn px-5 py-3 rounded-2xl bg-white border border-slate-200 font-bold">
+Bulk Import
+</button>
+
+<button onclick="switchTab('ai')" id="tab-ai"
+class="tab-btn px-5 py-3 rounded-2xl bg-white border border-slate-200 font-bold">
+AI Upload
+</button>
+
+</div>
+
+<!-- MANUAL -->
+
+<div id="content-manual" class="tab-content">
+
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+
+<!-- LEFT -->
+
+<div class="xl:col-span-7 space-y-6">
+
+<!-- META -->
+
+<div class="card p-6 glow">
+
+<div class="flex items-center gap-2 mb-5">
+<iconify-icon icon="solar:tag-horizontal-bold" class="text-indigo-600 text-xl"></iconify-icon>
+<h3 class="font-black uppercase tracking-wider text-sm">
+Phân loại & Thuộc tính
+</h3>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+
+<div>
+<label class="text-xs font-bold text-slate-500 block mb-2">Lớp</label>
+<select class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50">
+<option>Lớp 12</option>
+<option>Lớp 11</option>
+<option>Lớp 10</option>
+</select>
+</div>
+
+<div>
+<label class="text-xs font-bold text-slate-500 block mb-2">Chương</label>
+<select class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50">
+<option>Chương 1</option>
+</select>
+</div>
+
+<div>
+<label class="text-xs font-bold text-slate-500 block mb-2">Bài</label>
+<select class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50">
+<option>Bài 1</option>
+</select>
+</div>
+
+<div>
+<label class="text-xs font-bold text-slate-500 block mb-2">Độ khó</label>
+<select class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50">
+<option>Nhận biết</option>
+<option>Thông hiểu</option>
+<option>Vận dụng</option>
+<option>Vận dụng cao</option>
+</select>
+</div>
+
+<div>
+<label class="text-xs font-bold text-slate-500 block mb-2">Điểm</label>
+<input type="number" value="0.2"
+class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50">
+</div>
+
+<div>
+<label class="text-xs font-bold text-slate-500 block mb-2">Loại câu hỏi</label>
+
+<select id="q-type"
+onchange="switchQuestionType()"
+class="w-full p-3 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 font-bold">
+
+<option value="single_choice">Single Choice</option>
+<option value="multi_choice">Multiple Choice</option>
+<option value="true_false">True / False</option>
+<option value="grid_in">Grid In</option>
+<option value="short_answer">Short Answer</option>
+<option value="essay">Essay</option>
+
+</select>
+</div>
+
+</div>
+
+</div>
+
+<!-- QUESTION -->
+
+<div class="card p-6 glow">
+
+<div class="flex items-center justify-between mb-5 flex-wrap gap-3">
+
+<div>
+<h3 class="font-black uppercase tracking-wider text-sm">
+Nội dung câu hỏi
+</h3>
+
+<p class="text-xs text-slate-500 mt-1">
+Hỗ trợ TikZ, KaTeX, HTML, SVG
+</p>
+</div>
+
+<div class="flex gap-2 flex-wrap">
+
+<button onclick="insertTag('<b>','</b>')"
+class="px-3 py-2 rounded-xl bg-slate-100 font-bold text-sm">
+Bold
+</button>
+
+<button onclick="insertTag('$$\\n','\\n$$')"
+class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 font-bold text-sm">
+KaTeX
+</button>
+
+<button onclick="insertTag('\\begin{tikzpicture}\\n','\\n\\end{tikzpicture}')"
+class="px-3 py-2 rounded-xl bg-purple-50 text-purple-700 font-bold text-sm">
+TikZ
+</button>
+
+</div>
+
+</div>
+
+<textarea
+id="q-content"
+oninput="debouncedRenderPreview()"
+class="editor w-full p-4 rounded-2xl border border-slate-200 bg-slate-50 font-mono text-sm outline-none focus:border-indigo-500 resize-y"
+placeholder="Nhập nội dung câu hỏi..."
+></textarea>
+
+</div>
+
+<!-- IMAGE -->
+
+<div class="card p-6 glow space-y-5">
+
+<div class="flex items-center gap-2">
+<iconify-icon icon="solar:gallery-wide-bold" class="text-blue-600 text-xl"></iconify-icon>
+<h3 class="font-black uppercase tracking-wider text-sm">
+Hình ảnh
+</h3>
+</div>
+
+<div class="flex flex-wrap gap-5">
+
+<label class="text-sm font-bold flex items-center gap-2 cursor-pointer">
+<input checked type="radio" name="img_type" value="upload" onchange="toggleImageInput()">
+Upload
+</label>
+
+<label class="text-sm font-bold flex items-center gap-2 cursor-pointer">
+<input type="radio" name="img_type" value="html" onchange="toggleImageInput()">
+HTML / SVG
+</label>
+
+<label class="text-sm font-bold flex items-center gap-2 cursor-pointer">
+<input type="radio" name="img_type" value="latex" onchange="toggleImageInput()">
+TikZ / LaTeX
+</label>
+
+</div>
+
+<div id="img-upload-area"
+class="border-2 border-dashed border-slate-300 rounded-3xl p-10 text-center hover:bg-slate-50 transition">
+
+<input type="file"
+id="file-upload"
+accept="image/*"
+class="hidden"
+onchange="handleFileUpload(event)">
+
+<label for="file-upload" class="cursor-pointer block">
+
+<iconify-icon icon="solar:camera-add-bold"
+class="text-5xl text-slate-300 mb-4"></iconify-icon>
+
+<p class="font-black text-indigo-600 mb-1">
+Click để tải ảnh
+</p>
+
+<p id="file-name"
+class="text-xs text-slate-400">
+Chưa có file nào
+</p>
+
+</label>
+
+</div>
+
+<div id="img-code-area" class="hidden">
+
+<textarea
+id="q-image-code"
+oninput="debouncedRenderPreview()"
+class="w-full min-h-[180px] p-4 rounded-2xl border border-slate-200 bg-slate-50 font-mono text-sm"
+placeholder="Dán SVG / TikZ / HTML..."
+></textarea>
+
+</div>
+
+</div>
+
+<!-- ANSWER -->
+
+<div class="card p-6 glow">
+
+<div class="flex items-center gap-2 mb-5">
+<iconify-icon icon="solar:check-circle-bold" class="text-emerald-500 text-xl"></iconify-icon>
+<h3 class="font-black uppercase tracking-wider text-sm">
+Cấu hình đáp án
+</h3>
+</div>
+
+<div id="dynamic-config-area"></div>
+
+</div>
+
+</div>
+
+<!-- RIGHT -->
+
+<div class="xl:col-span-5">
+
+<div class="sticky top-24">
+
+<div class="flex items-center justify-between mb-4">
+
+<div class="flex items-center gap-2">
+<iconify-icon icon="solar:eye-bold" class="text-indigo-600 text-xl"></iconify-icon>
+
+<h3 class="font-black uppercase tracking-wider text-sm">
+Live Preview
+</h3>
+</div>
+
+<div id="loading"
+class="hidden text-xs font-bold text-indigo-600">
+Rendering...
+</div>
+
+</div>
+
+<!-- PREVIEW -->
+
+<div id="preview-card"
+class="bg-white rounded-[32px] border border-slate-200 shadow-2xl shadow-slate-200/60 p-8">
+
+<div class="flex items-center gap-2 mb-5 pb-5 border-b border-slate-100">
+
+<div class="font-black text-xl">
+Câu 1
+</div>
+
+<div id="prev-badge-type"
+class="px-3 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-black uppercase">
+Single Choice
+</div>
+
+<div class="px-3 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-black uppercase">
+0.2 Điểm
+</div>
+
+</div>
+
+<div id="prev-content"
+class="preview-box text-[17px] leading-8 mb-5 whitespace-pre-wrap">
+(Chưa có nội dung)
+</div>
+
+<div id="prev-image-container"
+class="preview-box hidden mb-6"></div>
+
+<div id="prev-answers" class="space-y-3"></div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- BULK -->
+
+<div id="content-bulk" class="tab-content hidden">
+
+<div class="card p-8 glow">
+
+<h3 class="font-black text-xl mb-4">
+Bulk Import
+</h3>
+
+<textarea
+class="w-full h-[400px] p-5 rounded-3xl border border-slate-200 bg-slate-50 font-mono"
+placeholder="Paste nhiều câu hỏi..."
+></textarea>
+
+<div class="flex justify-end mt-5">
+
+<button class="px-6 py-3 rounded-2xl bg-indigo-600 text-white font-bold">
+Extract Questions
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- AI -->
+
+<div id="content-ai" class="tab-content hidden">
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+<div class="card p-8 glow">
+
+<h3 class="font-black text-xl mb-6">
+AI Upload
+</h3>
+
+<div class="border-2 border-dashed border-slate-300 rounded-[32px] p-12 text-center">
+
+<iconify-icon
+icon="solar:upload-minimalistic-bold"
+class="text-6xl text-indigo-500 mb-5"></iconify-icon>
+
+<p class="font-black text-lg mb-2">
+Kéo thả file vào đây
+</p>
+
+<p class="text-slate-500 text-sm">
+PDF, DOCX, TXT
+</p>
+
+</div>
+
+</div>
+
+<div class="card p-8 glow">
+
+<h3 class="font-black text-xl mb-6">
+AI Assistant
+</h3>
+
+<div class="space-y-4">
+
+<label class="flex items-center gap-3 p-4 rounded-2xl border border-slate-200 cursor-pointer">
+<input type="radio" checked name="ai">
+<span class="font-bold">
+Generate Questions
+</span>
+</label>
+
+<label class="flex items-center gap-3 p-4 rounded-2xl border border-slate-200 cursor-pointer">
+<input type="radio" name="ai">
+<span class="font-bold">
+Extract Existing Questions
+</span>
+</label>
+
+<button
+class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-black mt-5">
+Start AI Generate
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</main>
+
+<script>
+
+const qTypeSelect = document.getElementById("q-type");
+const configArea = document.getElementById("dynamic-config-area");
+
+const prevContent = document.getElementById("prev-content");
+const prevAnswers = document.getElementById("prev-answers");
+const prevImgContainer = document.getElementById("prev-image-container");
+
+const contentInput = document.getElementById("q-content");
+const imageCodeInput = document.getElementById("q-image-code");
+
+const loading = document.getElementById("loading");
+
+let uploadedImageBase64 = "";
+
+function switchTab(tab){
+
+document.querySelectorAll(".tab-content").forEach(el=>{
+    el.classList.add("hidden");
+});
+
+document.getElementById(`content-${tab}`).classList.remove("hidden");
+
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+    btn.classList.remove("bg-indigo-50","text-indigo-700","border-indigo-100");
+});
+
+document.getElementById(`tab-${tab}`).classList.add(
+    "bg-indigo-50",
+    "text-indigo-700",
+    "border-indigo-100"
+);
+
+}
+
+function switchQuestionType(){
+
+const type = qTypeSelect.value;
+
+const labels = {
+    single_choice:"Single Choice",
+    multi_choice:"Multiple Choice",
+    true_false:"True / False",
+    grid_in:"Grid In",
+    short_answer:"Short Answer",
+    essay:"Essay"
+};
+
+document.getElementById("prev-badge-type").innerText = labels[type];
+
+let html = "";
+
+if(type==="single_choice"){
+
+html = `
+<div class="space-y-3">
+${["A","B","C","D"].map((l,i)=>`
+<div class="flex items-center gap-3">
+<input type="radio" name="single" ${i===0?"checked":""}>
+<input type="text"
+id="sc_${l}"
+oninput="debouncedRenderPreview()"
+placeholder="Đáp án ${l}"
+class="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50">
+</div>
+`).join("")}
+</div>
+`;
+
+}
+
+else if(type==="multi_choice"){
+
+html = `
+<div class="space-y-3">
+${["A","B","C","D"].map(l=>`
+<div class="flex items-center gap-3">
+<input type="checkbox">
+<input type="text"
+id="mc_${l}"
+oninput="debouncedRenderPreview()"
+placeholder="Đáp án ${l}"
+class="flex-1 p-3 rounded-xl border border-slate-200 bg-slate-50">
+</div>
+`).join("")}
+</div>
+`;
+
+}
+
+else if(type==="true_false"){
+
+html = `
+<div class="space-y-3">
+${["a","b","c","d"].map(l=>`
+<div class="flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-slate-50">
+<input type="text"
+id="tf_${l}"
+oninput="debouncedRenderPreview()"
+placeholder="Mệnh đề ${l}"
+class="flex-1 bg-transparent outline-none">
+<div class="flex gap-3">
+<label><input type="radio" checked name="tf_${l}"> Đ</label>
+<label><input type="radio" name="tf_${l}"> S</label>
+</div>
+</div>
+`).join("")}
+</div>
+`;
+
+}
+
+else if(type==="grid_in"){
+
+html = `
+<input type="text"
+placeholder="Đáp án đúng"
+class="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50">
+`;
+
+}
+
+else if(type==="short_answer"){
+
+html = `
+<textarea
+class="w-full min-h-[120px] p-4 rounded-2xl border border-slate-200 bg-slate-50"
+placeholder="Các đáp án chấp nhận..."></textarea>
+`;
+
+}
+
+else{
+
+html = `
+<textarea
+class="w-full min-h-[200px] p-4 rounded-2xl border border-slate-200 bg-slate-50"
+placeholder="Rubric / Lời giải"></textarea>
+`;
+
+}
+
+configArea.innerHTML = html;
+
+debouncedRenderPreview();
+
+}
+
+function insertTag(openTag, closeTag){
+
+const start = contentInput.selectionStart;
+const end = contentInput.selectionEnd;
+const text = contentInput.value;
+
+contentInput.value =
+text.substring(0,start)
++ openTag
++ text.substring(start,end)
++ closeTag
++ text.substring(end);
+
+debouncedRenderPreview();
+
+}
+
+function toggleImageInput(){
+
+const type = document.querySelector('input[name="img_type"]:checked').value;
+
+document.getElementById("img-upload-area").classList.toggle("hidden", type !== "upload");
+document.getElementById("img-code-area").classList.toggle("hidden", type === "upload");
+
+debouncedRenderPreview();
+
+}
+
+function handleFileUpload(event){
+
+const file = event.target.files[0];
+
+if(!file) return;
+
+document.getElementById("file-name").innerText = file.name;
+
+const reader = new FileReader();
+
+reader.onload = function(e){
+
+uploadedImageBase64 = e.target.result;
+
+debouncedRenderPreview();
+
+};
+
+reader.readAsDataURL(file);
+
+}
+
+function renderContentWithTikZ(containerEl, rawText){
+
+containerEl.innerHTML = "";
+
+if(!rawText.trim()){
+
+containerEl.innerHTML = `<span class="text-slate-400 italic">(Chưa có nội dung)</span>`;
+
+return;
+
+}
+
+let processed = rawText.replace(
+/(?:\\\[|\\\(|\$\$|\$)\s*(\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\})\s*(?:\\\]|\\\)|\$\$|\$)/g,
+'$1'
+);
+
+let parts = processed.split(/(\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\})/);
+
+parts.forEach(part=>{
+
+if(part.startsWith("\\begin{tikzpicture}")){
+
+let wrapper = document.createElement("div");
+
+wrapper.className = "my-4 overflow-x-auto flex justify-center";
+
+let script = document.createElement("script");
+
+script.type = "text/tikz";
+script.text = part;
+
+wrapper.appendChild(script);
+
+containerEl.appendChild(wrapper);
+
+}
+else{
+
+let span = document.createElement("span");
+
+span.innerHTML = part.replace(/\n/g,"<br>");
+
+containerEl.appendChild(span);
+
+}
+
+});
+
+}
+
+function renderPreview(){
+
+renderContentWithTikZ(prevContent, contentInput.value);
+
+prevImgContainer.innerHTML = "";
+prevImgContainer.classList.add("hidden");
+
+const type = document.querySelector('input[name="img_type"]:checked').value;
+
+if(type==="upload" && uploadedImageBase64){
+
+prevImgContainer.innerHTML =
+`<img src="${uploadedImageBase64}" class="rounded-2xl shadow-lg border border-slate-200">`;
+
+prevImgContainer.classList.remove("hidden");
+
+}
+
+else if(type!=="upload"){
+
+const val = imageCodeInput.value.trim();
+
+if(val){
+
+prevImgContainer.classList.remove("hidden");
+
+if(type==="html"){
+
+prevImgContainer.innerHTML = val;
+
+}
+
+else{
+
+if(val.includes("\\begin{tikzpicture}")){
+
+renderContentWithTikZ(prevImgContainer, val);
+
+}
+else{
+
+prevImgContainer.innerHTML = `$$${val}$$`;
+
+}
+
+}
+
+}
+
+}
+
+let ansHTML = "";
+
+const qtype = qTypeSelect.value;
+
+if(qtype==="single_choice"){
+
+["A","B","C","D"].forEach(l=>{
+
+const val = document.getElementById(`sc_${l}`)?.value || `Đáp án ${l}`;
+
+ansHTML += `
+<div class="answer-hover transition-all flex items-center p-4 rounded-2xl border border-slate-200 bg-slate-50">
+<div class="w-5 h-5 rounded-full border border-slate-400"></div>
+<div class="ml-4 font-medium">${l}. ${val}</div>
+</div>
+`;
+
+});
+
+}
+
+else if(qtype==="multi_choice"){
+
+["A","B","C","D"].forEach(l=>{
+
+const val = document.getElementById(`mc_${l}`)?.value || `Đáp án ${l}`;
+
+ansHTML += `
+<div class="answer-hover transition-all flex items-center p-4 rounded-2xl border border-slate-200 bg-slate-50">
+<div class="w-5 h-5 rounded border border-slate-400"></div>
+<div class="ml-4 font-medium">${l}. ${val}</div>
+</div>
+`;
+
+});
+
+}
+
+else if(qtype==="true_false"){
+
+["a","b","c","d"].forEach(l=>{
+
+const val = document.getElementById(`tf_${l}`)?.value || `Mệnh đề ${l}`;
+
+ansHTML += `
+<div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex justify-between">
+<div><b>${l})</b> ${val}</div>
+<div class="flex gap-2">
+<div class="px-3 py-1 rounded-lg bg-white border text-xs font-bold">Đúng</div>
+<div class="px-3 py-1 rounded-lg bg-white border text-xs font-bold">Sai</div>
+</div>
+</div>
+`;
+
+});
+
+}
+
+else if(qtype==="grid_in"){
+
+ansHTML = `
+<div class="flex gap-2">
+${Array(5).fill(0).map(()=>`
+<input disabled
+class="w-12 h-14 rounded-xl border border-slate-300 text-center font-black bg-slate-50">
+`).join("")}
+</div>
+`;
+
+}
+
+else if(qtype==="short_answer"){
+
+ansHTML = `
+<input disabled
+placeholder="Học sinh nhập đáp án..."
+class="w-full p-4 rounded-2xl border border-slate-200 bg-slate-50">
+`;
+
+}
+
+else{
+
+ansHTML = `
+<div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 min-h-[180px] text-slate-400">
+Học sinh nhập bài tự luận...
+</div>
+`;
+
+}
+
+prevAnswers.innerHTML = ansHTML;
+
+renderMathInElement(document.getElementById("preview-card"),{
+    delimiters:[
+        {left:"$$", right:"$$", display:true},
+        {left:"$", right:"$", display:false},
+        {left:"\\(", right:"\\)", display:false},
+        {left:"\\[", right:"\\]", display:true}
+    ],
+    throwOnError:false
+});
+
+}
+
+let renderTimeout;
+
+function debouncedRenderPreview(){
+
+loading.classList.remove("hidden");
+
+clearTimeout(renderTimeout);
+
+renderTimeout = setTimeout(()=>{
+
+renderPreview();
+
+loading.classList.add("hidden");
+
+},300);
+
+}
+
+window.onload = ()=>{
+
+switchQuestionType();
+
+};
+
+</script>
+
+</body>
+</html>

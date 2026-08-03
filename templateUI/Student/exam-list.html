@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Kỳ thi & Đánh giá</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        @media (min-width: 768px) { ::-webkit-scrollbar { width: 6px; height: 6px; } }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
+        iconify-icon { stroke-width: 1.5; stroke: currentColor; fill: none; }
+
+        /* Ẩn thanh cuộn cho khu vực vuốt ngang */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-gray-900 font-sans antialiased min-h-screen flex flex-col selection:bg-blue-100">
+
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 md:h-16">
+                
+                <div class="flex items-center gap-3 md:gap-8">
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-1.5 -ml-1.5 text-gray-600 hover:text-black hover:bg-gray-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <a href="student-home.html" class="font-bold tracking-tighter text-lg md:text-xl flex items-center gap-1.5 md:gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <iconify-icon icon="solar:calculator-minimalistic-linear" class="text-xl md:text-2xl text-blue-600"></iconify-icon>
+                        <span>MATH<span class="text-blue-600">LEARN</span></span>
+                    </a>
+                    
+                    <nav class="hidden md:flex items-center gap-1">
+                        <a href="student-home.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:home-smile-linear"></iconify-icon> Trang chủ
+                        </a>
+                        <a href="student-courses.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:book-bookmark-linear"></iconify-icon> Học bài
+                        </a>
+                        <a href="practice-room.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:pen-new-square-linear"></iconify-icon> Luyện tập
+                        </a>
+                        <a href="#" class="px-4 py-2 text-sm font-bold text-blue-600 bg-blue-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:document-text-bold"></iconify-icon> Kiểm tra
+                        </a>
+                        <a href="student-classrooms.html" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-black hover:bg-gray-50 rounded-lg transition-colors flex items-center gap-1.5">
+                            <iconify-icon icon="solar:users-group-rounded-linear"></iconify-icon> Lớp học
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-2 md:gap-4">
+                    <button class="relative p-1.5 text-gray-500 hover:text-black transition-colors rounded-full hover:bg-gray-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 md:w-2.5 md:h-2.5 bg-red-500 border-2 border-white rounded-full"></span>
+                    </button>
+                    
+                    <button class="flex items-center gap-2 hover:opacity-80 transition-opacity md:ml-1">
+                        <div class="w-7 h-7 md:w-8 md:h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center text-xs md:text-sm font-bold shadow-sm">
+                            A
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100 absolute w-full left-0 top-full shadow-lg origin-top scale-y-0 opacity-0 transition-all duration-200 ease-in-out pointer-events-none z-40">
+            <nav class="flex flex-col p-4 space-y-1">
+                <a href="student-home.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:home-smile-linear" class="text-lg"></iconify-icon> Trang chủ
+                </a>
+                <a href="student-courses.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:book-bookmark-linear" class="text-lg"></iconify-icon> Học bài
+                </a>
+                <a href="practice-room.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:pen-new-square-linear" class="text-lg"></iconify-icon> Luyện tập
+                </a>
+                <a href="#" class="px-4 py-3 text-sm font-bold text-blue-600 bg-blue-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:document-text-bold" class="text-lg"></iconify-icon> Kiểm tra
+                </a>
+                <a href="student-classrooms.html" class="px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                    <iconify-icon icon="solar:users-group-rounded-linear" class="text-lg"></iconify-icon> Lớp học
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 space-y-6 md:space-y-8">
+        
+        <div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Kỳ thi & Đánh giá năng lực</h1>
+            <p class="text-sm md:text-base text-gray-500 mt-1 md:mt-2">Quản lý các bài kiểm tra được giao, thi thử Đại học và xem lại lịch sử làm bài.</p>
+        </div>
+
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            
+            <div class="w-full md:w-auto overflow-x-auto hide-scrollbar pb-1 md:pb-0">
+                <div class="bg-gray-100 p-1 md:p-1.5 rounded-xl flex items-center gap-1 w-max shadow-inner">
+                    <button onclick="switchTab('assigned')" id="tab-assigned" class="py-2 md:py-2.5 px-4 md:px-6 rounded-lg text-xs md:text-sm font-bold shadow-sm bg-white text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap">
+                        <iconify-icon icon="solar:calendar-date-bold" class="text-base md:text-lg"></iconify-icon> Đề được giao <span class="bg-red-100 text-red-600 text-[10px] px-1.5 py-0.5 rounded-full ml-1">2</span>
+                    </button>
+                    <button onclick="switchTab('mock')" id="tab-mock" class="py-2 md:py-2.5 px-4 md:px-6 rounded-lg text-xs md:text-sm font-medium text-gray-500 hover:text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap">
+                        <iconify-icon icon="solar:library-bold" class="text-base md:text-lg"></iconify-icon> Kho đề tự luyện
+                    </button>
+                    <button onclick="switchTab('history')" id="tab-history" class="py-2 md:py-2.5 px-4 md:px-6 rounded-lg text-xs md:text-sm font-medium text-gray-500 hover:text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap">
+                        <iconify-icon icon="solar:history-bold" class="text-base md:text-lg"></iconify-icon> Lịch sử điểm
+                    </button>
+                </div>
+            </div>
+            
+            <button class="w-full md:w-auto bg-black hover:bg-gray-800 text-white text-sm font-bold py-2.5 md:py-3 px-5 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg">
+                <iconify-icon icon="solar:qr-code-linear" class="text-lg md:text-xl"></iconify-icon> Nhập mã đề thi
+            </button>
+        </div>
+
+        <div id="content-assigned" class="block animate-[fadeIn_0.3s_ease-out]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                
+                <div class="bg-white border-2 border-red-200 rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-sm relative overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+                    <div class="absolute top-0 right-0 bg-red-100 text-red-600 text-[10px] md:text-xs font-bold px-3 py-1.5 rounded-bl-xl border-b border-l border-red-200 flex items-center gap-1">
+                        <iconify-icon icon="solar:alarm-bold" class="animate-pulse"></iconify-icon> Hết hạn hôm nay
+                    </div>
+                    
+                    <div class="flex items-center gap-2 mb-3 md:mb-4 mt-3 md:mt-2">
+                        <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-[9px] md:text-[10px] font-bold rounded uppercase tracking-wider">Toán 12A1</span>
+                        <span class="text-[11px] md:text-xs text-gray-500 truncate">Giáo viên: Thầy Hùng</span>
+                    </div>
+                    
+                    <h3 class="text-base md:text-lg font-bold text-gray-900 mb-1.5 md:mb-2 leading-tight">Kiểm tra 15p Chương 1 (Hệ số 1)</h3>
+                    <p class="text-xs md:text-sm text-gray-500 mb-5 md:mb-6 flex-1 line-clamp-2">Nội dung: Sự đồng biến nghịch biến và Cực trị của hàm số.</p>
+                    
+                    <div class="space-y-2.5 md:space-y-3">
+                        <div class="flex justify-between items-center text-[11px] md:text-sm border-t border-gray-100 pt-2.5 md:pt-3">
+                            <span class="text-gray-500 flex items-center gap-1.5"><iconify-icon icon="solar:stopwatch-linear"></iconify-icon> Thời lượng</span>
+                            <span class="font-bold text-gray-900">15 Phút</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] md:text-sm border-t border-gray-100 pt-2.5 md:pt-3">
+                            <span class="text-gray-500 flex items-center gap-1.5"><iconify-icon icon="solar:list-check-linear"></iconify-icon> Số câu</span>
+                            <span class="font-bold text-gray-900">10 Trắc nghiệm</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] md:text-sm border-t border-gray-100 pt-2.5 md:pt-3">
+                            <span class="text-gray-500 flex items-center gap-1.5"><iconify-icon icon="solar:shield-warning-linear"></iconify-icon> Giám sát</span>
+                            <span class="font-bold text-red-600">Bật Anti-cheat</span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-5 md:mt-6 py-2.5 md:py-3 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-xl transition-colors shadow-md shadow-red-200">
+                        Vào phòng thi ngay
+                    </button>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-sm flex flex-col hover:border-black hover:shadow-md transition-all group">
+                    <div class="flex items-center gap-2 mb-3 md:mb-4">
+                        <span class="px-2 py-0.5 bg-gray-100 text-gray-600 text-[9px] md:text-[10px] font-bold rounded uppercase tracking-wider">Toán 12A1</span>
+                        <span class="text-[11px] md:text-xs text-gray-500 truncate">Giáo viên: Thầy Hùng</span>
+                    </div>
+                    
+                    <h3 class="text-base md:text-lg font-bold text-gray-900 mb-1.5 md:mb-2 leading-tight">Đề đánh giá năng lực tháng 10</h3>
+                    <p class="text-xs md:text-sm text-gray-500 mb-5 md:mb-6 flex-1 line-clamp-2">Thi thử định kỳ cấp trường. Cấu trúc gồm cả Trắc nghiệm và Tự luận.</p>
+                    
+                    <div class="space-y-2.5 md:space-y-3">
+                        <div class="flex justify-between items-center text-[11px] md:text-sm border-t border-gray-100 pt-2.5 md:pt-3">
+                            <span class="text-gray-500 flex items-center gap-1.5"><iconify-icon icon="solar:calendar-date-linear"></iconify-icon> Hạn chót</span>
+                            <span class="font-bold text-gray-900">23:59 - 15/10/2026</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] md:text-sm border-t border-gray-100 pt-2.5 md:pt-3">
+                            <span class="text-gray-500 flex items-center gap-1.5"><iconify-icon icon="solar:stopwatch-linear"></iconify-icon> Thời lượng</span>
+                            <span class="font-bold text-gray-900">90 Phút</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] md:text-sm border-t border-gray-100 pt-2.5 md:pt-3">
+                            <span class="text-gray-500 flex items-center gap-1.5"><iconify-icon icon="solar:list-check-linear"></iconify-icon> Cấu trúc</span>
+                            <span class="font-bold text-gray-900">40 TN + 2 TL</span>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-5 md:mt-6 py-2.5 md:py-3 bg-black hover:bg-gray-800 text-white text-sm font-bold rounded-xl transition-colors shadow-sm">
+                        Vào phòng thi
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="content-mock" class="hidden animate-[fadeIn_0.3s_ease-out]">
+            
+            <div class="flex flex-col sm:flex-row gap-3 md:gap-4 mb-6">
+                <div class="relative flex-1 max-w-md">
+                    <iconify-icon icon="solar:magnifer-linear" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></iconify-icon>
+                    <input type="text" placeholder="Tìm kiếm tên đề thi, mã đề..." class="w-full pl-10 pr-4 py-2.5 md:py-2 border border-gray-200 rounded-xl md:rounded-lg text-sm focus:border-black focus:ring-1 focus:ring-black focus:outline-none transition-all">
+                </div>
+                <select class="border border-gray-200 rounded-xl md:rounded-lg text-sm px-4 py-2.5 md:py-2 bg-white focus:border-black focus:ring-1 focus:ring-black focus:outline-none transition-all">
+                    <option>Mới nhất</option>
+                    <option>Thi nhiều nhất</option>
+                    <option>Độ khó: Cao</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
+                <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer flex flex-col group">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="px-2 py-0.5 bg-blue-50 text-blue-700 text-[10px] md:text-xs font-bold rounded uppercase">Bộ GD&ĐT</span>
+                        <div class="bg-gray-100 text-gray-600 text-[10px] md:text-xs px-2 py-0.5 rounded flex items-center gap-1">
+                            <iconify-icon icon="solar:users-group-rounded-linear"></iconify-icon> 15.2k
+                        </div>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-1.5 md:mb-2 group-hover:text-blue-600 transition-colors">Đề minh họa THPT QG 2025</h4>
+                    <p class="text-xs text-gray-500 mb-4 line-clamp-2">Cấu trúc chuẩn theo form mới nhất của Bộ Giáo Dục.</p>
+                    <div class="flex items-center gap-3 md:gap-4 text-[11px] md:text-xs text-gray-500 mt-auto pt-3 border-t border-gray-100 font-medium">
+                        <span class="flex items-center gap-1"><iconify-icon icon="solar:stopwatch-linear" class="text-sm"></iconify-icon> 90p</span>
+                        <span class="flex items-center gap-1"><iconify-icon icon="solar:list-check-linear" class="text-sm"></iconify-icon> 50 Câu</span>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-2xl p-5 hover:shadow-md hover:border-blue-400 transition-all cursor-pointer flex flex-col group">
+                    <div class="flex justify-between items-start mb-3">
+                        <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-[10px] md:text-xs font-bold rounded uppercase">Sở GD Hà Nội</span>
+                        <div class="bg-gray-100 text-gray-600 text-[10px] md:text-xs px-2 py-0.5 rounded flex items-center gap-1">
+                            <iconify-icon icon="solar:users-group-rounded-linear"></iconify-icon> 8.4k
+                        </div>
+                    </div>
+                    <h4 class="font-bold text-gray-900 mb-1.5 md:mb-2 group-hover:text-indigo-600 transition-colors">Đề Khảo sát chất lượng Lần 1</h4>
+                    <p class="text-xs text-gray-500 mb-4 line-clamp-2">Dành cho học sinh khối 12 khu vực Hà Nội.</p>
+                    <div class="flex items-center gap-3 md:gap-4 text-[11px] md:text-xs text-gray-500 mt-auto pt-3 border-t border-gray-100 font-medium">
+                        <span class="flex items-center gap-1"><iconify-icon icon="solar:stopwatch-linear" class="text-sm"></iconify-icon> 90p</span>
+                        <span class="flex items-center gap-1"><iconify-icon icon="solar:list-check-linear" class="text-sm"></iconify-icon> 50 Câu</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-history" class="hidden animate-[fadeIn_0.3s_ease-out]">
+            <div class="bg-white border border-gray-200 rounded-2xl md:rounded-3xl shadow-sm overflow-hidden">
+                
+                <div class="overflow-x-auto hide-scrollbar">
+                    <table class="w-full text-left border-collapse min-w-[500px] md:min-w-full">
+                        <thead>
+                            <tr class="bg-gray-50 text-[10px] md:text-xs uppercase text-gray-500 font-bold border-b border-gray-200">
+                                <th class="p-3 md:p-4 pl-4 md:pl-6">Tên bài thi</th>
+                                <th class="p-3 md:p-4 hidden sm:table-cell">Lớp / Nguồn</th>
+                                <th class="p-3 md:p-4 hidden lg:table-cell">Ngày nộp</th>
+                                <th class="p-3 md:p-4">Trạng thái</th>
+                                <th class="p-3 md:p-4 text-center">Điểm số</th>
+                                <th class="p-3 md:p-4 pr-4 md:pr-6"></th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100 text-xs md:text-sm">
+                            
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="p-3 md:p-4 pl-4 md:pl-6 max-w-[150px] md:max-w-none">
+                                    <p class="font-bold text-gray-900 truncate">Đề thi thử giữa kỳ 1</p>
+                                    <p class="text-[10px] text-gray-500 sm:hidden mt-0.5 truncate">Toán 12A1 • 10/10</p>
+                                </td>
+                                <td class="p-3 md:p-4 hidden sm:table-cell text-gray-600">Toán 12A1</td>
+                                <td class="p-3 md:p-4 hidden lg:table-cell text-gray-600">10:45 AM<br><span class="text-[10px] md:text-xs text-gray-400">10/10/2026</span></td>
+                                <td class="p-3 md:p-4">
+                                    <span class="bg-yellow-50 text-yellow-700 border border-yellow-200 px-2 py-1 md:px-2.5 rounded-md text-[10px] md:text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap">
+                                        <iconify-icon icon="solar:hourglass-line-linear"></iconify-icon> Chờ GV chấm
+                                    </span>
+                                </td>
+                                <td class="p-3 md:p-4 font-bold text-gray-900 text-center">-- <span class="text-[10px] text-gray-400 font-normal">/10</span></td>
+                                <td class="p-3 md:p-4 pr-4 md:pr-6 text-right">
+                                    <button class="px-2.5 md:px-3 py-1.5 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-100 transition-colors text-[10px] md:text-xs font-medium cursor-not-allowed whitespace-nowrap">
+                                        Xem lại
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="p-3 md:p-4 pl-4 md:pl-6 max-w-[150px] md:max-w-none">
+                                    <p class="font-bold text-gray-900 truncate">Khảo sát chất lượng Lần 1</p>
+                                    <p class="text-[10px] text-gray-500 sm:hidden mt-0.5 truncate">Tự luyện • 05/10</p>
+                                </td>
+                                <td class="p-3 md:p-4 hidden sm:table-cell text-gray-600">Đề tự luyện</td>
+                                <td class="p-3 md:p-4 hidden lg:table-cell text-gray-600">20:30 PM<br><span class="text-[10px] md:text-xs text-gray-400">05/10/2026</span></td>
+                                <td class="p-3 md:p-4">
+                                    <span class="bg-green-50 text-green-700 border border-green-200 px-2 py-1 md:px-2.5 rounded-md text-[10px] md:text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap">
+                                        <iconify-icon icon="solar:check-circle-linear"></iconify-icon> Đã có điểm
+                                    </span>
+                                </td>
+                                <td class="p-3 md:p-4 font-black text-green-600 text-base md:text-lg text-center">8.5 <span class="text-[10px] font-medium text-gray-400">/10</span></td>
+                                <td class="p-3 md:p-4 pr-4 md:pr-6 text-right">
+                                    <button class="px-2.5 md:px-3 py-1.5 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors text-[10px] md:text-xs font-bold shadow-sm whitespace-nowrap">
+                                        Chi tiết
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="p-3 md:p-4 pl-4 md:pl-6 max-w-[150px] md:max-w-none">
+                                    <p class="font-bold text-gray-900 truncate">Bài tập về nhà Tuần 1</p>
+                                    <p class="text-[10px] text-gray-500 sm:hidden mt-0.5 truncate">Toán 12A1 • 01/10</p>
+                                </td>
+                                <td class="p-3 md:p-4 hidden sm:table-cell text-gray-600">Toán 12A1</td>
+                                <td class="p-3 md:p-4 hidden lg:table-cell text-gray-600">00:00 AM<br><span class="text-[10px] md:text-xs text-gray-400">01/10/2026</span></td>
+                                <td class="p-3 md:p-4">
+                                    <span class="bg-gray-100 text-gray-600 border border-gray-200 px-2 py-1 md:px-2.5 rounded-md text-[10px] md:text-xs font-bold inline-flex items-center gap-1 whitespace-nowrap">
+                                        <iconify-icon icon="solar:check-circle-linear"></iconify-icon> Auto-submit
+                                    </span>
+                                </td>
+                                <td class="p-3 md:p-4 font-bold text-gray-900 text-center">6.0 <span class="text-[10px] font-medium text-gray-400">/10</span></td>
+                                <td class="p-3 md:p-4 pr-4 md:pr-6 text-right">
+                                    <button class="px-2.5 md:px-3 py-1.5 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors text-[10px] md:text-xs font-bold shadow-sm whitespace-nowrap">
+                                        Chi tiết
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('scale-y-0')) {
+                menu.classList.remove('scale-y-0', 'opacity-0', 'pointer-events-none');
+                menu.classList.add('scale-y-100', 'opacity-100', 'pointer-events-auto');
+            } else {
+                menu.classList.add('scale-y-0', 'opacity-0', 'pointer-events-none');
+                menu.classList.remove('scale-y-100', 'opacity-100', 'pointer-events-auto');
+            }
+        }
+
+        function switchTab(tabId) {
+            const tabs = ['assigned', 'mock', 'history'];
+            
+            // Classes cho trạng thái Active / Inactive của nút
+            const inactiveClass = "py-2 md:py-2.5 px-4 md:px-6 rounded-lg text-xs md:text-sm font-medium text-gray-500 hover:text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap";
+            const activeClass = "py-2 md:py-2.5 px-4 md:px-6 rounded-lg text-xs md:text-sm font-bold shadow-sm bg-white text-gray-900 transition-all flex items-center justify-center gap-1.5 md:gap-2 whitespace-nowrap";
+
+            tabs.forEach(id => {
+                const content = document.getElementById(`content-${id}`);
+                const btn = document.getElementById(`tab-${id}`);
+                
+                if (id === tabId) {
+                    content.classList.remove('hidden');
+                    content.classList.add('block');
+                    
+                    if (id === 'assigned') {
+                        btn.className = activeClass;
+                        btn.innerHTML = `<iconify-icon icon="solar:calendar-date-bold" class="text-base md:text-lg"></iconify-icon> Đề được giao <span class="bg-red-100 text-red-600 text-[10px] px-1.5 py-0.5 rounded-full ml-1">2</span>`;
+                    } else if (id === 'mock') {
+                        btn.className = activeClass;
+                        btn.innerHTML = `<iconify-icon icon="solar:library-bold" class="text-base md:text-lg"></iconify-icon> Kho đề tự luyện`;
+                    } else {
+                        btn.className = activeClass;
+                        btn.innerHTML = `<iconify-icon icon="solar:history-bold" class="text-base md:text-lg"></iconify-icon> Lịch sử điểm`;
+                    }
+                } else {
+                    content.classList.remove('block');
+                    content.classList.add('hidden');
+                    
+                    if (id === 'assigned') {
+                        btn.className = inactiveClass;
+                        btn.innerHTML = `<iconify-icon icon="solar:calendar-date-bold" class="text-base md:text-lg"></iconify-icon> Đề được giao <span class="bg-gray-100 text-gray-500 text-[10px] px-1.5 py-0.5 rounded-full ml-1">2</span>`;
+                    } else if (id === 'mock') {
+                        btn.className = inactiveClass;
+                        btn.innerHTML = `<iconify-icon icon="solar:library-bold" class="text-base md:text-lg"></iconify-icon> Kho đề tự luyện`;
+                    } else {
+                        btn.className = inactiveClass;
+                        btn.innerHTML = `<iconify-icon icon="solar:history-bold" class="text-base md:text-lg"></iconify-icon> Lịch sử điểm`;
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

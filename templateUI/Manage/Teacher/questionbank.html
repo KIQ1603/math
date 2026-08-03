@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Ngân hàng Câu hỏi</title>
+    
+    <!-- Tailwind CSS & Iconify -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <!-- KaTeX cho công thức toán học -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-grid-slate {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, rgba(226, 232, 240, 0.4) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] bg-grid-slate text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100">
+
+    <!-- HEADER: Phân hệ Giáo viên -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-18">
+                
+                <div class="flex items-center gap-4 md:gap-8">
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden p-1.5 -ml-1.5 text-slate-600 hover:text-black hover:bg-slate-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <!-- Logo -->
+                    <a href="teacher-dashboard.html" class="font-black tracking-tighter text-xl flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-md shadow-indigo-200">
+                            <iconify-icon icon="solar:screencast-2-bold" class="text-xl"></iconify-icon>
+                        </div>
+                        <span class="text-slate-900">MATH<span class="text-indigo-600">LEARN</span> <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 hidden sm:inline-block">Teacher</span></span>
+                    </a>
+                    
+                    <!-- Desktop Nav -->
+                    <nav class="hidden md:flex items-center gap-1.5">
+                        <a href="teacher-dashboard.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:widget-5-linear" class="text-lg"></iconify-icon> Tổng quan
+                        </a>
+                        <a href="teacher-classes.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:users-group-two-rounded-linear" class="text-lg"></iconify-icon> Quản lý lớp
+                        </a>
+                        <a href="question-bank.html" class="px-4 py-2.5 text-sm font-bold text-indigo-700 bg-indigo-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:server-square-bold" class="text-lg"></iconify-icon> Ngân hàng CH
+                        </a>
+                        <a href="#" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:checklist-minimalistic-linear" class="text-lg"></iconify-icon> Chấm điểm
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- User Actions -->
+                <div class="flex items-center gap-3">
+                    <button class="relative p-2 text-slate-500 hover:text-indigo-600 transition-colors rounded-full hover:bg-indigo-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 hidden sm:block mx-1"></div>
+                    <a href="profile.html" class="flex items-center gap-3 hover:bg-slate-50 p-1.5 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-slate-200">
+                        <div class="hidden sm:block text-right">
+                            <p class="text-xs font-bold text-slate-900 leading-none">Thầy Phạm Văn Khoa</p>
+                            <p class="text-[10px] font-medium text-slate-500 mt-1">Giáo viên Toán</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-sm font-bold shadow-sm">K</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-6">
+        
+        <!-- Header Page -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                    Ngân hàng câu hỏi cá nhân
+                </h1>
+                <p class="text-sm text-slate-500 mt-1 md:mt-2">Quản lý kho dữ liệu câu hỏi của bạn để tạo bài tập và đề thi nhanh chóng.</p>
+            </div>
+
+            <!-- Nút Thao tác -->
+            <div class="flex items-center gap-2 w-full md:w-auto overflow-x-auto hide-scrollbar pb-1">
+                <button class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-colors shadow-sm flex items-center gap-2 flex-shrink-0">
+                    <iconify-icon icon="solar:import-bold" class="text-indigo-600 text-lg"></iconify-icon> Nhập từ Word/PDF
+                </button>
+                <a href="add-question.html" class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200 flex items-center gap-2 flex-shrink-0">
+                    <iconify-icon icon="solar:add-circle-bold" class="text-lg"></iconify-icon> Thêm câu hỏi
+                </a>
+            </div>
+        </div>
+
+        <!-- Thống kê Kho câu hỏi -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:server-square-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wider">Tổng số câu</p>
+                    <p class="text-xl font-black text-slate-800">1,245</p>
+                </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:checklist-minimalistic-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wider">Trắc nghiệm</p>
+                    <p class="text-xl font-black text-slate-800">980</p>
+                </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:pen-new-square-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wider">Tự luận & Khác</p>
+                    <p class="text-xl font-black text-slate-800">265</p>
+                </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                    <iconify-icon icon="solar:folder-with-files-bold" class="text-xl"></iconify-icon>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-wider">Đề thi đã tạo</p>
+                    <p class="text-xl font-black text-slate-800">42</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bộ lọc & Tìm kiếm -->
+        <div class="flex flex-col lg:flex-row items-center gap-3 w-full bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="relative flex-1 w-full">
+                <iconify-icon icon="solar:magnifer-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></iconify-icon>
+                <input type="text" placeholder="Tìm kiếm nội dung câu hỏi, mã ID..." 
+                       class="w-full pl-10 pr-4 py-2.5 bg-transparent text-sm font-medium focus:outline-none focus:ring-0 transition-all border-none">
+            </div>
+            <div class="w-full h-px lg:w-px lg:h-6 bg-slate-200"></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full lg:w-auto px-2 pb-2 lg:pb-0">
+                <select class="py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Tất cả Khối</option>
+                    <option>Toán 12</option>
+                    <option>Toán 11</option>
+                    <option>Toán 10</option>
+                </select>
+                <select class="py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Tất cả Chương</option>
+                    <option>Chương 1: Ứng dụng đạo hàm</option>
+                    <option>Chương 2: Hàm số Lũy thừa</option>
+                </select>
+                <select class="py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Loại câu hỏi</option>
+                    <option>Trắc nghiệm 1ĐA</option>
+                    <option>Tự luận</option>
+                    <option>Điền ô</option>
+                </select>
+                <select class="py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Tất cả mức độ</option>
+                    <option>Nhận biết</option>
+                    <option>Thông hiểu</option>
+                    <option>Vận dụng</option>
+                    <option>Vận dụng cao</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Danh sách Câu hỏi -->
+        <div class="space-y-4">
+            
+            <!-- Câu hỏi 1: Trắc nghiệm 1 Đáp án (Nhận biết) -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-md transition-all group relative">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <!-- Left: Info & Content -->
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-bold text-slate-400">#Q1245</span>
+                            <div class="w-1 h-1 bg-slate-300 rounded-full"></div>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-blue-700 bg-blue-100 rounded uppercase">Trắc nghiệm 1 ĐA</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-green-700 bg-green-100 rounded uppercase">Nhận biết</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded uppercase">Toán 12 • Chương 1</span>
+                        </div>
+                        <div class="text-sm md:text-base text-slate-800 font-medium leading-relaxed mb-3">
+                            Hàm số $y = x^3 - 3x + 1$ đạt cực đại tại điểm nào dưới đây?
+                        </div>
+                        <!-- Options (Lên giao diện cho GV xem nhanh) -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm text-slate-600">
+                            <div class="p-2 border border-slate-200 rounded bg-slate-50">A. $x = 1$</div>
+                            <div class="p-2 border border-emerald-500 bg-emerald-50 rounded text-emerald-800 font-bold relative">
+                                <iconify-icon icon="solar:check-circle-bold" class="absolute -top-2 -right-2 text-emerald-500 text-lg bg-white rounded-full"></iconify-icon>
+                                B. $x = -1$
+                            </div>
+                            <div class="p-2 border border-slate-200 rounded bg-slate-50">C. $x = 0$</div>
+                            <div class="p-2 border border-slate-200 rounded bg-slate-50">D. $x = 2$</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Actions -->
+                    <div class="flex sm:flex-col items-center gap-2 sm:w-10 sm:border-l border-slate-100 sm:pl-4 justify-end sm:justify-start">
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors tooltip-trigger" title="Chỉnh sửa">
+                            <iconify-icon icon="solar:pen-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors tooltip-trigger" title="Nhân bản">
+                            <iconify-icon icon="solar:copy-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors tooltip-trigger" title="Xóa">
+                            <iconify-icon icon="solar:trash-bin-trash-bold" class="text-lg"></iconify-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Câu hỏi 2: Điền ô (Vận dụng) -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-md transition-all group relative">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-bold text-slate-400">#Q1246</span>
+                            <div class="w-1 h-1 bg-slate-300 rounded-full"></div>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-indigo-700 bg-indigo-100 rounded uppercase">Điền đáp án (Grid-in)</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-orange-700 bg-orange-100 rounded uppercase">Vận dụng</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded uppercase">Toán 12 • Tích phân</span>
+                        </div>
+                        <div class="text-sm md:text-base text-slate-800 font-medium leading-relaxed mb-3">
+                            Cho hàm số $f(x)$ liên tục trên $\mathbb{R}$ và $\int_0^2 f(x) dx = 10$. Tính tích phân $I = \int_0^1 f(2x) dx$. Nhập kết quả dưới dạng số nguyên.
+                        </div>
+                        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 p-3 rounded-xl w-fit">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Đáp án chuẩn:</span>
+                            <span class="text-base font-black text-indigo-700">5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex sm:flex-col items-center gap-2 sm:w-10 sm:border-l border-slate-100 sm:pl-4 justify-end sm:justify-start">
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:pen-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:copy-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:trash-bin-trash-bold" class="text-lg"></iconify-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Câu hỏi 3: Đúng/Sai (Thông hiểu) -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-md transition-all group relative">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-bold text-slate-400">#Q1247</span>
+                            <div class="w-1 h-1 bg-slate-300 rounded-full"></div>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-teal-700 bg-teal-100 rounded uppercase">Đúng / Sai</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-yellow-700 bg-yellow-100 rounded uppercase">Thông hiểu</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded uppercase">Toán 11 • Hình không gian</span>
+                        </div>
+                        <div class="text-sm md:text-base text-slate-800 font-medium leading-relaxed mb-3">
+                            Cho hình chóp $S.ABCD$ có đáy là hình vuông, $SA \perp (ABCD)$. Xét tính đúng sai của các mệnh đề sau:
+                        </div>
+                        <div class="space-y-2 text-sm text-slate-600">
+                            <div class="flex items-center justify-between p-2 border border-slate-200 rounded bg-slate-50">
+                                <span>a) $BC \perp (SAB)$</span>
+                                <span class="px-2 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-700 rounded">Đúng</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2 border border-slate-200 rounded bg-slate-50">
+                                <span>b) $BD \perp SC$</span>
+                                <span class="px-2 py-0.5 text-xs font-bold bg-emerald-100 text-emerald-700 rounded">Đúng</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2 border border-slate-200 rounded bg-slate-50">
+                                <span>c) Mặt phẳng $(SAC)$ là mặt phẳng trung trực của $BD$</span>
+                                <span class="px-2 py-0.5 text-xs font-bold bg-red-100 text-red-700 rounded">Sai</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex sm:flex-col items-center gap-2 sm:w-10 sm:border-l border-slate-100 sm:pl-4 justify-end sm:justify-start">
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:pen-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:copy-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:trash-bin-trash-bold" class="text-lg"></iconify-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Câu hỏi 4: Tự luận (Vận dụng cao) -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-indigo-300 hover:shadow-md transition-all group relative">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="text-xs font-bold text-slate-400">#Q1248</span>
+                            <div class="w-1 h-1 bg-slate-300 rounded-full"></div>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-slate-800 bg-slate-200 rounded uppercase">Tự luận</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-red-700 bg-red-100 rounded uppercase">Vận dụng cao</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 rounded uppercase">Toán 12 • Số phức</span>
+                        </div>
+                        <div class="text-sm md:text-base text-slate-800 font-medium leading-relaxed mb-3">
+                            Trong mặt phẳng tọa độ $Oxy$, tìm tập hợp các điểm biểu diễn số phức $z$ thỏa mãn $|z - 2 + i| = |\bar{z} + 1 - 3i|$.
+                        </div>
+                        <details class="bg-emerald-50/50 border border-emerald-200 rounded-xl">
+                            <summary class="p-3 text-xs font-bold text-emerald-700 cursor-pointer flex items-center justify-between list-none">
+                                <span class="flex items-center gap-2"><iconify-icon icon="solar:document-text-bold"></iconify-icon> Xem hướng dẫn giải (Rubric)</span>
+                                <iconify-icon icon="solar:alt-arrow-down-linear" class="transition-transform group-open:rotate-180"></iconify-icon>
+                            </summary>
+                            <div class="p-3 text-sm text-emerald-800 border-t border-emerald-100 font-mono">
+                                Gọi $z = x + yi$<br>
+                                $|x - 2 + (y+1)i| = |x+1 + (y-3)i|$<br>
+                                $\Leftrightarrow (x-2)^2 + (y+1)^2 = (x+1)^2 + (y-3)^2$<br>
+                                $\Leftrightarrow -6x + 8y - 5 = 0$<br>
+                                Kết luận tập hợp là đường thẳng $\Delta: 6x - 8y + 5 = 0$.
+                            </div>
+                        </details>
+                    </div>
+                    
+                    <div class="flex sm:flex-col items-center gap-2 sm:w-10 sm:border-l border-slate-100 sm:pl-4 justify-end sm:justify-start">
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:pen-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:copy-bold" class="text-lg"></iconify-icon>
+                        </button>
+                        <button class="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                            <iconify-icon icon="solar:trash-bin-trash-bold" class="text-lg"></iconify-icon>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Phân trang -->
+        <div class="flex items-center justify-center gap-2 pt-6">
+            <button class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-50" disabled>
+                <iconify-icon icon="solar:alt-arrow-left-linear" class="text-lg"></iconify-icon>
+            </button>
+            <button class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold shadow-sm">1</button>
+            <button class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50">2</button>
+            <button class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50">3</button>
+            <span class="px-2 text-slate-400">...</span>
+            <button class="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50">12</button>
+            <button class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50">
+                <iconify-icon icon="solar:alt-arrow-right-linear" class="text-lg"></iconify-icon>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Script Render Math -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+</body>
+</html>

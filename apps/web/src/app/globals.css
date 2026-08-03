@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f5f6f2;
+  --bg2: #ffffff;
+  --ink: #182420;
+  --muted: #5f6b64;
+  --line: rgba(24, 36, 32, 0.12);
+  --card: #ffffff;
+  --accent: #0d8a7e;
+  --accent-ink: #0a6f65;
+  --accent2: #e8663f;
+  --grid: rgba(24, 36, 32, 0.05);
+}
+:root[data-theme='dark'] {
+  --bg: #0d1512;
+  --bg2: #111c18;
+  --ink: #e9f0ec;
+  --muted: #93a29a;
+  --line: rgba(180, 200, 190, 0.16);
+  --card: rgba(255, 255, 255, 0.035);
+  --accent: #25b6a4;
+  --accent-ink: #3fd3c0;
+  --accent2: #ff7d55;
+  --grid: rgba(180, 200, 190, 0.06);
+}
+
+/* Scoped to the logged-in app shell + auth pages only — templateUI/* uses
+   blue-600 as its dominant accent, but the marketing landing page's
+   wave/sphere hero keeps the original teal palette untouched. */
+.theme-app {
+  --bg: #f8fafc;
+  --accent: #2563eb;
+  --accent-ink: #1d4ed8;
+  --accent2: #9333ea;
+}
+:root[data-theme='dark'] .theme-app {
+  --bg: #0b1220;
+  --bg2: #111827;
+  --accent: #3b82f6;
+  --accent-ink: #60a5fa;
+  --accent2: #a855f7;
+}
+.bg-grid-app {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+}
+/* Teacher portal background — matches templateUI/Manage/Teacher's slate grid exactly. */
+.bg-grid-slate {
+  background-size: 30px 30px;
+  background-image:
+    linear-gradient(to right, rgba(226, 232, 240, 0.4) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+
+/* ---- Preserved as-is: hero wave canvas + WebGL sphere gallery ----
+   Positioning/sizing here is load-bearing for their animation math
+   (ResizeObserver reads clientWidth/clientHeight, the shader assumes the
+   canvas fills .dome-wrap, etc.) — do not restyle these selectors. */
+#bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.dome-wrap {
+  position: relative;
+  width: min(50vw, 620px);
+  height: min(76vh, 620px);
+  pointer-events: auto;
+}
+#domeMenu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+#domeMenu:active {
+  cursor: grabbing;
+}
+.dome-label {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
+  max-width: 90%;
+}
+.dome-label .t {
+  font-family: var(--font-ibm-plex-mono), monospace;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.dome-label .d {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.dome-label.moving {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.dome-label.idle {
+  opacity: 1;
+  transition: opacity 0.5s ease 0.15s;
+}
+.dome-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 12, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.dome-scrim.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dome-enlarge {
+  position: fixed;
+  z-index: 999;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.dome-enlarge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (max-width: 1080px) {
+  .hero-visual {
+    display: none;
+  }
+}

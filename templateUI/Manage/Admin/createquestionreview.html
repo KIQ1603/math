@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn Admin | Kiểm duyệt Câu hỏi</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        dark: { bg: '#0f172a', card: '#1e293b', border: '#334155' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        .sider-transition { transition: width 0.3s cubic-bezier(0.2, 0, 0, 1); }
+        .menu-text { transition: opacity 0.2s, width 0.2s; white-space: nowrap; overflow: hidden; }
+        
+        /* Antd Input Styles */
+        .ant-input, .ant-select, .ant-textarea {
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            transition: all 0.2s;
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+            background-color: transparent;
+        }
+        .ant-input:focus, .ant-select:focus, .ant-textarea:focus {
+            border-color: #1677ff;
+            box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.1);
+        }
+        .dark .ant-input, .dark .ant-select, .dark .ant-textarea {
+            border-color: #475569;
+            color: #f1f5f9;
+            background-color: #1e293b;
+        }
+        .dark .ant-input:focus, .dark .ant-select:focus, .dark .ant-textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-[#f4f7fe] dark:bg-dark-bg text-slate-800 dark:text-slate-200 antialiased h-screen overflow-hidden flex transition-colors duration-300">
+
+    <aside id="sider" class="bg-white dark:bg-dark-card border-r border-slate-200 dark:border-dark-border flex flex-col h-full sider-transition w-64 flex-shrink-0 z-20 relative transition-colors duration-300">
+        <div class="h-16 flex items-center justify-center gap-3 border-b border-slate-200 dark:border-dark-border px-4 cursor-pointer overflow-hidden whitespace-nowrap">
+            <iconify-icon icon="solar:shield-keyhole-bold" class="text-2xl text-indigo-600 dark:text-indigo-400"></iconify-icon>
+            <span class="font-black text-lg tracking-tight menu-text text-slate-900 dark:text-white">MATH<span class="text-indigo-600 dark:text-indigo-400">LEARN</span></span>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1 custom-scrollbar">
+            <p class="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Dashboard</p>
+            <a href="admin-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:widget-5-linear" class="text-xl flex-shrink-0 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tổng quan</span>
+            </a>
+
+            <div class="my-4 border-t border-slate-200 dark:border-dark-border mx-3"></div>
+            <p class="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Kiểm duyệt</p>
+            
+            <a href="admin-approvals.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 transition-colors overflow-hidden group font-bold">
+                <iconify-icon icon="solar:clipboard-check-bold" class="text-xl flex-shrink-0"></iconify-icon>
+                <span class="text-sm menu-text">Duyệt câu hỏi</span>
+                <span class="ml-auto bg-orange-500 text-white text-[10px] px-2 py-0.5 rounded-full menu-text">12</span>
+            </a>
+
+            <div class="my-4 border-t border-slate-200 dark:border-dark-border mx-3"></div>
+            <p class="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Quản lý</p>
+            
+            <a href="admin-users.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:users-group-rounded-linear" class="text-xl flex-shrink-0 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Người dùng & Staff</span>
+            </a>
+            <a href="admin-curriculum-tree.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:notebook-square-linear" class="text-xl flex-shrink-0 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Chương trình học</span>
+            </a>
+            <a href="admin-plans.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:wallet-money-linear" class="text-xl flex-shrink-0 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Doanh thu & Gói VIP</span>
+            </a>
+        </div>
+
+        <button onclick="toggleSider()" class="h-12 border-t border-slate-200 dark:border-dark-border flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+            <iconify-icon icon="solar:double-alt-arrow-left-linear" id="sider-icon" class="text-xl transition-transform"></iconify-icon>
+        </button>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <header class="h-16 bg-white dark:bg-dark-card border-b border-slate-200 dark:border-dark-border flex items-center justify-between px-4 sm:px-6 z-10 flex-shrink-0 transition-colors duration-300">
+            <div class="flex items-center gap-4 w-full max-w-md">
+                <button class="md:hidden text-slate-500 hover:text-indigo-600 text-xl">
+                    <iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon>
+                </button>
+                <div class="hidden md:flex items-center text-sm text-slate-500 dark:text-slate-400 gap-2">
+                    <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Trang chủ</a>
+                    <span class="text-slate-300 dark:text-slate-600">/</span>
+                    <a href="#" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Kiểm duyệt</a>
+                    <span class="text-slate-300 dark:text-slate-600">/</span>
+                    <span class="text-slate-900 dark:text-white font-medium">Duyệt câu hỏi</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-5">
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors text-xl flex items-center">
+                    <iconify-icon icon="solar:moon-linear" id="theme-icon"></iconify-icon>
+                </button>
+                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=4f46e5&color=fff" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700">
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 bg-[#f8fafc] dark:bg-[#0f172a]">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800 dark:text-white">Kiểm duyệt Câu hỏi từ Staff</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Duyệt các câu hỏi do giảng viên/staff đóng góp trước khi đưa vào Ngân hàng công khai.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-4 shadow-sm border-l-4 border-l-orange-500">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Đang chờ duyệt</span>
+                        <div class="w-8 h-8 rounded-lg bg-orange-50 dark:bg-orange-500/10 text-orange-600 flex items-center justify-center">
+                            <iconify-icon icon="solar:hourglass-line-bold"></iconify-icon>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-800 dark:text-white">12 <span class="text-sm font-medium text-slate-400">câu</span></h3>
+                </div>
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-4 shadow-sm border-l-4 border-l-emerald-500">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Đã duyệt (Hôm nay)</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+                            <iconify-icon icon="solar:check-circle-bold"></iconify-icon>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-800 dark:text-white">45 <span class="text-sm font-medium text-slate-400">câu</span></h3>
+                </div>
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-4 shadow-sm border-l-4 border-l-red-500">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Yêu cầu sửa lại</span>
+                        <div class="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-500 flex items-center justify-center">
+                            <iconify-icon icon="solar:close-circle-bold"></iconify-icon>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-800 dark:text-white">8 <span class="text-sm font-medium text-slate-400">câu</span></h3>
+                </div>
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-4 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tổng ngân hàng</span>
+                        <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+                            <iconify-icon icon="solar:server-square-bold"></iconify-icon>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-black text-slate-800 dark:text-white">1,245 <span class="text-sm font-medium text-slate-400">câu</span></h3>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                
+                <div class="p-4 border-b border-slate-100 dark:border-dark-border flex flex-col lg:flex-row gap-3 justify-between bg-[#fafafa] dark:bg-slate-800/30">
+                    <div class="flex flex-wrap gap-3 w-full lg:w-auto">
+                        <div class="relative flex-1 min-w-[200px]">
+                            <iconify-icon icon="solar:magnifer-linear" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></iconify-icon>
+                            <input type="text" placeholder="Tìm ID, nội dung, người tạo..." class="ant-input pl-9 bg-white dark:bg-dark-bg">
+                        </div>
+                        <select class="ant-select w-full sm:w-36 bg-white dark:bg-dark-bg cursor-pointer">
+                            <option value="">Trạng thái</option>
+                            <option value="pending" selected>Chờ duyệt</option>
+                            <option value="approved">Đã duyệt</option>
+                            <option value="rejected">Từ chối/Sửa</option>
+                        </select>
+                        <select class="ant-select w-full sm:w-36 bg-white dark:bg-dark-bg cursor-pointer">
+                            <option value="">Khối / Lớp</option>
+                            <option value="12">Toán 12</option>
+                            <option value="11">Toán 11</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[1000px]">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/50 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-200 dark:border-dark-border">
+                                <th class="p-4 w-10 text-center"><input type="checkbox" class="rounded border-slate-300"></th>
+                                <th class="p-4">ID / Nội dung trích dẫn</th>
+                                <th class="p-4">Phân loại</th>
+                                <th class="p-4">Người tạo (Staff)</th>
+                                <th class="p-4 text-center">Thời gian gửi</th>
+                                <th class="p-4 text-center">Trạng thái</th>
+                                <th class="p-4 text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm divide-y divide-slate-100 dark:divide-slate-700/50">
+                            
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
+                                <td class="p-4 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
+                                <td class="p-4">
+                                    <div class="flex flex-col gap-1">
+                                        <span class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">#Q1024</span>
+                                        <p class="text-slate-700 dark:text-slate-300 line-clamp-2 w-64 md:w-80" title="Cho hàm số y = f(x) có bảng biến thiên... Tìm giá trị lớn nhất.">
+                                            Cho hàm số $y = f(x)$ có đạo hàm liên tục trên $\mathbb{R}$. Tìm các khoảng đồng biến...
+                                        </p>
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Trắc nghiệm</span>
+                                    <span class="block text-[10px] text-slate-500 mt-0.5">Toán 12 • Chương 1 • Vận dụng</span>
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex items-center gap-2">
+                                        <img src="https://ui-avatars.com/api/?name=Tran+Mai&background=fce7f3&color=be185d" class="w-6 h-6 rounded-full">
+                                        <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Trần Mai</span>
+                                    </div>
+                                </td>
+                                <td class="p-4 text-center text-xs text-slate-500 dark:text-slate-400">10:30<br>Hôm nay</td>
+                                <td class="p-4 text-center">
+                                    <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-500/20 text-[10px] font-bold rounded uppercase">
+                                        Chờ duyệt
+                                    </span>
+                                </td>
+                                <td class="p-4 text-right">
+                                    <button onclick="openReviewModal('Q1024')" class="bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                        Xem & Duyệt
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
+                                <td class="p-4 text-center"><input type="checkbox" class="rounded border-slate-300"></td>
+                                <td class="p-4">
+                                    <div class="flex flex-col gap-1">
+                                        <span class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">#Q1025</span>
+                                        <p class="text-slate-700 dark:text-slate-300 line-clamp-2 w-64 md:w-80">
+                                            Tính tích phân $I = \int_0^1 (2x + 1) e^x dx$
+                                        </p>
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <span class="block text-xs font-bold text-slate-600 dark:text-slate-300">Điền ô (Grid-in)</span>
+                                    <span class="block text-[10px] text-slate-500 mt-0.5">Toán 12 • Chương 3 • Nhận biết</span>
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-xs font-bold">H</div>
+                                        <span class="text-xs font-medium text-slate-700 dark:text-slate-300">Hoàng Nam</span>
+                                    </div>
+                                </td>
+                                <td class="p-4 text-center text-xs text-slate-500 dark:text-slate-400">09:15<br>Hôm nay</td>
+                                <td class="p-4 text-center">
+                                    <span class="inline-flex items-center gap-1 px-2 py-1 bg-orange-50 dark:bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-orange-500/20 text-[10px] font-bold rounded uppercase">
+                                        Chờ duyệt
+                                    </span>
+                                </td>
+                                <td class="p-4 text-right">
+                                    <button onclick="openReviewModal('Q1025')" class="bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 dark:hover:bg-indigo-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                        Xem & Duyệt
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group opacity-70">
+                                <td class="p-4 text-center"><input type="checkbox" disabled class="rounded border-slate-300"></td>
+                                <td class="p-4">
+                                    <div class="flex flex-col gap-1">
+                                        <span class="font-mono text-xs font-bold text-slate-500">#Q1021</span>
+                                        <p class="text-slate-600 dark:text-slate-400 line-clamp-1 w-64 md:w-80 line-through">
+                                            Giải phương trình $\log_2(x-1) = 3$
+                                        </p>
+                                        <p class="text-[10px] text-red-500 font-bold mt-1">Lý do: Lỗi hiển thị công thức LaTeX ở đáp án B.</p>
+                                    </div>
+                                </td>
+                                <td class="p-4">
+                                    <span class="block text-xs font-bold text-slate-500">Trắc nghiệm</span>
+                                </td>
+                                <td class="p-4">
+                                    <div class="flex items-center gap-2 opacity-80">
+                                        <img src="https://ui-avatars.com/api/?name=Tran+Mai&background=fce7f3&color=be185d" class="w-6 h-6 rounded-full">
+                                        <span class="text-xs font-medium text-slate-500">Trần Mai</span>
+                                    </div>
+                                </td>
+                                <td class="p-4 text-center text-xs text-slate-500">Hôm qua</td>
+                                <td class="p-4 text-center">
+                                    <span class="inline-flex items-center gap-1 px-2 py-1 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20 text-[10px] font-bold rounded uppercase">
+                                        Từ chối
+                                    </span>
+                                </td>
+                                <td class="p-4 text-right">
+                                    <button disabled class="text-slate-400 cursor-not-allowed px-3 py-1.5 rounded-lg text-xs font-bold">
+                                        Đã xử lý
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-review" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity duration-300 px-4">
+        <div class="bg-white dark:bg-dark-card w-full max-w-4xl rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300 my-auto flex flex-col max-h-[95vh] relative" id="modal-review-content">
+            
+            <div class="px-6 py-4 border-b border-slate-200 dark:border-dark-border flex items-center justify-between flex-shrink-0 bg-white dark:bg-dark-card rounded-t-2xl z-20">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2" id="review-modal-title">
+                        <iconify-icon icon="solar:clipboard-check-bold" class="text-indigo-600 dark:text-indigo-400"></iconify-icon> Duyệt câu hỏi <span id="review-q-id" class="text-indigo-600 dark:text-indigo-400 font-mono">#Q1024</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Người tạo: <strong>Trần Mai</strong> • Lúc 10:30, 29/05/2026</p>
+                </div>
+                <button onclick="closeReviewModal()" class="text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"><iconify-icon icon="solar:close-circle-linear" class="text-2xl"></iconify-icon></button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50 dark:bg-[#0f172a] custom-scrollbar">
+                
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2 py-1 bg-white dark:bg-dark-card border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold rounded shadow-sm">Toán 12</span>
+                    <span class="px-2 py-1 bg-white dark:bg-dark-card border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold rounded shadow-sm">Chương 1: Ứng dụng đạo hàm</span>
+                    <span class="px-2 py-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 text-xs font-bold rounded shadow-sm">Trắc nghiệm 1 Đáp án</span>
+                    <span class="px-2 py-1 bg-orange-50 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-800 text-xs font-bold rounded shadow-sm">Mức độ: Vận dụng</span>
+                </div>
+
+                <div class="bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-xl p-5 shadow-sm" id="math-content-area">
+                    <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">Nội dung hiển thị thực tế</div>
+                    
+                    <div class="text-base text-slate-800 dark:text-slate-200 leading-relaxed font-medium mb-6">
+                        Cho hàm số $y = \frac{2x - 1}{x + 1}$. Khẳng định nào sau đây là đúng?
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-300">
+                            A. Hàm số đồng biến trên $\mathbb{R} \setminus \{-1\}$
+                        </div>
+                        <div class="p-3 border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-800 dark:text-emerald-400 text-sm font-bold relative">
+                            <iconify-icon icon="solar:check-circle-bold" class="absolute -top-2 -right-2 text-emerald-500 text-xl bg-white dark:bg-dark-card rounded-full"></iconify-icon>
+                            B. Hàm số đồng biến trên các khoảng $(-\infty; -1)$ và $(-1; +\infty)$
+                        </div>
+                        <div class="p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-300">
+                            C. Hàm số nghịch biến trên các khoảng $(-\infty; -1)$ và $(-1; +\infty)$
+                        </div>
+                        <div class="p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800 text-sm text-slate-700 dark:text-slate-300">
+                            D. Hàm số nghịch biến trên $\mathbb{R} \setminus \{-1\}$
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-700">
+                        <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Lời giải chi tiết (Rubric)</div>
+                        <div class="text-sm text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 p-4 rounded-lg font-mono">
+                            Tập xác định: $D = \mathbb{R} \setminus \{-1\}$.<br>
+                            Ta có $y' = \frac{2(1) - (-1)(1)}{(x+1)^2} = \frac{3}{(x+1)^2} > 0, \forall x \in D$.<br>
+                            Vậy hàm số đồng biến trên các khoảng $(-\infty; -1)$ và $(-1; +\infty)$.<br>
+                            Chọn B. Chú ý không được viết đồng biến trên $\mathbb{R} \setminus \{-1\}$.
+                        </div>
+                    </div>
+                </div>
+
+                <div id="reject-reason-box" class="hidden bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-xl p-5 animate-[fadeIn_0.2s_ease-in-out]">
+                    <label class="block text-sm font-bold text-red-700 dark:text-red-400 mb-2">Lý do yêu cầu sửa lại (Bắt buộc) <span class="text-red-500">*</span></label>
+                    <textarea id="reject-reason-text" class="ant-textarea bg-white dark:bg-dark-bg border-red-300 dark:border-red-700 focus:border-red-500 focus:shadow-[0_0_0_2px_rgba(239,68,68,0.1)] resize-none" rows="3" placeholder="Ví dụ: Công thức LaTeX ở đáp án C bị lỗi thiếu dấu $, vui lòng kiểm tra lại..."></textarea>
+                    <div class="flex justify-end gap-2 mt-3">
+                        <button type="button" onclick="cancelReject()" class="px-4 py-1.5 border border-slate-300 dark:border-slate-600 rounded text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-dark-card hover:bg-slate-50 transition-colors">Hủy</button>
+                        <button type="button" onclick="confirmReject()" class="px-4 py-1.5 bg-red-500 text-white rounded text-sm font-bold hover:bg-red-600 transition-colors">Xác nhận Gửi yêu cầu</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="review-footer-actions" class="border-t border-slate-200 dark:border-dark-border px-6 py-4 bg-white dark:bg-dark-card rounded-b-2xl flex items-center justify-between flex-shrink-0 z-20">
+                <button onclick="showRejectBox()" class="px-5 py-2.5 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 text-sm font-bold rounded-xl hover:bg-red-100 dark:hover:bg-red-900/40 transition-colors flex items-center gap-2">
+                    <iconify-icon icon="solar:close-circle-bold" class="text-lg"></iconify-icon> Yêu cầu sửa (Từ chối)
+                </button>
+                
+                <div class="flex items-center gap-3">
+                    <button class="px-5 py-2.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 text-sm font-bold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors flex items-center gap-2">
+                        <iconify-icon icon="solar:pen-bold" class="text-lg"></iconify-icon> Admin tự sửa nhanh
+                    </button>
+                    <button onclick="approveQuestion()" class="px-8 py-2.5 bg-emerald-500 text-white text-sm font-bold rounded-xl hover:bg-emerald-600 transition-colors shadow-sm flex items-center gap-2">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-lg"></iconify-icon> Duyệt Câu hỏi này
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Init KaTeX ---
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
+                throwOnError: false
+            });
+        });
+
+        // --- Dark Mode ---
+        const htmlEl = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        function toggleTheme() {
+            if (htmlEl.classList.contains('dark')) {
+                htmlEl.classList.remove('dark'); htmlEl.classList.add('light');
+                themeIcon.setAttribute('icon', 'solar:moon-linear');
+            } else {
+                htmlEl.classList.remove('light'); htmlEl.classList.add('dark');
+                themeIcon.setAttribute('icon', 'solar:sun-linear');
+            }
+        }
+
+        // --- Sidebar ---
+        let isCollapsed = false;
+        function toggleSider() {
+            const sider = document.getElementById('sider');
+            const menuTexts = document.querySelectorAll('.menu-text');
+            const icon = document.getElementById('sider-icon');
+            isCollapsed = !isCollapsed;
+            if (isCollapsed) {
+                sider.classList.remove('w-64'); sider.classList.add('w-20');
+                icon.setAttribute('icon', 'solar:double-alt-arrow-right-linear');
+                menuTexts.forEach(txt => { txt.style.opacity = '0'; txt.style.width = '0px'; });
+            } else {
+                sider.classList.remove('w-20'); sider.classList.add('w-64');
+                icon.setAttribute('icon', 'solar:double-alt-arrow-left-linear');
+                menuTexts.forEach(txt => { txt.style.opacity = '1'; txt.style.width = 'auto'; });
+            }
+        }
+
+        // --- Modal Logic ---
+        const modalReview = document.getElementById('modal-review');
+        const modalReviewContent = document.getElementById('modal-review-content');
+
+        function openReviewModal(qId) {
+            document.getElementById('review-q-id').innerText = '#' + qId;
+            
+            // Reset state
+            document.getElementById('reject-reason-box').classList.add('hidden');
+            document.getElementById('review-footer-actions').classList.remove('hidden');
+            document.getElementById('review-footer-actions').classList.add('flex');
+            
+            modalReview.classList.remove('hidden');
+            setTimeout(() => { 
+                modalReview.classList.remove('opacity-0'); 
+                modalReviewContent.classList.remove('scale-95'); 
+            }, 10);
+            
+            // Re-render math inside modal dynamically if needed
+            renderMathInElement(document.getElementById('math-content-area'), {
+                delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}],
+                throwOnError: false
+            });
+        }
+
+        function closeReviewModal() {
+            modalReview.classList.add('opacity-0'); 
+            modalReviewContent.classList.add('scale-95');
+            setTimeout(() => { modalReview.classList.add('hidden'); }, 300);
+        }
+
+        function approveQuestion() {
+            alert('Câu hỏi đã được duyệt và đưa vào Ngân hàng hệ thống thành công!');
+            closeReviewModal();
+        }
+
+        function showRejectBox() {
+            document.getElementById('reject-reason-box').classList.remove('hidden');
+            document.getElementById('review-footer-actions').classList.add('hidden');
+            document.getElementById('review-footer-actions').classList.remove('flex');
+            
+            // Auto scroll to bottom
+            const scrollArea = document.getElementById('modal-review-content').querySelector('.overflow-y-auto');
+            setTimeout(() => {
+                scrollArea.scrollTo({ top: scrollArea.scrollHeight, behavior: 'smooth' });
+                document.getElementById('reject-reason-text').focus();
+            }, 100);
+        }
+
+        function cancelReject() {
+            document.getElementById('reject-reason-box').classList.add('hidden');
+            document.getElementById('review-footer-actions').classList.remove('hidden');
+            document.getElementById('review-footer-actions').classList.add('flex');
+        }
+
+        function confirmReject() {
+            const text = document.getElementById('reject-reason-text').value;
+            if(text.trim() === '') {
+                alert('Vui lòng nhập lý do từ chối để Staff có thể chỉnh sửa lại.');
+                return;
+            }
+            alert('Đã gửi yêu cầu chỉnh sửa lại cho Staff.');
+            closeReviewModal();
+        }
+    </script>
+</body>
+</html>

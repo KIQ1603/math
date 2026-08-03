@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Đăng ký tài khoản Giáo viên</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+        }
+        
+        .otp-input:focus {
+            outline: none;
+            border-color: #000;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.1);
+        }
+
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="bg-[#fafafa] bg-grid text-gray-900 font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-8 selection:bg-indigo-100 relative overflow-x-hidden">
+
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="math-decor absolute top-16 left-10 text-gray-300 opacity-50 transform -rotate-12 text-xl md:text-2xl hidden lg:block">
+            $$ \int_{a}^{b} f(x)dx = F(b) - F(a) $$
+        </div>
+        <div class="math-decor absolute bottom-32 left-10 text-gray-300 opacity-40 transform rotate-6 text-lg hidden md:block">
+            $$ \lim_{x \to \infty} \left(1 + \frac{1}{x}\right)^x = e $$
+        </div>
+        <div class="math-decor absolute top-32 right-16 text-gray-300 opacity-50 transform rotate-12 text-xl md:text-2xl hidden lg:block">
+            $$ \sigma = \sqrt{\frac{\sum (x_i - \mu)^2}{N}} $$
+        </div>
+        <div class="math-decor absolute bottom-20 right-32 text-gray-300 opacity-40 transform -rotate-6 text-lg hidden md:block">
+            $$ e^{i\pi} + 1 = 0 $$
+        </div>
+    </div>
+
+    <div class="w-full max-w-[480px] md:max-w-[540px] bg-white border border-gray-200 rounded-2xl md:rounded-3xl p-5 sm:p-8 md:p-10 shadow-2xl relative z-10 transition-all">
+        
+        <div class="flex justify-center mb-5 md:mb-8">
+            <a href="index.html" class="font-black tracking-tighter text-xl md:text-2xl flex items-center gap-2">
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-indigo-600 text-white rounded-xl md:rounded-2xl flex items-center justify-center shadow-md">
+                    <iconify-icon icon="solar:diploma-verified-bold" class="text-xl md:text-2xl"></iconify-icon>
+                </div>
+                <span>MATH<span class="text-gray-400">LEARN</span></span>
+            </a>
+        </div>
+
+        <div class="text-center mb-6 md:mb-8">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[9px] md:text-[10px] font-bold uppercase tracking-wider mb-2 md:mb-3 border border-indigo-100">
+                Phân hệ Quản lý
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight mb-1.5">Tạo tài khoản Giáo viên</h1>
+            <p class="text-xs md:text-sm text-gray-500">Giải phóng 80% thời gian ra đề và chấm thi.</p>
+        </div>
+
+        <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 md:space-y-5">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 md:gap-5">
+                <div>
+                    <label class="block text-[10px] md:text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 md:mb-2">Họ và tên</label>
+                    <div class="relative">
+                        <iconify-icon icon="solar:user-rounded-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-base md:text-lg"></iconify-icon>
+                        <input type="text" placeholder="VD: Nguyễn Văn A" required
+                               class="w-full pl-10 pr-4 py-2.5 md:py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[10px] md:text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 md:mb-2">Username</label>
+                    <div class="relative">
+                        <iconify-icon icon="solar:mention-circle-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-base md:text-lg"></iconify-icon>
+                        <input type="text" placeholder="VD: gv_nguyena" required minlength="3"
+                               class="w-full pl-10 pr-4 py-2.5 md:py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] md:text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 md:mb-2">Email công tác</label>
+                <div class="relative">
+                    <iconify-icon icon="solar:letter-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-base md:text-lg"></iconify-icon>
+                    <input type="email" id="email" placeholder="VD: teacher@school.edu.vn" required
+                           class="w-full pl-10 pr-4 py-2.5 md:py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] md:text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 md:mb-2">Nơi công tác <span class="text-gray-400 font-normal lowercase">(Không bắt buộc)</span></label>
+                <div class="relative">
+                    <iconify-icon icon="solar:buildings-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-base md:text-lg"></iconify-icon>
+                    <input type="text" placeholder="VD: THPT Chu Văn An"
+                           class="w-full pl-10 pr-4 py-2.5 md:py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] md:text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 md:mb-2">Mật khẩu bảo mật</label>
+                <div class="relative">
+                    <iconify-icon icon="solar:lock-keyhole-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-base md:text-lg"></iconify-icon>
+                    <input type="password" id="password" placeholder="Tối thiểu 8 ký tự" required minlength="8"
+                           class="w-full pl-10 pr-10 py-2.5 md:py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black transition-all">
+                    <button type="button" onclick="togglePassword()" class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black p-2 flex items-center justify-center">
+                        <iconify-icon icon="solar:eye-linear" id="eye-icon" class="text-lg"></iconify-icon>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-start pt-1 md:pt-2">
+                <label class="flex items-start gap-2 cursor-pointer group">
+                    <div class="relative flex items-center justify-center mt-[3px]">
+                        <input type="checkbox" required class="peer sr-only">
+                        <div class="w-4 h-4 md:w-5 md:h-5 border-2 border-gray-300 rounded peer-checked:bg-gray-900 peer-checked:border-gray-900 transition-colors"></div>
+                        <iconify-icon icon="solar:check-read-linear" class="absolute text-white opacity-0 peer-checked:opacity-100 transition-opacity text-[10px] md:text-sm pointer-events-none"></iconify-icon>
+                    </div>
+                    <span class="text-[11px] md:text-sm font-medium text-gray-600 group-hover:text-gray-900 transition-colors leading-tight">
+                        Tôi cam kết thông tin chính xác và đồng ý với <a href="#" class="text-indigo-600 hover:underline font-bold">Chính sách Giáo viên</a>.
+                    </span>
+                </label>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 md:py-4 mt-2 bg-gray-900 text-white text-sm md:text-base font-bold rounded-xl md:rounded-2xl hover:bg-black transition-colors shadow-lg shadow-gray-300 flex items-center justify-center gap-2 group">
+                Mở tài khoản ngay <iconify-icon icon="solar:arrow-right-linear" class="text-lg group-hover:translate-x-1 transition-transform"></iconify-icon>
+            </button>
+        </form>
+
+        <p class="text-center text-[11px] md:text-sm text-gray-500 mt-5 md:mt-8">
+            Đã có tài khoản? <a href="login.html" class="font-bold text-indigo-600 hover:underline text-xs md:text-sm">Đăng nhập</a>
+        </p>
+    </div>
+
+    <div id="otp-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity duration-300 px-4">
+        <div id="otp-modal-content" class="bg-white rounded-2xl md:rounded-3xl w-full max-w-[400px] p-6 md:p-8 shadow-2xl transform scale-95 transition-transform duration-300 relative">
+            
+            <button onclick="closeOtpModal()" class="absolute top-3 right-3 text-gray-400 hover:text-black transition-colors p-2">
+                <iconify-icon icon="solar:close-circle-linear" class="text-2xl"></iconify-icon>
+            </button>
+
+            <div class="w-12 h-12 md:w-16 md:h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center text-xl md:text-3xl mb-4 mx-auto">
+                <iconify-icon icon="solar:shield-check-bold"></iconify-icon>
+            </div>
+            
+            <h2 class="text-lg md:text-xl font-bold text-center text-gray-900 mb-1.5 md:mb-2">Bảo mật tài khoản</h2>
+            <p class="text-[11px] md:text-sm text-center text-gray-500 mb-6 md:mb-8 leading-relaxed">
+                Nhập mã xác thực 6 số vừa được gửi đến email <span id="display-email" class="font-bold text-gray-900">...</span>
+            </p>
+
+            <form onsubmit="verifyOtp(event)">
+                <div class="flex justify-between gap-1 sm:gap-2 mb-6 md:mb-8 max-w-[320px] mx-auto">
+                    <input type="number" class="otp-input w-10 h-12 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg sm:text-xl font-black text-gray-900 px-0" maxlength="1" oninput="focusNext(this, 0)">
+                    <input type="number" class="otp-input w-10 h-12 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg sm:text-xl font-black text-gray-900 px-0" maxlength="1" oninput="focusNext(this, 1)">
+                    <input type="number" class="otp-input w-10 h-12 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg sm:text-xl font-black text-gray-900 px-0" maxlength="1" oninput="focusNext(this, 2)">
+                    <input type="number" class="otp-input w-10 h-12 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg sm:text-xl font-black text-gray-900 px-0" maxlength="1" oninput="focusNext(this, 3)">
+                    <input type="number" class="otp-input w-10 h-12 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg sm:text-xl font-black text-gray-900 px-0" maxlength="1" oninput="focusNext(this, 4)">
+                    <input type="number" class="otp-input w-10 h-12 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-lg sm:text-xl font-black text-gray-900 px-0" maxlength="1" oninput="focusNext(this, 5)">
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-gray-900 text-white text-sm font-bold rounded-xl hover:bg-black transition-colors shadow-lg">
+                    Xác nhận & Kích hoạt
+                </button>
+            </form>
+
+            <p class="text-center text-[11px] md:text-sm text-gray-500 mt-5">
+                Chưa nhận được mã? <button class="font-bold text-indigo-600 hover:underline" onclick="alert('Đã yêu cầu gửi lại mã OTP!')">Gửi lại</button>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [{left: '$$', right: '$$', display: true}],
+                throwOnError: false
+            });
+        });
+
+        function togglePassword() {
+            const pwdInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.setAttribute('icon', 'solar:eye-closed-linear');
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.setAttribute('icon', 'solar:eye-linear');
+            }
+        }
+
+        const modal = document.getElementById('otp-modal');
+        const modalContent = document.getElementById('otp-modal-content');
+        const inputs = document.querySelectorAll('.otp-input');
+
+        function handleRegister(event) {
+            event.preventDefault(); 
+            const userEmail = document.getElementById('email').value;
+            document.getElementById('display-email').innerText = userEmail;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                inputs[0].focus(); 
+            }, 10);
+        }
+
+        function closeOtpModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); }, 300);
+        }
+
+        function focusNext(element, index) {
+            if (element.value.length > 1) element.value = element.value.slice(0,1);
+            if (element.value !== '' && index < inputs.length - 1) inputs[index + 1].focus();
+        }
+
+        inputs.forEach((input, index) => {
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && input.value === '' && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+
+        function verifyOtp(event) {
+            event.preventDefault();
+            let code = '';
+            inputs.forEach(input => code += input.value);
+            if (code.length === 6) {
+                alert(`Xác minh thành công! Chuyển tới Dashboard.`);
+            } else {
+                alert('Vui lòng nhập đủ 6 số OTP.');
+            }
+        }
+    </script>
+</body>
+</html>

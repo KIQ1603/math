@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Đặt lại mật khẩu</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-[#fafafa] bg-grid text-gray-900 font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-8 selection:bg-blue-100 relative overflow-hidden">
+
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="math-decor absolute top-20 left-10 text-gray-300 opacity-50 transform -rotate-12 text-xl md:text-2xl hidden sm:block">
+            $$ f'(x) = \lim_{\Delta x \to 0} \frac{\Delta y}{\Delta x} $$
+        </div>
+        <div class="math-decor absolute bottom-32 left-10 md:left-20 text-gray-300 opacity-50 transform rotate-6 text-lg md:text-xl">
+            $$ \log_a (xy) = \log_a x + \log_a y $$
+        </div>
+        <div class="math-decor absolute top-32 right-10 md:right-16 text-gray-300 opacity-50 transform rotate-12 text-xl md:text-2xl">
+            $$ \vec{a} \cdot \vec{b} = |\vec{a}| \cdot |\vec{b}| \cdot \cos(\vec{a}, \vec{b}) $$
+        </div>
+        <div class="math-decor absolute bottom-20 right-10 md:right-32 text-gray-300 opacity-50 transform -rotate-6 text-lg md:text-xl hidden sm:block">
+            $$ x_{1,2} = \frac{-b \pm \sqrt{\Delta}}{2a} $$
+        </div>
+    </div>
+
+    <div class="w-full max-w-[400px] md:max-w-[480px] bg-white border border-gray-200 rounded-3xl p-6 md:p-10 shadow-2xl relative z-10 transition-all">
+        
+        <div class="flex justify-center mb-6 md:mb-8">
+            <a href="index.html" class="font-black tracking-tighter text-2xl flex items-center gap-2">
+                <div class="w-10 h-10 bg-black text-white rounded-xl flex items-center justify-center">
+                    <iconify-icon icon="solar:key-square-bold" class="text-2xl"></iconify-icon>
+                </div>
+                <span>MATH<span class="text-gray-400">LEARN</span></span>
+            </a>
+        </div>
+
+        <div class="text-center mb-6 md:mb-8">
+            <h1 class="text-2xl font-black text-gray-900 tracking-tight mb-2">Mật khẩu mới</h1>
+            <p class="text-sm text-gray-500">Tạo mật mật mới bảo mật hơn để bảo vệ tài khoản của bạn.</p>
+        </div>
+
+        <form id="reset-form" onsubmit="handleResetPassword(event)" class="space-y-4 md:space-y-5">
+            
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Mật khẩu mới</label>
+                <div class="relative">
+                    <iconify-icon icon="solar:lock-keyhole-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></iconify-icon>
+                    <input type="password" id="new-password" placeholder="Tối thiểu 8 ký tự" required minlength="8" oninput="validatePasswords()"
+                           class="w-full pl-10 pr-10 py-3 md:py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
+                    <button type="button" onclick="togglePasswordVisibility('new-password', 'eye-icon-1')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black transition-colors flex items-center justify-center p-1">
+                        <iconify-icon icon="solar:eye-linear" id="eye-icon-1" class="text-lg"></iconify-icon>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Xác nhận mật khẩu</label>
+                <div class="relative">
+                    <iconify-icon icon="solar:lock-check-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-lg"></iconify-icon>
+                    <input type="password" id="confirm-password" placeholder="Nhập lại mật khẩu mới" required oninput="validatePasswords()"
+                           class="w-full pl-10 pr-10 py-3 md:py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all">
+                    <button type="button" onclick="togglePasswordVisibility('confirm-password', 'eye-icon-2')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black transition-colors flex items-center justify-center p-1">
+                        <iconify-icon icon="solar:eye-linear" id="eye-icon-2" class="text-lg"></iconify-icon>
+                    </button>
+                </div>
+                <p id="error-message" class="text-xs text-red-600 font-semibold mt-2 hidden flex items-center gap-1">
+                    <iconify-icon icon="solar:danger-triangle-bold" class="text-sm"></iconify-icon> Mật khẩu xác nhận không trùng khớp!
+                </p>
+            </div>
+
+            <button type="submit" id="submit-btn" class="w-full py-3.5 mt-2 bg-black text-white text-sm font-bold rounded-xl hover:bg-gray-800 transition-colors shadow-lg shadow-gray-200 flex items-center justify-center gap-2 group">
+                Cập nhật mật khẩu <iconify-icon icon="solar:shield-up-linear" class="text-lg group-hover:-translate-y-0.5 transition-transform"></iconify-icon>
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-gray-500 mt-6 md:mt-8">
+            Quay lại trang <a href="login.html" class="font-bold text-black hover:underline">Đăng nhập</a>
+        </p>
+    </div>
+
+    <script>
+        // Khởi tạo render toán học làm nền
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [{left: '$$', right: '$$', display: true}],
+                throwOnError: false
+            });
+        });
+
+        // Ẩn/Hiện mật khẩu linh hoạt theo từng ô tương ứng
+        function togglePasswordVisibility(inputId, iconId) {
+            const inputField = document.getElementById(inputId);
+            const eyeIcon = document.getElementById(iconId);
+            
+            if (inputField.type === 'password') {
+                inputField.type = 'text';
+                eyeIcon.setAttribute('icon', 'solar:eye-closed-linear');
+            } else {
+                inputField.type = 'password';
+                eyeIcon.setAttribute('icon', 'solar:eye-linear');
+            }
+        }
+
+        // Kiểm tra tính trùng khớp mật khẩu thời gian thực
+        function validatePasswords() {
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const errorMessage = document.getElementById('error-message');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (confirmPassword.length > 0 && newPassword !== confirmPassword) {
+                errorMessage.classList.remove('hidden');
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                errorMessage.classList.add('hidden');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        // Xử lý gửi biểu mẫu cập nhật mật khẩu
+        function handleResetPassword(event) {
+            event.preventDefault();
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            if (newPassword === confirmPassword) {
+                alert("Mật khẩu của bạn đã được cập nhật thành công!\nHệ thống chuyển hướng về trang đăng nhập.");
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>

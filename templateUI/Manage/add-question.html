@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Thêm câu hỏi mới</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <link rel="stylesheet" type="text/css" href="https://tikzjax.com/v1/fonts.css">
+    <script src="https://tikzjax.com/v1/tikzjax.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .prevent-select { -webkit-user-select: none; user-select: none; }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* Render nội dung preview */
+        .preview-box img { max-width: 100%; border-radius: 8px; margin: 10px auto; display: block; }
+        .preview-box svg { max-width: 100%; height: auto; display: block; margin: 10px auto;}
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900 font-sans antialiased h-screen flex flex-col overflow-hidden">
+
+    <header class="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between flex-shrink-0 z-10 shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-md">
+                <iconify-icon icon="solar:pen-new-square-bold" class="text-xl"></iconify-icon>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">Thêm câu hỏi mới</h1>
+                <p class="text-xs text-gray-500">Thiết lập dữ liệu và xem trước hiển thị thời gian thực.</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button class="px-5 py-2 border border-gray-300 text-gray-700 text-sm font-bold rounded-lg hover:bg-gray-50 transition-colors">Hủy</button>
+            <button class="px-5 py-2 bg-indigo-600 text-white text-sm font-bold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm flex items-center gap-2">
+                <iconify-icon icon="solar:disk-bold"></iconify-icon> Lưu câu hỏi
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        
+        <div class="flex-1 w-full lg:w-1/2 overflow-y-auto p-4 lg:p-6 bg-white border-r border-gray-200 hide-scrollbar space-y-6">
+            
+            <div class="bg-gray-50 border border-gray-200 p-4 rounded-xl space-y-4">
+                <h2 class="text-sm font-bold text-gray-800 flex items-center gap-2 border-b border-gray-200 pb-2">
+                    <iconify-icon icon="solar:tag-horizontal-bold" class="text-indigo-500"></iconify-icon> Phân loại & Thuộc tính
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">Lớp</label><select class="w-full p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white"><option>Lớp 12</option></select></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">Chương</label><select class="w-full p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white"><option>Chương 1</option></select></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">Bài</label><select class="w-full p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white"><option>Bài 1</option></select></div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">Mức độ</label>
+                        <select class="w-full p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white">
+                            <option value="Nhận biết">Nhận biết</option>
+                            <option value="Thông hiểu">Thông hiểu</option>
+                            <option value="Vận dụng">Vận dụng</option>
+                            <option value="Vận dụng cao">Vận dụng cao</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-bold text-gray-600 mb-1">Điểm mặc định</label><input type="number" step="0.1" value="0.2" class="w-full p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white"></div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-600 mb-1">Loại câu hỏi</label>
+                        <select id="q-type" onchange="switchQuestionType()" class="w-full p-2 border border-indigo-300 rounded-md text-sm font-bold text-indigo-700 outline-none focus:border-indigo-500 bg-indigo-50">
+                            <option value="single_choice">Chọn 1 đáp án</option>
+                            <option value="multi_choice">Chọn nhiều đáp án</option>
+                            <option value="true_false">Đúng / Sai</option>
+                            <option value="grid_in">Điền ô (Grid-in)</option>
+                            <option value="short_answer">Trả lời ngắn</option>
+                            <option value="essay">Tự luận</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex justify-between items-end">
+                    <label class="block text-sm font-bold text-gray-800">Nội dung câu hỏi</label>
+                    <div class="flex gap-1">
+                        <button onclick="insertTag('<b>', '</b>')" class="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded hover:bg-gray-200">In đậm</button>
+                        <button onclick="insertTag('$$\\n', '\\n$$')" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded hover:bg-blue-100 flex items-center gap-1">
+                            <iconify-icon icon="solar:calculator-linear"></iconify-icon> Chèn khối Toán
+                        </button>
+                    </div>
+                </div>
+                <textarea id="q-content" oninput="debouncedRenderPreview()" class="w-full min-h-[120px] p-3 border border-gray-300 rounded-lg text-sm font-mono outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-y placeholder:text-gray-400" placeholder="Nhập nội dung... Hỗ trợ trộn lẫn chữ, công thức Toán ($$) và mã vẽ hình (\begin{tikzpicture})"></textarea>
+                
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
+                    <label class="block text-sm font-bold text-gray-800 mb-2 flex items-center gap-2">
+                        <iconify-icon icon="solar:gallery-wide-bold" class="text-blue-500"></iconify-icon> Hình ảnh phụ (Tùy chọn)
+                    </label>
+                    
+                    <div class="flex flex-wrap gap-4 mb-3 border-b border-gray-200 pb-3">
+                        <label class="text-xs font-bold text-gray-700 flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="img_type" value="upload" checked onchange="toggleImageInput()" class="text-indigo-600 focus:ring-indigo-500"> Tải ảnh máy tính
+                        </label>
+                        <label class="text-xs font-bold text-gray-700 flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="img_type" value="html" onchange="toggleImageInput()" class="text-indigo-600 focus:ring-indigo-500"> Mã HTML/SVG
+                        </label>
+                        <label class="text-xs font-bold text-gray-700 flex items-center gap-1.5 cursor-pointer">
+                            <input type="radio" name="img_type" value="latex" onchange="toggleImageInput()" class="text-indigo-600 focus:ring-indigo-500"> Mã TikZ / Ma trận
+                        </label>
+                    </div>
+
+                    <div id="img-input-container">
+                        <div id="img-upload-area" class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:bg-white transition-colors">
+                            <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+                            <label for="file-upload" class="cursor-pointer flex flex-col items-center justify-center">
+                                <iconify-icon icon="solar:camera-add-bold" class="text-3xl text-gray-300 mb-2"></iconify-icon>
+                                <span class="text-xs text-indigo-600 font-bold mb-0.5">Bấm để chọn file ảnh</span>
+                                <span class="text-[10px] text-gray-400" id="file-name">Chưa có file nào</span>
+                            </label>
+                        </div>
+
+                        <div id="img-code-area" class="hidden">
+                            <textarea id="q-image-code" oninput="debouncedRenderPreview()" class="w-full min-h-[100px] p-2.5 border border-gray-300 rounded-md text-xs font-mono outline-none focus:border-indigo-500 focus:bg-white placeholder:text-gray-400" placeholder="Dán mã vào đây..."></textarea>
+                            <p class="text-[10px] text-gray-500 mt-1 font-bold" id="img-code-hint">Hỗ trợ vẽ hình đồ thị, hình không gian bằng gói lệnh TikZ.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-gray-200">
+
+            <div>
+                <label class="block text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+                    <iconify-icon icon="solar:check-circle-bold" class="text-green-500 text-lg"></iconify-icon> Cấu hình Đáp án
+                </label>
+                <div id="dynamic-config-area" class="p-4 border border-gray-200 rounded-xl bg-gray-50/50 min-h-[150px]">
+                    </div>
+            </div>
+        </div>
+
+        <div class="flex-1 w-full lg:w-1/2 overflow-y-auto p-4 lg:p-6 bg-gray-100 hide-scrollbar flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <span class="text-sm font-bold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+                    <iconify-icon icon="solar:monitor-smartphone-bold"></iconify-icon> Xem trước hiển thị học sinh
+                </span>
+                <span id="loading-indicator" class="text-xs font-bold text-indigo-500 hidden items-center gap-1">
+                    <iconify-icon icon="line-md:loading-twotone-loop"></iconify-icon> Đang render...
+                </span>
+            </div>
+
+            <div class="bg-white border border-gray-200 rounded-2xl shadow-sm p-5 md:p-8 w-full max-w-2xl mx-auto flex-shrink-0" id="preview-card">
+                
+                <div class="flex items-center gap-2 mb-4 pb-4 border-b border-gray-100">
+                    <span class="font-black text-lg">Câu 1</span>
+                    <span id="prev-badge-type" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-700">Chọn 1 đáp án</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-gray-100 text-gray-600">0.2 Điểm</span>
+                </div>
+
+                <div id="prev-content" class="preview-box text-base text-gray-800 leading-relaxed mb-4 font-medium whitespace-pre-wrap">(Chưa có nội dung)</div>
+                
+                <div id="prev-image-container" class="mb-6 hidden preview-box w-full whitespace-pre-wrap text-center flex flex-col items-center justify-center"></div>
+
+                <div id="prev-answers"></div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const qTypeSelect = document.getElementById('q-type');
+        const contentInput = document.getElementById('q-content');
+        const codeImageInput = document.getElementById('q-image-code');
+        const configArea = document.getElementById('dynamic-config-area');
+        
+        const prevContent = document.getElementById('prev-content');
+        const prevImgContainer = document.getElementById('prev-image-container');
+        const prevAnswers = document.getElementById('prev-answers');
+        const prevBadgeType = document.getElementById('prev-badge-type');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        let uploadedImageBase64 = '';
+
+        const badgeColors = {
+            'single_choice': 'bg-blue-100 text-blue-700',
+            'multi_choice': 'bg-purple-100 text-purple-700',
+            'true_false': 'bg-teal-100 text-teal-700',
+            'grid_in': 'bg-orange-100 text-orange-700',
+            'short_answer': 'bg-cyan-100 text-cyan-700',
+            'essay': 'bg-gray-800 text-white'
+        };
+
+        // --- BỘ LỌC VÀ HIỂN THỊ TIKZ / TEXT AN TOÀN ---
+        function renderContentWithTikZ(containerEl, rawText) {
+            containerEl.innerHTML = ''; 
+
+            if (!rawText.trim()) {
+                containerEl.innerHTML = '<span class="text-gray-400 italic">(Chưa có nội dung)</span>';
+                return;
+            }
+
+            // AUTO-FIX: Bóc tách nếu người dùng bọc \[ \] hoặc $$ $$ xung quanh \begin{tikzpicture}
+            let processedText = rawText.replace(/(?:\\\[|\\\(|\$\$|\$)\s*(\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\})\s*(?:\\\]|\\\)|\$\$|\$)/g, '$1');
+
+            // Cắt chuỗi thành các phần: TikZ và Chữ/Toán thường
+            let parts = processedText.split(/(\\begin\{tikzpicture\}[\s\S]*?\\end\{tikzpicture\})/);
+
+            parts.forEach(part => {
+                if (part.startsWith('\\begin{tikzpicture}')) {
+                    // Xử lý đồ họa TikZ
+                    let wrapper = document.createElement('div');
+                    wrapper.className = "w-full flex justify-center my-3 overflow-x-auto"; 
+                    let script = document.createElement('script');
+                    script.type = 'text/tikz';
+                    script.text = part;
+                    wrapper.appendChild(script);
+                    containerEl.appendChild(wrapper);
+                } else if (part.trim() !== '') {
+                    // Xử lý Văn bản và Công thức toán (KaTeX sẽ đọc phần này sau)
+                    let textNode = document.createElement('span'); 
+                    textNode.innerHTML = part; 
+                    containerEl.appendChild(textNode);
+                }
+            });
+        }
+
+        function insertTag(openTag, closeTag) {
+            const start = contentInput.selectionStart;
+            const end = contentInput.selectionEnd;
+            const text = contentInput.value;
+            contentInput.value = text.substring(0, start) + openTag + text.substring(start, end) + closeTag + text.substring(end);
+            contentInput.focus();
+            contentInput.setSelectionRange(start + openTag.length, start + openTag.length + (end - start));
+            debouncedRenderPreview();
+        }
+
+        function toggleImageInput() {
+            const imgType = document.querySelector('input[name="img_type"]:checked').value;
+            const uploadArea = document.getElementById('img-upload-area');
+            const codeArea = document.getElementById('img-code-area');
+
+            if(imgType === 'upload') {
+                uploadArea.classList.remove('hidden');
+                codeArea.classList.add('hidden');
+            } else {
+                uploadArea.classList.add('hidden');
+                codeArea.classList.remove('hidden');
+            }
+            debouncedRenderPreview();
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if(file) {
+                document.getElementById('file-name').innerText = file.name;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImageBase64 = e.target.result;
+                    debouncedRenderPreview();
+                };
+                reader.readAsDataURL(file);
+            } else {
+                uploadedImageBase64 = '';
+                document.getElementById('file-name').innerText = 'Chưa chọn file nào';
+                debouncedRenderPreview();
+            }
+        }
+
+        function switchQuestionType() {
+            const type = qTypeSelect.value;
+            const typeLabel = qTypeSelect.options[qTypeSelect.selectedIndex].text;
+            
+            prevBadgeType.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase ${badgeColors[type]}`;
+            prevBadgeType.innerText = typeLabel;
+
+            let html = '';
+            switch(type) {
+                case 'single_choice':
+                    html = `
+                        <div class="space-y-2">
+                            ${['A', 'B', 'C', 'D'].map((letter, i) => `
+                                <div class="flex items-center gap-3">
+                                    <input type="radio" name="sc_correct" value="${letter}" ${i===0?'checked':''} class="w-4 h-4 text-green-600 focus:ring-green-500 cursor-pointer" onchange="debouncedRenderPreview()">
+                                    <span class="font-bold text-gray-700 w-5">${letter}.</span>
+                                    <input type="text" id="sc_val_${letter}" oninput="debouncedRenderPreview()" placeholder="VD: $x = 2$" class="flex-1 p-2 border border-gray-300 rounded text-sm outline-none focus:border-indigo-500 font-mono">
+                                </div>
+                            `).join('')}
+                        </div>`; break;
+                case 'multi_choice':
+                    html = `
+                        <div class="space-y-2">
+                            ${['A', 'B', 'C', 'D'].map((letter, i) => `
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" id="mc_corr_${letter}" ${i===0?'checked':''} class="w-4 h-4 text-green-600 rounded focus:ring-green-500 cursor-pointer" onchange="debouncedRenderPreview()">
+                                    <span class="font-bold text-gray-700 w-5">${letter}.</span>
+                                    <input type="text" id="mc_val_${letter}" oninput="debouncedRenderPreview()" placeholder="Nhập đáp án ${letter}..." class="flex-1 p-2 border border-gray-300 rounded text-sm outline-none focus:border-indigo-500 font-mono">
+                                </div>
+                            `).join('')}
+                        </div>`; break;
+                case 'true_false':
+                    html = `
+                        <div class="space-y-3">
+                            ${['a', 'b', 'c', 'd'].map(letter => `
+                                <div class="flex items-center gap-3 bg-white p-2 rounded border border-gray-200">
+                                    <span class="font-bold text-gray-700">${letter})</span>
+                                    <input type="text" id="tf_val_${letter}" oninput="debouncedRenderPreview()" placeholder="Nhập mệnh đề..." class="flex-1 p-1.5 border-b border-gray-200 text-sm outline-none focus:border-indigo-500 font-mono">
+                                    <div class="flex gap-2">
+                                        <label class="flex items-center gap-1 text-xs font-bold text-green-600"><input type="radio" name="tf_ans_${letter}" checked onchange="debouncedRenderPreview()"> Đ</label>
+                                        <label class="flex items-center gap-1 text-xs font-bold text-red-600"><input type="radio" name="tf_ans_${letter}" onchange="debouncedRenderPreview()"> S</label>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>`; break;
+                case 'grid_in':
+                    html = `<label class="block text-xs font-bold text-gray-600 mb-1">Đáp án chính xác</label><input type="text" id="gi_val" oninput="debouncedRenderPreview()" placeholder="VD: 4,5" class="w-full p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white">`; break;
+                case 'short_answer':
+                    html = `<label class="block text-xs font-bold text-gray-600 mb-1">Các đáp án chấp nhận (Cách nhau bằng dấu ;)</label><input type="text" placeholder="VD: mặt phẳng Oxy; mp Oxy" class="w-full p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white">`; break;
+                case 'essay':
+                    html = `<label class="block text-xs font-bold text-gray-600 mb-1">Hướng dẫn chấm</label><textarea class="w-full min-h-[100px] p-2 border border-gray-300 rounded-md text-sm outline-none focus:border-indigo-500 bg-white placeholder:text-gray-400 font-mono"></textarea>`; break;
+            }
+
+            configArea.innerHTML = html;
+            debouncedRenderPreview(); 
+        }
+
+        // --- CƠ CHẾ DEBOUNCE (CHỐNG TREO MÁY KHI VẼ HÌNH) ---
+        let renderTimeout = null;
+        function debouncedRenderPreview() {
+            loadingIndicator.style.display = 'flex'; 
+            clearTimeout(renderTimeout);
+            renderTimeout = setTimeout(() => {
+                renderPreview();
+                loadingIndicator.style.display = 'none'; 
+            }, 500); 
+        }
+
+        // --- XEM TRƯỚC VÀ DỊCH TOÁN / HÌNH ẢNH ---
+        function renderPreview() {
+            
+            // A. Tự động bóc tách và vẽ Nội dung Text/TikZ ở phần Câu hỏi
+            renderContentWithTikZ(prevContent, contentInput.value);
+
+            // B. Xử lý phần Hình ảnh Phụ
+            const imgType = document.querySelector('input[name="img_type"]:checked').value;
+            prevImgContainer.innerHTML = '';
+            prevImgContainer.classList.add('hidden');
+
+            if(imgType === 'upload' && uploadedImageBase64 !== '') {
+                prevImgContainer.innerHTML = `<img src="${uploadedImageBase64}" alt="Ảnh tải lên" class="shadow-sm border border-gray-100">`;
+                prevImgContainer.classList.remove('hidden');
+            } 
+            else if(imgType !== 'upload') {
+                let codeVal = codeImageInput.value.trim();
+                if(codeVal !== '') {
+                    prevImgContainer.classList.remove('hidden');
+                    
+                    if(imgType === 'html') {
+                        prevImgContainer.innerHTML = codeVal;
+                    } 
+                    else if (imgType === 'latex') {
+                        // Nếu là TikZ -> Vẽ. Nếu là Công thức -> Bọc $$ để giải phương trình
+                        if (codeVal.includes('\\begin{tikzpicture}')) {
+                            renderContentWithTikZ(prevImgContainer, codeVal);
+                        } else {
+                            if(!codeVal.includes('$') && !codeVal.includes('\\[')) {
+                                prevImgContainer.innerText = `$$ ${codeVal} $$`;
+                            } else {
+                                prevImgContainer.innerText = codeVal;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // C. Cập nhật phần Giao diện đáp án
+            const type = qTypeSelect.value;
+            let ansHtml = '';
+
+            if (type === 'single_choice') {
+                ansHtml += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+                ['A', 'B', 'C', 'D'].forEach(letter => {
+                    let val = document.getElementById(`sc_val_${letter}`)?.value || `Đáp án ${letter}`;
+                    ansHtml += `
+                        <label class="flex items-center p-3 border border-gray-200 rounded-xl bg-gray-50/50">
+                            <div class="w-5 h-5 rounded-full border border-gray-300 flex-shrink-0"></div>
+                            <span class="ml-3 text-sm text-gray-700 font-medium">${letter}. ${val}</span>
+                        </label>`;
+                });
+                ansHtml += `</div>`;
+            } 
+            else if (type === 'multi_choice') {
+                ansHtml += `<div class="flex flex-col gap-2">`;
+                ['A', 'B', 'C', 'D'].forEach(letter => {
+                    let val = document.getElementById(`mc_val_${letter}`)?.value || `Đáp án ${letter}`;
+                    ansHtml += `
+                        <label class="flex items-center p-3 border border-gray-200 rounded-xl bg-gray-50/50">
+                            <div class="w-5 h-5 rounded border border-gray-300 flex-shrink-0"></div>
+                            <span class="ml-3 text-sm text-gray-700 font-medium">${letter}. ${val}</span>
+                        </label>`;
+                });
+                ansHtml += `</div>`;
+            }
+            else if (type === 'true_false') {
+                ansHtml += `<div class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">`;
+                ['a', 'b', 'c', 'd'].forEach(letter => {
+                    let val = document.getElementById(`tf_val_${letter}`)?.value || `Mệnh đề ${letter}`;
+                    ansHtml += `
+                        <div class="flex items-center justify-between p-3 gap-3">
+                            <span class="text-sm text-gray-700 font-medium whitespace-pre-wrap"><span class="font-bold">${letter})</span> ${val}</span>
+                            <div class="flex items-center gap-1.5 bg-gray-100 p-1 rounded w-fit flex-shrink-0">
+                                <div class="px-3 py-1 rounded text-xs font-bold text-gray-400 border border-gray-200">Đúng</div>
+                                <div class="px-3 py-1 rounded text-xs font-bold text-gray-400 border border-gray-200">Sai</div>
+                            </div>
+                        </div>`;
+                });
+                ansHtml += `</div>`;
+            }
+            else if (type === 'grid_in') {
+                let ans = document.getElementById('gi_val')?.value.trim() || 'XYZ';
+                let boxCount = ans.length > 0 ? ans.length : 3;
+                ansHtml += `<div class="flex items-center gap-2">`;
+                for(let i=0; i<boxCount; i++) {
+                    ansHtml += `<input type="text" maxlength="1" class="w-10 h-12 bg-gray-50 border border-gray-300 rounded text-center text-lg font-black" disabled placeholder="?">`;
+                }
+                ansHtml += `</div>`;
+            }
+            else if (type === 'short_answer') {
+                ansHtml += `<input type="text" class="w-full p-3 border border-gray-300 rounded-lg text-sm bg-gray-50" placeholder="Học sinh nhập văn bản vào đây..." disabled>`;
+            }
+            else if (type === 'essay') {
+                ansHtml += `
+                    <div class="border border-gray-300 rounded-lg bg-gray-50 p-2">
+                        <div class="flex items-center gap-2 mb-2"><button class="text-xs font-bold text-blue-600 bg-blue-100 px-2 py-1 rounded">Chụp ảnh bài làm</button></div>
+                        <div class="h-24 bg-white border border-gray-200 rounded text-gray-400 text-sm p-2 flex items-center justify-center">Học sinh soạn thảo tự luận ở đây</div>
+                    </div>`;
+            }
+
+            prevAnswers.innerHTML = ansHtml;
+
+            // D. GỌI KATEX CHO CÁC KHỐI TOÁN
+            // KaTeX sẽ tự động bỏ qua các thẻ <script> của đồ họa
+            renderMathInElement(document.getElementById('preview-card'), {
+                delimiters: [ 
+                    {left: '$$', right: '$$', display: true}, 
+                    {left: '\\[', right: '\\]', display: true}, 
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        window.onload = () => {
+            switchQuestionType();
+        };
+    </script>
+</body>
+</html>

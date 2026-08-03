@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MathLearn | Phòng thi chuẩn Mobile</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <!-- KaTeX cho Toán học -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        .prevent-select { -webkit-user-select: none; user-select: none; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        /* Ẩn thanh cuộn cho khu vực vuốt ngang trên Mobile */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        input[type="text"].grid-cell { text-align: center; }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-gray-900 font-sans antialiased h-screen flex flex-col overflow-hidden prevent-select">
+
+    <!-- HEADER: Gọn gàng trên Mobile -->
+    <header class="bg-white border-b border-gray-200 h-14 md:h-16 flex-shrink-0 flex items-center justify-between px-3 md:px-6 z-40 shadow-sm relative">
+        <div class="flex items-center gap-3 truncate">
+            <div class="font-black tracking-tighter text-base flex items-center gap-1.5">
+                <iconify-icon icon="solar:calculator-minimalistic-linear" class="text-xl text-blue-600"></iconify-icon>
+                <span class="hidden sm:inline">MATHLEARN</span>
+            </div>
+            <div class="hidden md:block h-4 w-px bg-gray-300"></div>
+            <div class="flex flex-col md:flex-row md:items-center text-xs md:text-sm truncate">
+                <span class="font-bold truncate">Thi thử THPT QG 2026</span>
+                <span class="text-[10px] text-gray-500 md:hidden">Môn Toán • Đang thi</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 md:gap-4 flex-shrink-0">
+            <div class="flex items-center gap-1.5 bg-red-50 border border-red-100 rounded-md px-2.5 py-1.5 text-xs md:text-sm font-mono transition-colors">
+                <iconify-icon icon="solar:clock-circle-linear" class="text-red-600 text-base"></iconify-icon>
+                <span id="countdown-timer" class="font-bold text-red-600">90:00</span>
+            </div>
+            <button onclick="submitExam()" class="hidden md:flex bg-black text-white hover:bg-gray-800 rounded-md px-4 py-1.5 text-sm font-bold shadow-sm items-center gap-2 transition-colors">
+                <iconify-icon icon="solar:check-read-linear"></iconify-icon> Nộp bài
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 min-h-0 w-full relative">
+        <div class="max-w-7xl mx-auto h-full flex flex-col lg:flex-row lg:gap-6 lg:p-6">
+            
+            <!-- CỘT TRÁI: Khu vực chứa câu hỏi -->
+            <div class="flex-1 w-full h-full overflow-y-auto hide-scrollbar p-3 md:p-0 pb-24 md:pb-0 flex flex-col gap-4 md:gap-6" id="question-container">
+                <!-- Javascript sẽ tự động đổ HTML các câu hỏi vào đây -->
+            </div>
+
+            <!-- CỘT PHẢI: Bảng ma trận & Anti-cheat (Chỉ hiện trên Desktop lg+) -->
+            <div class="hidden lg:flex w-[320px] xl:w-[360px] flex-shrink-0 flex-col gap-6 h-full pb-6">
+                
+                <!-- Bảng Ma Trận -->
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm flex-1 flex flex-col min-h-0">
+                    <div class="p-4 border-b border-gray-100 bg-gray-50/50 flex-shrink-0">
+                        <h3 class="text-sm font-bold mb-3 flex items-center justify-between">
+                            Danh sách câu hỏi <span class="text-xs font-normal text-gray-500 bg-white border border-gray-200 px-2 py-0.5 rounded-full" id="desk-total-badge">Tổng: 0</span>
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2 text-xs font-medium mb-3">
+                            <div class="flex flex-col items-center p-2 rounded bg-white border border-gray-100 shadow-sm">
+                                <span class="text-black text-base font-bold mb-0.5" id="stat-answered">0</span>
+                                <span class="text-gray-500">Đã làm</span>
+                            </div>
+                            <div class="flex flex-col items-center p-2 rounded bg-white border border-gray-100 shadow-sm">
+                                <span class="text-black text-base font-bold mb-0.5" id="stat-unanswered">0</span>
+                                <span class="text-gray-500">Chưa làm</span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-100 rounded-full h-1.5">
+                            <div id="progress-bar" class="bg-black h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="p-4 overflow-y-auto flex-1 hide-scrollbar">
+                        <div class="grid grid-cols-5 xl:grid-cols-6 gap-2" id="desk-palette-grid">
+                            <!-- Javascript đổ nút vào đây -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anti-Cheat Desktop -->
+                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-4 flex-shrink-0">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2 text-gray-800">
+                            <iconify-icon icon="solar:shield-warning-bold" class="text-lg"></iconify-icon>
+                            <h3 class="text-sm font-bold tracking-tight">Hệ thống Anti-cheat</h3>
+                        </div>
+                        <!-- Thẻ trạng thái dùng chung class để JS dễ đổi màu -->
+                        <span class="cheat-status-ui flex items-center gap-1 text-[10px] md:text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded border border-green-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> An toàn
+                        </span>
+                    </div>
+                    <!-- Khung Log hiển thị cảnh báo -->
+                    <div id="desk-cheat-log" class="text-[11px] md:text-xs text-gray-500 space-y-2 max-h-[80px] overflow-y-auto hide-scrollbar flex flex-col-reverse">
+                        <div class="flex gap-2 text-gray-400"><span class="font-mono">[Bắt đầu]</span><span>Hệ thống đang giám sát.</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MOBILE BOTTOM BAR -->
+    <div class="lg:hidden fixed inset-x-0 bottom-0 bg-white/95 backdrop-blur-md border-t border-gray-200 px-3 py-3 z-40 pb-safe shadow-[0_-4px_10px_rgba(0,0,0,0.05)] flex items-center gap-2">
+        <button onclick="toggleMobileSheet()" class="flex-1 h-11 bg-white border border-gray-300 text-gray-800 font-bold rounded-xl hover:bg-gray-50 flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+            <iconify-icon icon="solar:widget-5-linear" class="text-xl"></iconify-icon>
+            <span class="text-xs sm:text-sm">Bảng câu hỏi (<span id="mob-ans-count">0</span>/<span id="mob-total-count">0</span>)</span>
+        </button>
+        <button onclick="submitExam()" class="w-1/3 max-w-[120px] h-11 bg-black text-white font-bold rounded-xl hover:bg-gray-800 flex items-center justify-center gap-1.5 shadow-md transition-colors">
+            <iconify-icon icon="solar:check-read-bold" class="text-lg"></iconify-icon>
+            <span class="text-xs sm:text-sm">Nộp bài</span>
+        </button>
+    </div>
+
+    <!-- MOBILE BOTTOM SHEET -->
+    <div id="mobile-sheet-overlay" class="lg:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-end justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+        <div id="mobile-sheet-content" class="bg-white w-full rounded-t-3xl flex flex-col h-[85vh] transform translate-y-full transition-transform duration-300 shadow-2xl relative">
+            
+            <div class="w-full flex justify-center py-3 cursor-pointer" onclick="toggleMobileSheet()">
+                <div class="w-12 h-1.5 bg-gray-300 rounded-full"></div>
+            </div>
+
+            <div class="px-5 pb-3 border-b border-gray-100 flex items-center justify-between flex-shrink-0">
+                <h3 class="text-lg font-extrabold text-gray-900">Ma trận đề thi</h3>
+                <button onclick="toggleMobileSheet()" class="p-1 bg-gray-100 rounded-full text-gray-500 hover:text-black">
+                    <iconify-icon icon="solar:close-circle-bold" class="text-xl"></iconify-icon>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 hide-scrollbar bg-gray-50/50">
+                <div class="grid grid-cols-6 sm:grid-cols-8 gap-2" id="mob-palette-grid">
+                    <!-- Javascript đổ nút vào đây -->
+                </div>
+            </div>
+
+            <!-- Anti-Cheat Mobile -->
+            <div class="p-4 border-t border-gray-200 bg-white pb-safe flex-shrink-0">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-gray-700 flex items-center gap-1"><iconify-icon icon="solar:shield-warning-bold"></iconify-icon> Anti-cheat:</span>
+                    <span class="cheat-status-ui flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1 rounded border border-green-200">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> An toàn
+                    </span>
+                </div>
+                <div id="mob-cheat-log" class="text-[10px] text-gray-500 space-y-1.5 max-h-[40px] overflow-y-auto hide-scrollbar flex flex-col-reverse">
+                    <div class="flex gap-2 text-gray-400"><span class="font-mono">[Bắt đầu]</span><span>Hệ thống đang giám sát.</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS XỬ LÝ LOGIC & RENDER -->
+    <script>
+        // 1. Cấu hình Ánh xạ UI
+        const typeMap = {
+            'single_choice': { label: 'Chọn 1 đáp án', color: 'bg-blue-100 text-blue-700' },
+            'multi_choice':  { label: 'Chọn nhiều đáp án', color: 'bg-purple-100 text-purple-700' },
+            'true_false':    { label: 'Đúng/Sai', color: 'bg-teal-100 text-teal-700' },
+            'grid_in':       { label: 'Điền đáp án', color: 'bg-indigo-100 text-indigo-700' },
+            'short_answer':  { label: 'Trả lời ngắn', color: 'bg-cyan-100 text-cyan-700' },
+            'essay':         { label: 'Tự luận', color: 'bg-gray-800 text-white' }
+        };
+
+        const levelMap = {
+            'recognition':   { label: 'Nhận biết', color: 'bg-green-100 text-green-700' },
+            'comprehension': { label: 'Thông hiểu', color: 'bg-yellow-100 text-yellow-700' },
+            'application':   { label: 'Vận dụng', color: 'bg-orange-100 text-orange-700' },
+            'advanced':      { label: 'Vận dụng cao', color: 'bg-red-100 text-red-700' }
+        };
+
+        // 2. Dữ liệu (Mock Data từ DB)
+        const dbQuestions = [
+            { id: 1, type: 'single_choice', level: 'recognition', content: 'Hàm số $y = x^3 - 3x + 1$ đạt cực đại tại điểm nào dưới đây?', options: ['A. $x = 1$', 'B. $x = -1$', 'C. $x = 0$', 'D. $x = 2$'] },
+            { id: 2, type: 'multi_choice', level: 'comprehension', content: 'Những số nào dưới đây là số nguyên tố?', options: ['A. 2', 'B. 9', 'C. 13', 'D. 15'] },
+            { id: 3, type: 'true_false', level: 'application', content: 'Cho hàm số $y = \\frac{2x - 1}{x + 1}$. Xét tính đúng sai của các mệnh đề sau:', statements: ['a) Hàm số đồng biến trên từng khoảng xác định.', 'b) Đồ thị có tiệm cận ngang là $y = 1$.'] },
+            { id: 4, type: 'grid_in', level: 'advanced', content: 'Tính giá trị biểu thức: $A = \\log_2 8 + \\log_3 9$.', boxCount: 4 },
+            { id: 5, type: 'short_answer', level: 'recognition', content: 'Trong hệ tọa độ Oxyz, mặt phẳng $(Oxy)$ có phương trình là gì?' },
+            { id: 6, type: 'essay', level: 'advanced', content: 'Chứng minh phương trình $x^5 - 3x^4 + 5x - 2 = 0$ có ít nhất 3 nghiệm.' }
+        ];
+
+        const totalQuestions = dbQuestions.length;
+        let answeredQuestions = new Set();
+        let flaggedQuestions = new Set();
+
+        // 3. Khởi chạy khi load trang
+        window.onload = () => {
+            renderQuestions();
+            setupPalettes();
+            setupGridInputs();
+            updateStatsUI();
+            initAntiCheat(); // Kích hoạt hệ thống chống gian lận
+            
+            // Cập nhật thẻ tổng số câu
+            document.getElementById('desk-total-badge').innerText = `Tổng: ${totalQuestions}`;
+            document.getElementById('mob-total-count').innerText = totalQuestions;
+
+            // Render Toán học (KaTeX)
+            renderMathInElement(document.body, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false });
+        };
+
+        // 4. Hàm In Giao Diện Câu Hỏi
+        function renderQuestions() {
+            const container = document.getElementById('question-container');
+            let html = '';
+
+            dbQuestions.forEach(q => {
+                const typeInfo = typeMap[q.type];
+                const levelInfo = levelMap[q.level];
+
+                let qHTML = `
+                    <div class="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden flex-shrink-0" id="q${q.id}">
+                        <div class="border-b border-gray-100 bg-gray-50/80 px-4 md:px-5 py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-1.5 flex-wrap text-sm font-bold w-full pr-2">
+                                <span>Câu ${q.id}</span> 
+                                <span class="px-1.5 py-0.5 rounded text-[9px] uppercase ${typeInfo.color}">${typeInfo.label}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] uppercase ${levelInfo.color}">${levelInfo.label}</span>
+                            </div>
+                            <button onclick="toggleFlag(${q.id})" id="flag-btn-${q.id}" class="text-gray-400 hover:text-red-500 transition-colors flex-shrink-0 flex items-center gap-1 text-[10px] font-bold">
+                                <iconify-icon icon="solar:flag-bold" class="text-base"></iconify-icon> <span class="hidden sm:inline">Cắm cờ</span>
+                            </button>
+                        </div>
+                        <div class="p-4 md:p-5">
+                            <p class="text-sm md:text-base text-gray-800 mb-4">${q.content}</p>
+                `;
+
+                switch(q.type) {
+                    case 'single_choice':
+                        qHTML += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+                        q.options.forEach((opt, idx) => {
+                            qHTML += `
+                                <label class="group flex items-center cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/30">
+                                    <input type="radio" name="q${q.id}" value="${idx}" class="peer sr-only" onchange="markAnswered(${q.id}, this.value)">
+                                    <div class="w-4 h-4 rounded-full border border-gray-300 peer-checked:border-[5px] peer-checked:border-blue-600 transition-all flex-shrink-0"></div>
+                                    <span class="ml-3 text-sm text-gray-700 peer-checked:text-blue-900 peer-checked:font-bold">${opt}</span>
+                                </label>`;
+                        });
+                        qHTML += `</div>`; break;
+
+                    case 'multi_choice':
+                        qHTML += `<div class="flex flex-col gap-2.5">`;
+                        q.options.forEach((opt, idx) => {
+                            qHTML += `
+                                <label class="group flex items-center cursor-pointer p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50/30">
+                                    <input type="checkbox" name="q${q.id}_${idx}" value="${idx}" class="peer sr-only" onchange="checkMultiChoice(${q.id})">
+                                    <div class="w-4 h-4 rounded border border-gray-300 text-transparent peer-checked:bg-purple-600 peer-checked:border-purple-600 peer-checked:text-white transition-all flex-shrink-0 flex items-center justify-center">
+                                        <iconify-icon icon="solar:check-read-bold" class="text-xs"></iconify-icon>
+                                    </div>
+                                    <span class="ml-3 text-sm text-gray-700 peer-checked:text-purple-900 peer-checked:font-bold">${opt}</span>
+                                </label>`;
+                        });
+                        qHTML += `</div>`; break;
+
+                    case 'true_false':
+                        // ĐÃ FIX: Thêm mt-3, chia flex wrap thông minh để không vỡ layout
+                        qHTML += `<div class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden mt-3">`;
+                        q.statements.forEach((stmt, idx) => {
+                            qHTML += `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 hover:bg-gray-50 transition-colors gap-3 md:gap-4">
+                                    <span class="text-sm text-gray-700 flex-1 leading-relaxed">${stmt}</span>
+                                    <div class="flex items-center gap-2 bg-gray-100 p-1.5 rounded-lg w-fit flex-shrink-0">
+                                        <label class="cursor-pointer relative">
+                                            <input type="radio" name="q${q.id}_s${idx}" value="true" class="peer sr-only" onchange="checkTrueFalse(${q.id})">
+                                            <div class="px-4 py-1.5 rounded-md text-xs font-bold text-gray-500 peer-checked:bg-green-500 peer-checked:text-white transition-all shadow-sm peer-checked:shadow-green-500/30">Đúng</div>
+                                        </label>
+                                        <label class="cursor-pointer relative">
+                                            <input type="radio" name="q${q.id}_s${idx}" value="false" class="peer sr-only" onchange="checkTrueFalse(${q.id})">
+                                            <div class="px-4 py-1.5 rounded-md text-xs font-bold text-gray-500 peer-checked:bg-red-500 peer-checked:text-white transition-all shadow-sm peer-checked:shadow-red-500/30">Sai</div>
+                                        </label>
+                                    </div>
+                                </div>`;
+                        });
+                        qHTML += `</div>`; break;
+
+                    case 'grid_in':
+                        qHTML += `<div class="flex items-center gap-1.5 flex-wrap" id="grid-container-${q.id}">`;
+                        for(let i=0; i<q.boxCount; i++) {
+                            qHTML += `<input type="text" maxlength="1" class="grid-cell w-9 h-11 sm:w-12 sm:h-14 bg-gray-50 border border-gray-300 rounded-lg text-lg font-black text-gray-900 focus:bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all uppercase" oninput="checkGridIn(${q.id})">`;
+                        }
+                        qHTML += `</div><p class="text-[10px] text-gray-400 mt-2">* Nhập 1 ký tự/ô (gồm cả dấu - hoặc ,).</p>`; break;
+
+                    case 'short_answer':
+                        qHTML += `<input type="text" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500" placeholder="Nhập câu trả lời..." oninput="markAnswered(${q.id}, this.value)">`; break;
+
+                    case 'essay':
+                        qHTML += `
+                            <div class="border border-gray-300 rounded-lg focus-within:border-gray-800 focus-within:ring-1 transition-all overflow-hidden bg-white">
+                                <div class="flex items-center p-2 bg-gray-50 border-b border-gray-200"><button class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded flex items-center gap-1"><iconify-icon icon="solar:camera-add-linear"></iconify-icon> Chụp bài làm</button></div>
+                                <textarea class="w-full min-h-[120px] p-3 text-sm outline-none resize-y" placeholder="Gõ lời giải..." oninput="markAnswered(${q.id}, this.value)"></textarea>
+                            </div>`; break;
+                }
+                html += qHTML + `</div></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // 5. Khởi tạo Bảng Ma Trận
+        function setupPalettes() {
+            const dGrid = document.getElementById('desk-palette-grid');
+            const mGrid = document.getElementById('mob-palette-grid');
+            dbQuestions.forEach(q => {
+                const btnHTML = `
+                    <a href="#q${q.id}" id="pal-btn-${q.id}" class="pal-btn relative h-9 w-full rounded border border-gray-300 bg-white text-gray-500 text-xs font-bold hover:border-black hover:text-black flex items-center justify-center cursor-pointer shadow-sm transition-colors">
+                        ${q.id} <iconify-icon icon="solar:flag-bold" class="pal-flag absolute -top-1.5 -right-1.5 text-red-500 text-[10px] hidden drop-shadow-sm"></iconify-icon>
+                    </a>`;
+                if(dGrid) dGrid.innerHTML += btnHTML;
+                if(mGrid) mGrid.innerHTML += btnHTML.replace(`id="pal-btn-${q.id}"`, `id="mob-pal-btn-${q.id}"`).replace('pal-flag', 'mob-pal-flag');
+            });
+            document.querySelectorAll('#mob-palette-grid a').forEach(btn => btn.addEventListener('click', toggleMobileSheet));
+        }
+
+        // 6. Xử lý Logic Ghi Nhận Đáp Án
+        function markAnswered(qId, val) {
+            val.trim() !== '' ? answeredQuestions.add(qId) : answeredQuestions.delete(qId);
+            updateStatsUI();
+        }
+
+        function checkMultiChoice(qId) {
+            const checked = document.querySelectorAll(`input[name^="q${qId}_"]:checked`).length;
+            checked > 0 ? answeredQuestions.add(qId) : answeredQuestions.delete(qId);
+            updateStatsUI();
+        }
+
+        function checkTrueFalse(qId) {
+            const checked = document.querySelectorAll(`input[name^="q${qId}_s"]:checked`).length;
+            checked > 0 ? answeredQuestions.add(qId) : answeredQuestions.delete(qId);
+            updateStatsUI();
+        }
+
+        function checkGridIn(qId) {
+            const inputs = document.querySelectorAll(`#grid-container-${qId} .grid-cell`);
+            let hasValue = Array.from(inputs).some(inp => inp.value.trim() !== '');
+            hasValue ? answeredQuestions.add(qId) : answeredQuestions.delete(qId);
+            updateStatsUI();
+        }
+
+        function toggleFlag(qId) {
+            flaggedQuestions.has(qId) ? flaggedQuestions.delete(qId) : flaggedQuestions.add(qId);
+            const btn = document.getElementById(`flag-btn-${qId}`);
+            if (flaggedQuestions.has(qId)) {
+                btn.classList.replace('text-gray-400', 'text-red-500');
+            } else {
+                btn.classList.replace('text-red-500', 'text-gray-400');
+            }
+            updateStatsUI();
+        }
+
+        function updateStatsUI() {
+            const ans = answeredQuestions.size;
+            document.getElementById('stat-answered').innerText = ans;
+            document.getElementById('stat-unanswered').innerText = totalQuestions - ans;
+            document.getElementById('progress-bar').style.width = `${(ans / totalQuestions) * 100}%`;
+            document.getElementById('mob-ans-count').innerText = ans;
+
+            for(let i=1; i<=totalQuestions; i++) {
+                const dBtn = document.getElementById(`pal-btn-${i}`);
+                const mBtn = document.getElementById(`mob-pal-btn-${i}`);
+                const dFlg = dBtn?.querySelector('.pal-flag');
+                const mFlg = mBtn?.querySelector('.mob-pal-flag');
+
+                const addC = ['border-black', 'bg-black', 'text-white'];
+                const rmC = ['border-gray-300', 'bg-white', 'text-gray-500'];
+                
+                if(answeredQuestions.has(i)) {
+                    if(dBtn) { dBtn.classList.remove(...rmC); dBtn.classList.add(...addC); }
+                    if(mBtn) { mBtn.classList.remove(...rmC); mBtn.classList.add(...addC); }
+                } else {
+                    if(dBtn) { dBtn.classList.remove(...addC); dBtn.classList.add(...rmC); }
+                    if(mBtn) { mBtn.classList.remove(...addC); mBtn.classList.add(...rmC); }
+                }
+
+                if(flaggedQuestions.has(i)) {
+                    if(dFlg) dFlg.classList.remove('hidden');
+                    if(mFlg) mFlg.classList.remove('hidden');
+                } else {
+                    if(dFlg) dFlg.classList.add('hidden');
+                    if(mFlg) mFlg.classList.add('hidden');
+                }
+            }
+        }
+
+        // 7. Auto-focus cho Grid In
+        function setupGridInputs() {
+            const gridInputs = document.querySelectorAll('input.grid-cell');
+            gridInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.value.length > 1) this.value = this.value.slice(0, 1);
+                    if (this.value !== '') {
+                        let next = this.nextElementSibling;
+                        if (next && next.tagName === 'INPUT') next.focus();
+                    }
+                });
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value === '') {
+                        let prev = this.previousElementSibling;
+                        if (prev && prev.tagName === 'INPUT') prev.focus();
+                    }
+                });
+            });
+        }
+
+        // 8. HỆ THỐNG ANTI-CHEAT (Chống gian lận)
+        let cheatWarnings = 0;
+        function initAntiCheat() {
+            // Theo dõi khi chuyển tab
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    logCheatWarning("Phát hiện chuyển tab hoặc rời khỏi trình duyệt!");
+                }
+            });
+
+            // Theo dõi khi cửa sổ mất tiêu điểm (Mở app khác đè lên)
+            window.addEventListener('blur', () => {
+                logCheatWarning("Cửa sổ thi bị mất tiêu điểm!");
+            });
+        }
+
+        function logCheatWarning(message) {
+            cheatWarnings++;
+            const time = new Date().toLocaleTimeString('vi-VN', {hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            
+            // Render HTML log
+            const logItem = `
+                <div class="flex gap-2 text-red-600 font-medium">
+                    <span class="font-mono flex-shrink-0">[${time}]</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            // Ghi vào khung Log (Cả Desktop và Mobile)
+            const deskLog = document.getElementById('desk-cheat-log');
+            const mobLog = document.getElementById('mob-cheat-log');
+            if(deskLog) deskLog.insertAdjacentHTML('afterbegin', logItem);
+            if(mobLog) mobLog.insertAdjacentHTML('afterbegin', logItem);
+
+            // Cập nhật trạng thái màu đỏ
+            document.querySelectorAll('.cheat-status-ui').forEach(el => {
+                el.className = "cheat-status-ui flex items-center gap-1 text-[10px] md:text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded border border-red-200";
+                el.innerHTML = `<iconify-icon icon="solar:danger-triangle-bold" class="text-sm"></iconify-icon> Cảnh báo (${cheatWarnings})`;
+            });
+        }
+
+        // 9. Điều khiển Modal Mobile
+        let isSheetOpen = false;
+        const overlay = document.getElementById('mobile-sheet-overlay');
+        const sheet = document.getElementById('mobile-sheet-content');
+        function toggleMobileSheet() {
+            isSheetOpen = !isSheetOpen;
+            if(isSheetOpen) {
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                sheet.classList.remove('translate-y-full');
+                sheet.classList.add('translate-y-0');
+            } else {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                sheet.classList.remove('translate-y-0');
+                sheet.classList.add('translate-y-full');
+            }
+        }
+        overlay.addEventListener('click', (e) => { if(e.target === overlay) toggleMobileSheet(); });
+
+        function submitExam() {
+            if(confirm(`Đã làm ${answeredQuestions.size}/${totalQuestions} câu. Xác nhận nộp bài?`)) alert("Thành công!");
+        }
+    </script>
+</body>
+</html>

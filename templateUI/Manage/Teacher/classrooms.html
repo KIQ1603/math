@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Quản lý Lớp học</title>
+    
+    <!-- Tailwind CSS & Iconify -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <!-- KaTeX -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-grid-slate {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, rgba(226, 232, 240, 0.4) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] bg-grid-slate text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100">
+
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-18">
+                
+                <div class="flex items-center gap-4 md:gap-8">
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden p-1.5 -ml-1.5 text-slate-600 hover:text-black hover:bg-slate-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <!-- Logo -->
+                    <a href="teacher-dashboard.html" class="font-black tracking-tighter text-xl flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-md shadow-indigo-200">
+                            <iconify-icon icon="solar:screencast-2-bold" class="text-xl"></iconify-icon>
+                        </div>
+                        <span class="text-slate-900">MATH<span class="text-indigo-600">LEARN</span> <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 hidden sm:inline-block">Teacher</span></span>
+                    </a>
+                    
+                    <!-- Desktop Nav -->
+                    <nav class="hidden md:flex items-center gap-1.5">
+                        <a href="teacher-dashboard.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:widget-5-linear" class="text-lg"></iconify-icon> Tổng quan
+                        </a>
+                        <a href="teacher-classes.html" class="px-4 py-2.5 text-sm font-bold text-indigo-700 bg-indigo-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:users-group-two-rounded-bold" class="text-lg"></iconify-icon> Quản lý lớp
+                        </a>
+                        <a href="#" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:server-square-linear" class="text-lg"></iconify-icon> Ngân hàng CH
+                        </a>
+                        <a href="#" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:checklist-minimalistic-linear" class="text-lg"></iconify-icon> Chấm điểm
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- User Actions -->
+                <div class="flex items-center gap-3">
+                    <button class="relative p-2 text-slate-500 hover:text-indigo-600 transition-colors rounded-full hover:bg-indigo-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                    </button>
+                    
+                    <div class="h-6 w-px bg-slate-200 hidden sm:block mx-1"></div>
+
+                    <a href="profile.html" class="flex items-center gap-3 hover:bg-slate-50 p-1.5 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-slate-200">
+                        <div class="hidden sm:block text-right">
+                            <p class="text-xs font-bold text-slate-900 leading-none">Thầy Phạm Văn Khoa</p>
+                            <p class="text-[10px] font-medium text-slate-500 mt-1">Giáo viên Toán</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-sm font-bold shadow-sm">
+                            K
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                    Quản lý Lớp học 
+                </h1>
+                <p class="text-sm text-slate-500 mt-1 md:mt-2">Quản lý danh sách học sinh, theo dõi tiến độ và giao bài tập theo lớp.</p>
+            </div>
+
+            <!-- Nút tạo lớp mới -->
+            <button class="w-full md:w-auto px-6 py-3 bg-indigo-600 text-white text-sm font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 group">
+                <iconify-icon icon="solar:folder-with-files-bold" class="text-lg"></iconify-icon> Tạo lớp học mới
+            </button>
+        </div>
+
+        <!-- Bộ lọc & Tìm kiếm -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="relative flex-1 w-full">
+                <iconify-icon icon="solar:magnifer-linear" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></iconify-icon>
+                <input type="text" placeholder="Tìm kiếm tên lớp, mã lớp..." 
+                       class="w-full pl-10 pr-4 py-2.5 bg-transparent text-sm font-medium focus:outline-none focus:ring-0 transition-all border-none">
+            </div>
+            <div class="w-px h-6 bg-slate-200 hidden sm:block"></div>
+            <div class="flex gap-2 w-full sm:w-auto px-2 pb-2 sm:pb-0">
+                <select class="flex-1 sm:flex-none py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Tất cả Khối</option>
+                    <option>Khối 12</option>
+                    <option>Khối 11</option>
+                    <option>Khối 10</option>
+                </select>
+                <div class="w-px h-6 bg-slate-200 self-center"></div>
+                <select class="flex-1 sm:flex-none py-2 pl-2 pr-6 bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer border-none focus:ring-0 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-no-repeat bg-[position:right_0_center] bg-[length:1.2em_1.2em]">
+                    <option>Đang hoạt động</option>
+                    <option>Đã kết thúc</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Danh sách Lớp học (Grid Cards) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-6">
+
+            <!-- Card 1 (Có bài cần chấm) -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 hover:border-indigo-300 hover:shadow-md transition-all flex flex-col relative overflow-hidden group">
+                <!-- Header Card -->
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-black text-lg shadow-inner">
+                            12A1
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 leading-tight group-hover:text-indigo-600 transition-colors">Toán 12 - Lớp chọn A1</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-0.5 flex items-center gap-1">
+                                <iconify-icon icon="solar:hashtag-linear"></iconify-icon> MKL-2026-A1
+                            </p>
+                        </div>
+                    </div>
+                    <button class="text-slate-400 hover:text-slate-800 transition-colors p-1">
+                        <iconify-icon icon="solar:menu-dots-bold" class="text-xl"></iconify-icon>
+                    </button>
+                </div>
+
+                <!-- Thống kê nhanh -->
+                <div class="grid grid-cols-3 gap-2 mb-5">
+                    <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Sĩ số</p>
+                        <p class="text-base font-black text-slate-800 mt-0.5">45</p>
+                    </div>
+                    <div class="bg-red-50 rounded-xl p-2.5 text-center border border-red-100 relative">
+                        <div class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 border-2 border-white rounded-full animate-pulse"></div>
+                        <p class="text-[10px] font-bold text-red-400 uppercase">Chờ chấm</p>
+                        <p class="text-base font-black text-red-600 mt-0.5">12</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-2.5 text-center border border-emerald-100">
+                        <p class="text-[10px] font-bold text-emerald-500 uppercase">Điểm TB</p>
+                        <p class="text-base font-black text-emerald-700 mt-0.5">8.2</p>
+                    </div>
+                </div>
+
+                <!-- Footer Card -->
+                <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div class="flex -space-x-2 overflow-hidden">
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=Hoc+Sinh+1&background=random" alt=""/>
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=Hoc+Sinh+2&background=random" alt=""/>
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=Hoc+Sinh+3&background=random" alt=""/>
+                        <div class="inline-flex h-7 w-7 rounded-full ring-2 ring-white bg-slate-100 items-center justify-center text-[10px] font-bold text-slate-500">+42</div>
+                    </div>
+                    <a href="#" class="px-4 py-2 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-xl hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-1.5">
+                        Quản lý lớp <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 hover:border-indigo-300 hover:shadow-md transition-all flex flex-col relative overflow-hidden group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center font-black text-lg shadow-inner">
+                            11B3
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 leading-tight group-hover:text-indigo-600 transition-colors">Toán 11 - Cơ bản B3</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-0.5 flex items-center gap-1">
+                                <iconify-icon icon="solar:hashtag-linear"></iconify-icon> MKL-2026-B3
+                            </p>
+                        </div>
+                    </div>
+                    <button class="text-slate-400 hover:text-slate-800 transition-colors p-1">
+                        <iconify-icon icon="solar:menu-dots-bold" class="text-xl"></iconify-icon>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mb-5">
+                    <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Sĩ số</p>
+                        <p class="text-base font-black text-slate-800 mt-0.5">40</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Chờ chấm</p>
+                        <p class="text-base font-black text-slate-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-2.5 text-center border border-emerald-100">
+                        <p class="text-[10px] font-bold text-emerald-500 uppercase">Điểm TB</p>
+                        <p class="text-base font-black text-emerald-700 mt-0.5">7.5</p>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div class="flex -space-x-2 overflow-hidden">
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=Nguyen+Van+A&background=random" alt=""/>
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=Tran+Thi+B&background=random" alt=""/>
+                        <div class="inline-flex h-7 w-7 rounded-full ring-2 ring-white bg-slate-100 items-center justify-center text-[10px] font-bold text-slate-500">+38</div>
+                    </div>
+                    <a href="#" class="px-4 py-2 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-xl hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-1.5">
+                        Quản lý lớp <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 3 (Lớp Bồi dưỡng) -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 hover:border-indigo-300 hover:shadow-md transition-all flex flex-col relative overflow-hidden group">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center font-black text-lg shadow-inner">
+                            HSG
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800 leading-tight group-hover:text-indigo-600 transition-colors">Bồi dưỡng HSG 10</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-0.5 flex items-center gap-1">
+                                <iconify-icon icon="solar:hashtag-linear"></iconify-icon> MKL-2026-HSG10
+                            </p>
+                        </div>
+                    </div>
+                    <button class="text-slate-400 hover:text-slate-800 transition-colors p-1">
+                        <iconify-icon icon="solar:menu-dots-bold" class="text-xl"></iconify-icon>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mb-5">
+                    <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Sĩ số</p>
+                        <p class="text-base font-black text-slate-800 mt-0.5">15</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Chờ chấm</p>
+                        <p class="text-base font-black text-slate-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-emerald-50 rounded-xl p-2.5 text-center border border-emerald-100">
+                        <p class="text-[10px] font-bold text-emerald-500 uppercase">Điểm TB</p>
+                        <p class="text-base font-black text-emerald-700 mt-0.5">9.1</p>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between">
+                    <div class="flex -space-x-2 overflow-hidden">
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=HSG+1&background=random" alt=""/>
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=HSG+2&background=random" alt=""/>
+                        <img class="inline-block h-7 w-7 rounded-full ring-2 ring-white object-cover" src="https://ui-avatars.com/api/?name=HSG+3&background=random" alt=""/>
+                        <div class="inline-flex h-7 w-7 rounded-full ring-2 ring-white bg-slate-100 items-center justify-center text-[10px] font-bold text-slate-500">+12</div>
+                    </div>
+                    <a href="#" class="px-4 py-2 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-xl hover:bg-indigo-600 hover:text-white transition-colors flex items-center gap-1.5">
+                        Quản lý lớp <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 4 (Đã kết thúc - Grayscale) -->
+            <div class="bg-slate-50 border border-slate-200 rounded-3xl p-5 flex flex-col relative overflow-hidden grayscale opacity-70 hover:opacity-100 transition-opacity">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-slate-200 text-slate-600 flex items-center justify-center font-black text-lg shadow-inner">
+                            12A2
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-700 leading-tight">Toán 12 - Năm ngoái</h3>
+                            <p class="text-xs font-medium text-slate-500 mt-0.5 flex items-center gap-1">
+                                <iconify-icon icon="solar:hashtag-linear"></iconify-icon> MKL-2025-A2 (Đã đóng)
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 mb-5">
+                    <div class="bg-white rounded-xl p-2.5 text-center border border-slate-200">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Sĩ số</p>
+                        <p class="text-base font-black text-slate-600 mt-0.5">42</p>
+                    </div>
+                    <div class="bg-white rounded-xl p-2.5 text-center border border-slate-200 col-span-2">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase">Trạng thái</p>
+                        <p class="text-sm font-bold text-slate-600 mt-1">Đã kết thúc khóa học</p>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-4 border-t border-slate-200 flex justify-end">
+                    <button class="px-4 py-2 bg-white border border-slate-300 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-100 transition-colors flex items-center gap-1.5">
+                        <iconify-icon icon="solar:archive-bold"></iconify-icon> Xem lưu trữ
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Script Render Math -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ],
+                throwOnError: false
+            });
+        });
+    </script>
+</body>
+</html>

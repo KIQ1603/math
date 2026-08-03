@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathLearn | Tổng quan</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['IBM Plex Sans', 'sans-serif'],
+                    display: ['Space Grotesk', 'sans-serif'],
+                    mono: ['IBM Plex Mono', 'monospace'],
+                },
+                colors: {
+                    dark: { bg: '#0f172a', card: '#1e293b', border: '#334155' },
+                    primary: { DEFAULT: '#4F46E5', dark: '#818CF8' },
+                    accent: '#22D3EE',
+                }
+            }
+        }
+    }
+</script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    body { font-family: 'IBM Plex Sans', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-num { font-family: 'IBM Plex Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .sider-transition { transition: width 0.3s cubic-bezier(0.2, 0, 0, 1); }
+    .menu-text { transition: opacity 0.2s, width 0.2s; white-space: nowrap; overflow: hidden; }
+    .data-table { width: 100%; text-align: left; border-collapse: collapse; }
+    .data-table thead th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #94a3b8; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+    .dark .data-table thead th { color: #64748b; border-color: #334155; }
+    .data-table tbody td { padding: 12px 16px; font-size: 14px; }
+    .data-table tbody tr { border-bottom: 1px solid #f1f5f9; }
+    .dark .data-table tbody tr { border-color: rgba(51,65,85,0.5); }
+    .data-table tbody tr:last-child { border-bottom: none; }
+</style>
+</head>
+<body class="bg-[#f4f7fe] dark:bg-dark-bg text-slate-800 dark:text-slate-200 antialiased h-screen overflow-hidden flex transition-colors duration-300">
+
+    <aside id="sider" class="bg-white dark:bg-dark-card border-r border-slate-200 dark:border-dark-border flex flex-col h-full sider-transition w-64 flex-shrink-0 z-20 relative transition-colors duration-300">
+        <div class="h-16 flex items-center justify-center gap-3 border-b border-slate-200 dark:border-dark-border px-4 overflow-hidden whitespace-nowrap">
+            <iconify-icon icon="solar:shield-keyhole-bold" class="text-2xl text-primary dark:text-primary-dark flex-shrink-0"></iconify-icon>
+            <span class="font-display font-bold text-lg tracking-tight menu-text text-slate-900 dark:text-white">MATH<span class="text-primary dark:text-primary-dark">LEARN</span></span>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <a href="dashboard.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:widget-5-bold" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tổng quan</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Cấu hình &amp; Chương trình học</p>
+            <a href="config.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:settings-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Cấu hình hệ thống</span>
+            </a>
+            <a href="curriculumtree.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:sitemap-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Khung chương trình</span>
+            </a>
+            <a href="managecurriculum.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:book-bookmark-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài học theo chương</span>
+            </a>
+            <a href="managelookup.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:list-check-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Danh mục (mức độ/loại đề...)</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Ngân hàng câu hỏi &amp; Đề thi</p>
+            <a href="createquestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:pen-new-square-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo câu hỏi hệ thống</span>
+            </a>
+            <a href="managequestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-text-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Ngân hàng câu hỏi</span>
+            </a>
+            <a href="createexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo đề thi hệ thống</span>
+            </a>
+            <a href="manageexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-list-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Kho đề thi hệ thống</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Kinh doanh</p>
+            <a href="manageplan.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:crown-star-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói thành viên</span>
+            </a>
+            <a href="managecoupon.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:ticket-sale-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Mã giảm giá</span>
+            </a>
+            <a href="managesubcription.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:refresh-circle-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói của người dùng</span>
+            </a>
+            <a href="managetransaction.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:wallet-money-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Giao dịch</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Vận hành</p>
+            <a href="manageuser.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:users-group-rounded-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Người dùng</span>
+            </a>
+            <a href="managenotifi.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:bell-bing-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Thông báo</span>
+            </a>
+            <a href="manageblog.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài viết Blog</span>
+            </a>
+            <a href="managereport.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:shield-warning-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Báo cáo vi phạm</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Analytics</p>
+            <a href="manageanalytics.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:graph-new-up-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Lượt truy cập</span>
+            </a>
+        </nav>
+        <button onclick="toggleSider()" class="h-12 border-t border-slate-200 dark:border-dark-border flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+            <iconify-icon icon="solar:double-alt-arrow-left-linear" id="sider-icon" class="text-xl transition-transform"></iconify-icon>
+        </button>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-white dark:bg-dark-card border-b border-slate-200 dark:border-dark-border flex items-center justify-between px-4 sm:px-6 z-10 flex-shrink-0 transition-colors duration-300">
+            <div class="flex items-center gap-4 w-full max-w-md">
+                <button class="md:hidden text-slate-500 hover:text-primary text-xl"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon></button>
+                <div class="relative w-full hidden sm:block">
+                    <iconify-icon icon="solar:magnifer-linear" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></iconify-icon>
+                    <input type="text" placeholder="Tìm kiếm hệ thống..." class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/50 text-slate-700 dark:text-slate-200 transition-colors">
+                </div>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-5">
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-primary dark:hover:text-primary-dark transition-colors text-xl flex items-center"><iconify-icon icon="solar:moon-linear" id="theme-icon"></iconify-icon></button>
+                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <img id="admin-avatar" src="https://ui-avatars.com/api/?name=Admin&background=4f46e5&color=fff" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700">
+                    <span id="admin-name" class="hidden sm:block text-sm font-bold text-slate-700 dark:text-slate-200">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc] dark:bg-[#0f172a] space-y-6">
+
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Admin</span><iconify-icon icon="solar:alt-arrow-right-linear" class="text-[10px]"></iconify-icon>
+                <span class="text-primary dark:text-primary-dark font-bold">Tổng quan</span>
+            </div>
+
+            <!-- CẢNH BÁO -->
+            <div id="alerts-box" class="space-y-2"></div>
+
+            <!-- KPI CARDS -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm text-slate-500 dark:text-slate-400 font-medium">Tổng học sinh</span>
+                        <div class="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center"><iconify-icon icon="solar:users-group-rounded-bold"></iconify-icon></div>
+                    </div>
+                    <h2 class="font-num text-2xl font-black text-slate-800 dark:text-white">24,908</h2>
+                    <span class="text-xs text-emerald-500 font-bold">+186 tuần này</span>
+                </div>
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm text-slate-500 dark:text-slate-400 font-medium">Tổng giáo viên</span>
+                        <div class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 flex items-center justify-center"><iconify-icon icon="solar:user-hand-up-bold"></iconify-icon></div>
+                    </div>
+                    <h2 class="font-num text-2xl font-black text-slate-800 dark:text-white">1,284</h2>
+                    <span class="text-xs text-emerald-500 font-bold">+12 tuần này</span>
+                </div>
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm text-slate-500 dark:text-slate-400 font-medium">Tổng lớp học</span>
+                        <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center"><iconify-icon icon="solar:presentation-graph-bold"></iconify-icon></div>
+                    </div>
+                    <h2 class="font-num text-2xl font-black text-slate-800 dark:text-white">3,062</h2>
+                    <span class="text-xs text-emerald-500 font-bold">+28 tuần này</span>
+                </div>
+                <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-sm text-slate-500 dark:text-slate-400 font-medium">Doanh thu tháng này</span>
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><iconify-icon icon="solar:wad-of-money-bold"></iconify-icon></div>
+                    </div>
+                    <h2 class="font-num text-2xl font-black text-slate-800 dark:text-white">125.4M<span class="text-sm font-sans font-medium text-slate-400">đ</span></h2>
+                    <span class="text-xs text-emerald-500 font-bold">+17.9% vs tháng trước</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm flex flex-col">
+                    <h2 class="font-display text-base font-bold text-slate-800 dark:text-white mb-4">Lượt truy cập 30 ngày gần nhất</h2>
+                    <div class="relative w-full h-[260px] flex-1">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 grid grid-cols-1 gap-6">
+                    <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm">
+                        <h3 class="font-display text-sm font-bold text-slate-800 dark:text-white mb-3">Tỷ lệ thiết bị</h3>
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="relative w-24 h-24 flex-shrink-0"><canvas id="deviceChart"></canvas></div>
+                            <div class="space-y-2 flex-1">
+                                <div class="flex justify-between items-center text-xs"><div class="flex items-center gap-2 text-slate-600 dark:text-slate-400"><div class="w-2 h-2 bg-primary rounded-full"></div> Desktop</div><span class="font-bold text-slate-800 dark:text-white">54%</span></div>
+                                <div class="flex justify-between items-center text-xs"><div class="flex items-center gap-2 text-slate-600 dark:text-slate-400"><div class="w-2 h-2 bg-accent rounded-full"></div> Mobile</div><span class="font-bold text-slate-800 dark:text-white">38%</span></div>
+                                <div class="flex justify-between items-center text-xs"><div class="flex items-center gap-2 text-slate-600 dark:text-slate-400"><div class="w-2 h-2 bg-rose-400 rounded-full"></div> Tablet</div><span class="font-bold text-slate-800 dark:text-white">8%</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm flex-1">
+                        <h3 class="font-display text-sm font-bold text-slate-800 dark:text-white mb-3">Top 5 trang xem nhiều nhất</h3>
+                        <table class="data-table">
+                            <tbody id="top-pages-tbody" class="text-xs"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl p-5 shadow-sm">
+                <h2 class="font-display text-base font-bold text-slate-800 dark:text-white mb-4">Hoạt động gần đây</h2>
+                <div id="activity-feed" class="space-y-3"></div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        const alerts = [
+            { icon: 'solar:clock-circle-bold', color: 'amber', text: '14 gói thành viên sẽ hết hạn trong 7 ngày tới.', link: 'managesubcription.html?status=active' },
+            { icon: 'solar:danger-triangle-bold', color: 'red', text: '3 giao dịch đang ở trạng thái "Đang xử lý" quá 24 giờ.', link: 'managetransaction.html' },
+        ];
+        document.getElementById('alerts-box').innerHTML = alerts.map((a) => `
+            <a href="${a.link}" class="flex items-center gap-3 bg-${a.color}-50 dark:bg-${a.color}-500/10 border border-${a.color}-200 dark:border-${a.color}-500/20 rounded-xl px-4 py-3 text-sm font-medium text-${a.color}-700 dark:text-${a.color}-400 hover:bg-${a.color}-100 dark:hover:bg-${a.color}-500/20 transition-colors">
+                <iconify-icon icon="${a.icon}" class="text-lg flex-shrink-0"></iconify-icon>
+                <span class="flex-1">${a.text}</span>
+                <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+            </a>`).join('');
+
+        const topPages = [
+            { path: '/', views: 15420 },
+            { path: '/lessons/123', views: 9840 },
+            { path: '/exams/45', views: 7650 },
+            { path: '/login', views: 6120 },
+            { path: '/register', views: 3980 },
+        ];
+        document.getElementById('top-pages-tbody').innerHTML = topPages.map((p, i) => `
+            <tr>
+                <td class="!py-2 !px-0 text-slate-400 font-num">${i + 1}</td>
+                <td class="!py-2 !px-2 font-num text-primary dark:text-primary-dark">${p.path}</td>
+                <td class="!py-2 !px-0 text-right font-num font-bold text-slate-800 dark:text-white">${p.views.toLocaleString('vi-VN')}</td>
+            </tr>`).join('');
+
+        const activities = [
+            { icon: 'solar:wallet-money-bold', color: 'emerald', text: 'Giao dịch mới #TRX-8942 — Mai Văn T mua Gói Premium 6 Tháng (499.000đ)', time: '2 phút trước' },
+            { icon: 'solar:user-plus-bold', color: 'blue', text: 'Tài khoản mới đăng ký: Ngô Văn Hải (haingo@gmail.com)', time: '3 phút trước' },
+            { icon: 'solar:shield-warning-bold', color: 'red', text: 'Báo cáo vi phạm mới: bình luận bị report trong bài "Hàm số bậc nhất"', time: '18 phút trước' },
+            { icon: 'solar:wallet-money-bold', color: 'emerald', text: 'Giao dịch mới #TRX-8941 — Hoàng Thị Lý gia hạn Premium 1 Tháng', time: '32 phút trước' },
+        ];
+        document.getElementById('activity-feed').innerHTML = activities.map((a) => `
+            <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-${a.color}-50 dark:bg-${a.color}-500/10 text-${a.color}-600 dark:text-${a.color}-400 flex items-center justify-center flex-shrink-0 mt-0.5"><iconify-icon icon="${a.icon}"></iconify-icon></div>
+                <div class="flex-1">
+                    <p class="text-sm text-slate-700 dark:text-slate-300">${a.text}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">${a.time}</p>
+                </div>
+            </div>`).join('');
+
+        Chart.defaults.font.family = "'IBM Plex Sans', sans-serif";
+        let trafficChart, deviceChart;
+
+        function generateTrafficData() {
+            const labels = [];
+            const data = [];
+            const today = new Date('2026-07-31');
+            for (let i = 29; i >= 0; i--) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                labels.push(`${d.getDate()}/${d.getMonth() + 1}`);
+                data.push(Math.round(1800 + Math.random() * 900 + Math.sin(i / 3) * 300));
+            }
+            return { labels, data };
+        }
+
+        function initCharts() {
+            const isDark = htmlEl.classList.contains('dark');
+            const gridColor = isDark ? '#334155' : '#f1f5f9';
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const { labels, data } = generateTrafficData();
+
+            trafficChart = new Chart(document.getElementById('trafficChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Lượt truy cập',
+                        data,
+                        borderColor: '#4F46E5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.08)',
+                        borderWidth: 2, tension: 0.35, fill: true, pointRadius: 0,
+                    }],
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: gridColor }, ticks: { color: textColor } },
+                        x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 10 } },
+                    },
+                },
+            });
+
+            deviceChart = new Chart(document.getElementById('deviceChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Desktop', 'Mobile', 'Tablet'],
+                    datasets: [{ data: [54, 38, 8], backgroundColor: ['#4F46E5', '#22D3EE', '#fb7185'], borderWidth: 0, hoverOffset: 4 }],
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } },
+            });
+        }
+
+        // --- Shared layout scripts ---
+        const htmlEl = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        function applyTheme(isDark) {
+            htmlEl.classList.toggle('dark', isDark);
+            htmlEl.classList.toggle('light', !isDark);
+            if (themeIcon) themeIcon.setAttribute('icon', isDark ? 'solar:sun-linear' : 'solar:moon-linear');
+        }
+        function toggleTheme() {
+            const isDark = !htmlEl.classList.contains('dark');
+            applyTheme(isDark);
+            localStorage.setItem('adminTheme', isDark ? 'dark' : 'light');
+            if (trafficChart) {
+                const gridColor = isDark ? '#334155' : '#f1f5f9';
+                const textColor = isDark ? '#94a3b8' : '#64748b';
+                trafficChart.options.scales.y.grid.color = gridColor;
+                trafficChart.options.scales.y.ticks.color = textColor;
+                trafficChart.options.scales.x.ticks.color = textColor;
+                trafficChart.update();
+            }
+        }
+        applyTheme(localStorage.getItem('adminTheme') === 'dark');
+
+        let isCollapsed = false;
+        function toggleSider() {
+            const sider = document.getElementById('sider');
+            const menuTexts = document.querySelectorAll('.menu-text');
+            const icon = document.getElementById('sider-icon');
+            isCollapsed = !isCollapsed;
+            sider.classList.toggle('w-64', !isCollapsed);
+            sider.classList.toggle('w-20', isCollapsed);
+            icon.setAttribute('icon', isCollapsed ? 'solar:double-alt-arrow-right-linear' : 'solar:double-alt-arrow-left-linear');
+            menuTexts.forEach((txt) => { txt.style.opacity = isCollapsed ? '0' : '1'; txt.style.width = isCollapsed ? '0px' : 'auto'; });
+        }
+        (function markActiveSiderLink() {
+            const current = window.location.pathname.split('/').pop() || 'dashboard.html';
+            document.querySelectorAll('.sider-link').forEach((a) => {
+                if (a.getAttribute('href') === current) {
+                    a.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+                    a.classList.add('bg-primary/10', 'text-primary', 'dark:text-primary-dark', 'font-bold');
+                }
+            });
+        })();
+
+        document.addEventListener('DOMContentLoaded', initCharts);
+    </script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathLearn | Người dùng</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['IBM Plex Sans', 'sans-serif'],
+                    display: ['Space Grotesk', 'sans-serif'],
+                    mono: ['IBM Plex Mono', 'monospace'],
+                },
+                colors: {
+                    dark: { bg: '#0f172a', card: '#1e293b', border: '#334155' },
+                    primary: { DEFAULT: '#4F46E5', dark: '#818CF8' },
+                    accent: '#22D3EE',
+                }
+            }
+        }
+    }
+</script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    body { font-family: 'IBM Plex Sans', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-num { font-family: 'IBM Plex Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .sider-transition { transition: width 0.3s cubic-bezier(0.2, 0, 0, 1); }
+    .menu-text { transition: opacity 0.2s, width 0.2s; white-space: nowrap; overflow: hidden; }
+    .ant-input, .ant-select { border: 1px solid #d9d9d9; border-radius: 8px; transition: all 0.2s; width: 100%; padding: 8px 12px; font-size: 14px; outline: none; background-color: transparent; }
+    .ant-input:focus, .ant-select:focus { border-color: #4F46E5; box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1); }
+    .dark .ant-input, .dark .ant-select { border-color: #475569; color: #f1f5f9; background-color: #1e293b; }
+    .dark .ant-input:focus, .dark .ant-select:focus { border-color: #818CF8; box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2); }
+    .data-table { width: 100%; text-align: left; border-collapse: collapse; }
+    .data-table thead th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #94a3b8; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+    .dark .data-table thead th { color: #64748b; border-color: #334155; }
+    .data-table tbody td { padding: 14px 16px; font-size: 14px; }
+    .data-table tbody tr { border-bottom: 1px solid #f1f5f9; }
+    .dark .data-table tbody tr { border-color: rgba(51,65,85,0.5); }
+    .data-table tbody tr:hover { background: #f8fafc; }
+    .dark .data-table tbody tr:hover { background: rgba(30,41,59,0.5); }
+    .data-table tbody tr:last-child { border-bottom: none; }
+    .sortable-th { cursor: pointer; user-select: none; }
+    .sortable-th:hover { color: #4F46E5; }
+</style>
+</head>
+<body class="bg-[#f4f7fe] dark:bg-dark-bg text-slate-800 dark:text-slate-200 antialiased h-screen overflow-hidden flex transition-colors duration-300">
+
+    <aside id="sider" class="bg-white dark:bg-dark-card border-r border-slate-200 dark:border-dark-border flex flex-col h-full sider-transition w-64 flex-shrink-0 z-20 relative transition-colors duration-300">
+        <div class="h-16 flex items-center justify-center gap-3 border-b border-slate-200 dark:border-dark-border px-4 overflow-hidden whitespace-nowrap">
+            <iconify-icon icon="solar:shield-keyhole-bold" class="text-2xl text-primary dark:text-primary-dark flex-shrink-0"></iconify-icon>
+            <span class="font-display font-bold text-lg tracking-tight menu-text text-slate-900 dark:text-white">MATH<span class="text-primary dark:text-primary-dark">LEARN</span></span>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <a href="dashboard.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:widget-5-bold" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tổng quan</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Cấu hình &amp; Chương trình học</p>
+            <a href="config.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:settings-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Cấu hình hệ thống</span>
+            </a>
+            <a href="curriculumtree.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:sitemap-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Khung chương trình</span>
+            </a>
+            <a href="managecurriculum.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:book-bookmark-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài học theo chương</span>
+            </a>
+            <a href="managelookup.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:list-check-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Danh mục (mức độ/loại đề...)</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Ngân hàng câu hỏi &amp; Đề thi</p>
+            <a href="createquestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:pen-new-square-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo câu hỏi hệ thống</span>
+            </a>
+            <a href="managequestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-text-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Ngân hàng câu hỏi</span>
+            </a>
+            <a href="createexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo đề thi hệ thống</span>
+            </a>
+            <a href="manageexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-list-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Kho đề thi hệ thống</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Kinh doanh</p>
+            <a href="manageplan.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:crown-star-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói thành viên</span>
+            </a>
+            <a href="managecoupon.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:ticket-sale-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Mã giảm giá</span>
+            </a>
+            <a href="managesubcription.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:refresh-circle-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói của người dùng</span>
+            </a>
+            <a href="managetransaction.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:wallet-money-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Giao dịch</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Vận hành</p>
+            <a href="manageuser.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:users-group-rounded-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Người dùng</span>
+            </a>
+            <a href="managenotifi.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:bell-bing-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Thông báo</span>
+            </a>
+            <a href="manageblog.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài viết Blog</span>
+            </a>
+            <a href="managereport.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:shield-warning-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Báo cáo vi phạm</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Analytics</p>
+            <a href="manageanalytics.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:graph-new-up-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Lượt truy cập</span>
+            </a>
+        </nav>
+        <button onclick="toggleSider()" class="h-12 border-t border-slate-200 dark:border-dark-border flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+            <iconify-icon icon="solar:double-alt-arrow-left-linear" id="sider-icon" class="text-xl transition-transform"></iconify-icon>
+        </button>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-white dark:bg-dark-card border-b border-slate-200 dark:border-dark-border flex items-center justify-between px-4 sm:px-6 z-10 flex-shrink-0 transition-colors duration-300">
+            <div class="flex items-center gap-4 w-full max-w-md">
+                <button class="md:hidden text-slate-500 hover:text-primary text-xl"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon></button>
+                <div class="relative w-full hidden sm:block">
+                    <iconify-icon icon="solar:magnifer-linear" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></iconify-icon>
+                    <input type="text" placeholder="Tìm kiếm hệ thống..." class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/50 text-slate-700 dark:text-slate-200 transition-colors">
+                </div>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-5">
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-primary dark:hover:text-primary-dark transition-colors text-xl flex items-center"><iconify-icon icon="solar:moon-linear" id="theme-icon"></iconify-icon></button>
+                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <img id="admin-avatar" src="https://ui-avatars.com/api/?name=Admin&background=4f46e5&color=fff" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700">
+                    <span id="admin-name" class="hidden sm:block text-sm font-bold text-slate-700 dark:text-slate-200">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc] dark:bg-[#0f172a]">
+
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
+                <span>Admin</span><iconify-icon icon="solar:alt-arrow-right-linear" class="text-[10px]"></iconify-icon>
+                <span class="text-primary dark:text-primary-dark font-bold">Người dùng</span>
+            </div>
+
+            <div class="mb-6">
+                <h1 class="font-display text-xl font-bold text-slate-800 dark:text-white">Quản lý người dùng</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Danh sách toàn bộ tài khoản, trạng thái hoạt động, khóa/mở tài khoản.</p>
+            </div>
+
+            <div class="bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border rounded-2xl shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-dark-border flex flex-wrap gap-3">
+                    <div class="relative flex-1 min-w-[200px]">
+                        <iconify-icon icon="solar:magnifer-linear" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></iconify-icon>
+                        <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Tìm tên, email..." class="w-full pl-9 pr-3 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/50">
+                    </div>
+                    <select id="filter-role" onchange="applyFilters()" class="ant-select w-auto min-w-[150px]">
+                        <option value="">Mọi vai trò</option>
+                        <option value="student">Học sinh</option>
+                        <option value="teacher">Giáo viên</option>
+                        <option value="admin">Quản trị viên</option>
+                    </select>
+                    <select id="filter-status" onchange="applyFilters()" class="ant-select w-auto min-w-[150px]">
+                        <option value="">Mọi trạng thái</option>
+                        <option value="online">Đang hoạt động</option>
+                        <option value="offline">Không hoạt động</option>
+                        <option value="locked">Đã khóa</option>
+                    </select>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="data-table min-w-[900px]">
+                        <thead>
+                            <tr>
+                                <th>Người dùng</th>
+                                <th>Vai trò</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th class="text-center sortable-th" onclick="toggleSort()">
+                                    Hoạt động gần nhất <iconify-icon id="sort-icon" icon="solar:sort-vertical-linear" class="align-middle"></iconify-icon>
+                                </th>
+                                <th>Ngày đăng ký</th>
+                                <th class="text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="p-4 border-t border-slate-100 dark:border-dark-border flex items-center justify-between">
+                    <span id="pagination-info" class="text-sm text-slate-500 dark:text-slate-400"></span>
+                    <div id="pagination-controls" class="flex items-center gap-2"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: KHÓA TÀI KHOẢN -->
+    <div id="modal-lock" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white dark:bg-dark-card w-full max-w-md rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300" id="modal-lock-content">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-dark-border flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2"><iconify-icon icon="solar:lock-keyhole-bold" class="text-red-500"></iconify-icon> Khóa tài khoản</h3>
+                <button onclick="closeModal('modal-lock')" class="text-slate-400 hover:text-slate-800 dark:hover:text-white"><iconify-icon icon="solar:close-circle-linear" class="text-2xl"></iconify-icon></button>
+            </div>
+            <div class="p-6 space-y-3">
+                <p class="text-sm text-slate-600 dark:text-slate-300">Khóa tài khoản <strong id="lock-user-name" class="text-slate-800 dark:text-white"></strong>? Người dùng sẽ không thể đăng nhập.</p>
+                <textarea id="lock-reason" class="ant-input" rows="2" placeholder="Lý do khóa (bắt buộc)..."></textarea>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 dark:border-dark-border flex justify-end gap-3 rounded-b-2xl bg-slate-50/50 dark:bg-slate-800/50">
+                <button onclick="closeModal('modal-lock')" class="px-5 py-2.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Hủy</button>
+                <button onclick="submitLock()" class="px-5 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold transition-colors">Xác nhận khóa</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const now = new Date('2026-07-31T15:00:00');
+        function minutesAgo(mins) { return new Date(now.getTime() - mins * 60000); }
+
+        let users = [
+            { id: 1, name: 'Nguyễn Văn A', email: 'nguyena@gmail.com', role: 'student', locked: false, registeredAt: '28/05/2026', lastActive: minutesAgo(2) },
+            { id: 2, name: 'Trần Thị Mai', email: 'maitran@school.edu.vn', role: 'teacher', locked: false, registeredAt: '15/02/2026', lastActive: minutesAgo(7) },
+            { id: 3, name: 'Lê Văn Cường', email: 'cuongle@gmail.com', role: 'student', locked: true, registeredAt: '10/12/2025', lastActive: minutesAgo(60 * 24 * 5) },
+            { id: 4, name: 'System Admin', email: 'admin@mathlearn.com', role: 'admin', locked: false, registeredAt: '01/01/2025', lastActive: minutesAgo(1) },
+            { id: 5, name: 'Phạm Thị Hồng', email: 'hongpham@gmail.com', role: 'student', locked: false, registeredAt: '02/03/2026', lastActive: minutesAgo(45) },
+            { id: 6, name: 'Hoàng Văn Đức', email: 'ducho@school.edu.vn', role: 'teacher', locked: false, registeredAt: '18/01/2026', lastActive: minutesAgo(60 * 3) },
+            { id: 7, name: 'Vũ Thị Lan', email: 'lanvu@gmail.com', role: 'student', locked: false, registeredAt: '22/04/2026', lastActive: minutesAgo(9) },
+            { id: 8, name: 'Đặng Văn Khôi', email: 'khoidang@gmail.com', role: 'student', locked: false, registeredAt: '11/06/2026', lastActive: minutesAgo(60 * 24 * 12) },
+            { id: 9, name: 'Bùi Thị Yến', email: 'yenbui@school.edu.vn', role: 'teacher', locked: true, registeredAt: '05/09/2025', lastActive: minutesAgo(60 * 24 * 30) },
+            { id: 10, name: 'Ngô Văn Hải', email: 'haingo@gmail.com', role: 'student', locked: false, registeredAt: '30/06/2026', lastActive: minutesAgo(3) },
+            { id: 11, name: 'Đỗ Thị Thu', email: 'thudo@gmail.com', role: 'student', locked: false, registeredAt: '08/07/2026', lastActive: minutesAgo(60 * 8) },
+            { id: 12, name: 'Trịnh Văn Long', email: 'longtrinh@school.edu.vn', role: 'teacher', locked: false, registeredAt: '19/03/2026', lastActive: minutesAgo(20) },
+        ];
+
+        function isOnline(u) { return (now - u.lastActive) <= 10 * 60000; }
+        function relativeTime(date) {
+            const diffMin = Math.floor((now - date) / 60000);
+            if (diffMin < 1) return 'Vừa xong';
+            if (diffMin < 60) return `${diffMin} phút trước`;
+            const diffHour = Math.floor(diffMin / 60);
+            if (diffHour < 24) return `${diffHour} giờ trước`;
+            const diffDay = Math.floor(diffHour / 24);
+            return `${diffDay} ngày trước`;
+        }
+
+        const ROLE_LABEL = {
+            student: '<span class="px-2.5 py-1 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-bold rounded-lg uppercase">Học sinh</span>',
+            teacher: '<span class="px-2.5 py-1 bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px] font-bold rounded-lg uppercase">Giáo viên</span>',
+            admin: '<span class="px-2.5 py-1 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-500 text-[10px] font-bold rounded-lg uppercase">Quản trị viên</span>',
+        };
+
+        const PAGE_SIZE = 10;
+        let currentPage = 1;
+        let sortDesc = true; // true = most recent activity first
+
+        function filteredUsers() {
+            const search = (document.getElementById('filter-search').value || '').toLowerCase();
+            const role = document.getElementById('filter-role').value;
+            const status = document.getElementById('filter-status').value;
+            let list = users.filter((u) =>
+                (!search || u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search)) &&
+                (!role || u.role === role) &&
+                (!status || (status === 'locked' && u.locked) || (status === 'online' && !u.locked && isOnline(u)) || (status === 'offline' && !u.locked && !isOnline(u)))
+            );
+            list = list.slice().sort((a, b) => sortDesc ? b.lastActive - a.lastActive : a.lastActive - b.lastActive);
+            return list;
+        }
+
+        function toggleSort() {
+            sortDesc = !sortDesc;
+            document.getElementById('sort-icon').setAttribute('icon', sortDesc ? 'solar:sort-vertical-linear' : 'solar:sort-vertical-linear');
+            renderTable();
+        }
+
+        function applyFilters() { currentPage = 1; renderTable(); }
+
+        function renderTable() {
+            const all = filteredUsers();
+            const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+            currentPage = Math.min(currentPage, totalPages);
+            const pageItems = all.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+            const tbody = document.getElementById('user-tbody');
+            tbody.innerHTML = pageItems.length === 0
+                ? '<tr><td colspan="6" class="text-center text-slate-400 py-8">Không có người dùng phù hợp.</td></tr>'
+                : pageItems.map((u) => {
+                    const online = isOnline(u);
+                    const initials = u.name.split(' ').slice(-1)[0][0];
+                    return `
+                    <tr>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full bg-primary/10 text-primary dark:text-primary-dark flex items-center justify-center font-bold flex-shrink-0">${initials}</div>
+                                <div>
+                                    <p class="font-bold text-slate-800 dark:text-white">${u.name}</p>
+                                    <p class="text-xs text-slate-500">${u.email}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>${ROLE_LABEL[u.role]}</td>
+                        <td class="text-center">
+                            ${u.locked
+                                ? '<span class="inline-flex items-center gap-1 px-2 py-1 bg-red-50 dark:bg-red-500/10 text-red-500 text-[10px] font-bold rounded-lg uppercase"><iconify-icon icon="solar:lock-keyhole-bold"></iconify-icon> Đã khóa</span>'
+                                : `<span class="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold rounded-lg uppercase ${online ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}"><span class="w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-slate-400'}"></span>${online ? 'Đang hoạt động' : 'Không hoạt động'}</span>`
+                            }
+                        </td>
+                        <td class="text-center text-xs text-slate-500 dark:text-slate-400">${relativeTime(u.lastActive)}</td>
+                        <td class="text-xs text-slate-500 dark:text-slate-400 font-num">${u.registeredAt}</td>
+                        <td class="text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <a href="managesubcription.html?search=${encodeURIComponent(u.email)}" title="Xem lịch sử gói" class="text-slate-400 hover:text-primary dark:hover:text-primary-dark p-1.5"><iconify-icon icon="solar:crown-star-linear" class="text-lg"></iconify-icon></a>
+                                ${u.locked
+                                    ? `<button onclick="unlockUser(${u.id})" title="Mở khóa" class="text-emerald-500 hover:text-emerald-600 p-1.5"><iconify-icon icon="solar:lock-keyhole-minimalistic-unlocked-bold" class="text-lg"></iconify-icon></button>`
+                                    : (u.role === 'admin' ? '' : `<button onclick="openLockModal(${u.id})" title="Khóa tài khoản" class="text-slate-400 hover:text-red-500 p-1.5"><iconify-icon icon="solar:lock-keyhole-bold" class="text-lg"></iconify-icon></button>`)
+                                }
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+
+            document.getElementById('pagination-info').innerText = `Hiển thị ${all.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}-${Math.min(currentPage * PAGE_SIZE, all.length)} trên ${all.length} người dùng`;
+            const controls = document.getElementById('pagination-controls');
+            let html = `<button onclick="goPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-600 flex items-center justify-center ${currentPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-600 dark:text-slate-300 hover:border-primary'}"><iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon></button>`;
+            for (let p = 1; p <= totalPages; p++) {
+                html += `<button onclick="goPage(${p})" class="w-8 h-8 rounded-lg border text-sm font-bold ${p === currentPage ? 'border-primary bg-primary/10 text-primary dark:text-primary-dark' : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-primary'}">${p}</button>`;
+            }
+            html += `<button onclick="goPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-600 flex items-center justify-center ${currentPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-600 dark:text-slate-300 hover:border-primary'}"><iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon></button>`;
+            controls.innerHTML = html;
+        }
+        function goPage(p) { currentPage = p; renderTable(); }
+
+        let lockTargetId = null;
+        function openLockModal(id) {
+            lockTargetId = id;
+            const u = users.find((x) => x.id === id);
+            document.getElementById('lock-user-name').innerText = `${u.name} (${u.email})`;
+            document.getElementById('lock-reason').value = '';
+            openModal('modal-lock');
+        }
+        function submitLock() {
+            const reason = document.getElementById('lock-reason').value.trim();
+            if (!reason) { alert('Vui lòng nhập lý do khóa tài khoản.'); return; }
+            const u = users.find((x) => x.id === lockTargetId);
+            u.locked = true;
+            closeModal('modal-lock');
+            renderTable();
+            alert('Đã khóa tài khoản thành công.');
+        }
+        function unlockUser(id) {
+            if (!confirm('Mở khóa tài khoản này?')) return;
+            const u = users.find((x) => x.id === id);
+            u.locked = false;
+            renderTable();
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); document.getElementById(id + '-content').classList.remove('scale-95'); }, 10);
+        }
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('opacity-0');
+            document.getElementById(id + '-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // --- Shared layout scripts ---
+        const htmlEl = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        function applyTheme(isDark) {
+            htmlEl.classList.toggle('dark', isDark);
+            htmlEl.classList.toggle('light', !isDark);
+            if (themeIcon) themeIcon.setAttribute('icon', isDark ? 'solar:sun-linear' : 'solar:moon-linear');
+        }
+        function toggleTheme() {
+            const isDark = !htmlEl.classList.contains('dark');
+            applyTheme(isDark);
+            localStorage.setItem('adminTheme', isDark ? 'dark' : 'light');
+        }
+        applyTheme(localStorage.getItem('adminTheme') === 'dark');
+
+        let isCollapsed = false;
+        function toggleSider() {
+            const sider = document.getElementById('sider');
+            const menuTexts = document.querySelectorAll('.menu-text');
+            const icon = document.getElementById('sider-icon');
+            isCollapsed = !isCollapsed;
+            sider.classList.toggle('w-64', !isCollapsed);
+            sider.classList.toggle('w-20', isCollapsed);
+            icon.setAttribute('icon', isCollapsed ? 'solar:double-alt-arrow-right-linear' : 'solar:double-alt-arrow-left-linear');
+            menuTexts.forEach((txt) => { txt.style.opacity = isCollapsed ? '0' : '1'; txt.style.width = isCollapsed ? '0px' : 'auto'; });
+        }
+        (function markActiveSiderLink() {
+            const current = window.location.pathname.split('/').pop() || 'dashboard.html';
+            document.querySelectorAll('.sider-link').forEach((a) => {
+                if (a.getAttribute('href') === current) {
+                    a.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+                    a.classList.add('bg-primary/10', 'text-primary', 'dark:text-primary-dark', 'font-bold');
+                }
+            });
+        })();
+
+        renderTable();
+    </script>
+</body>
+</html>

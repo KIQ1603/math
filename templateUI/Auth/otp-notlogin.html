@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Xác thực OTP</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        .bg-grid {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+                              gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
+        }
+        
+        /* Ẩn mũi tên tăng giảm mặc định của input số */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-[#fafafa] bg-grid text-gray-900 font-sans antialiased min-h-screen flex items-center justify-center p-4 sm:p-8 selection:bg-blue-100 relative overflow-hidden">
+
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="math-decor absolute top-20 left-10 text-gray-300 opacity-50 transform -rotate-12 text-xl md:text-2xl hidden sm:block">
+            $$ \int e^x dx = e^x + C $$
+        </div>
+        <div class="math-decor absolute bottom-32 left-10 md:left-20 text-gray-300 opacity-50 transform rotate-6 text-lg md:text-xl">
+            $$ \sin^2 x + \cos^2 x = 1 $$
+        </div>
+        <div class="math-decor absolute top-32 right-10 md:right-16 text-gray-300 opacity-50 transform rotate-12 text-xl md:text-2xl">
+            $$ a^2 + b^2 = c^2 $$
+        </div>
+        <div class="math-decor absolute bottom-20 right-10 md:right-32 text-gray-300 opacity-50 transform -rotate-6 text-lg md:text-xl hidden sm:block">
+            $$ \Delta = b^2 - 4ac $$
+        </div>
+    </div>
+
+    <div class="w-full max-w-[440px] bg-white border border-gray-200 rounded-3xl p-6 md:p-10 shadow-2xl relative z-10 transition-all">
+        
+        <div class="flex justify-center mb-6 md:mb-8">
+            <a href="index.html" class="font-black tracking-tighter text-2xl flex items-center gap-2">
+                <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-md">
+                    <iconify-icon icon="solar:shield-check-bold" class="text-2xl"></iconify-icon>
+                </div>
+                <span>MATH<span class="text-gray-400">LEARN</span></span>
+            </a>
+        </div>
+
+        <div class="text-center mb-6 md:mb-8">
+            <h1 class="text-2xl font-black text-gray-900 tracking-tight mb-2">Xác thực mã OTP</h1>
+            <p class="text-sm text-gray-500 leading-relaxed">
+                Mã xác thực gồm 6 số đã được gửi đến email của bạn. Vui lòng nhập mã để tiếp tục tục hành trình.
+            </p>
+        </div>
+
+        <form id="otp-form" onsubmit="handleSubmit(event)">
+            <div class="flex justify-between gap-2 mb-8">
+                <input type="number" inputmode="numeric" class="otp-input w-11 h-13 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-xl font-black text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-inner" maxlength="1" data-index="0">
+                <input type="number" inputmode="numeric" class="otp-input w-11 h-13 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-xl font-black text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-inner" maxlength="1" data-index="1">
+                <input type="number" inputmode="numeric" class="otp-input w-11 h-13 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-xl font-black text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-inner" maxlength="1" data-index="2">
+                <input type="number" inputmode="numeric" class="otp-input w-11 h-13 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-xl font-black text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-inner" maxlength="1" data-index="3">
+                <input type="number" inputmode="numeric" class="otp-input w-11 h-13 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-xl font-black text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-inner" maxlength="1" data-index="4">
+                <input type="number" inputmode="numeric" class="otp-input w-11 h-13 sm:w-12 sm:h-14 bg-gray-50 border border-gray-200 rounded-xl text-center text-xl font-black text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all shadow-inner" maxlength="1" data-index="5">
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-gray-900 text-white text-sm font-bold rounded-xl hover:bg-black transition-colors shadow-lg flex items-center justify-center gap-2 group">
+                Xác nhận tài khoản <iconify-icon icon="solar:arrow-right-linear" class="text-lg group-hover:translate-x-1 transition-transform"></iconify-icon>
+            </button>
+        </form>
+
+        <div class="text-center mt-6">
+            <p id="timer-text" class="text-sm text-gray-500">
+                Gửi lại mã sau <span id="countdown" class="font-mono font-bold text-gray-900">60</span> giây
+            </p>
+            <button id="resend-btn" onclick="handleResend()" class="text-sm font-bold text-blue-600 hover:underline transition-colors hidden">
+                Gửi lại mã OTP qua email
+            </button>
+        </div>
+
+        <p class="text-center text-xs text-gray-400 mt-8">
+            <a href="login.html" class="inline-flex items-center gap-1 hover:text-gray-900 transition-colors">
+                <iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon> Quay lại trang đăng nhập
+            </a>
+        </p>
+    </div>
+
+    <script>
+        // Kích hoạt KaTeX cho các công thức nền
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [{left: '$$', right: '$$', display: true}],
+                throwOnError: false
+            });
+            startCountdown();
+            // Tự động focus ô đầu tiên khi tải trang
+            inputs[0].focus();
+        });
+
+        const inputs = document.querySelectorAll('.otp-input');
+        const countdownEl = document.getElementById('countdown');
+        const timerText = document.getElementById('timer-text');
+        const resendBtn = document.getElementById('resend-btn');
+        let timeLeft = 60;
+        let timerInterval;
+
+        // Logic điều khiển các ô input nhập mã
+        inputs.forEach((input, index) => {
+            // Tự động nhảy ô khi nhập số
+            input.addEventListener('input', (e) => {
+                const target = e.target;
+                if (target.value.length > 1) {
+                    target.value = target.value.slice(0, 1);
+                }
+                
+                if (target.value !== '' && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+            });
+
+            // Xử lý nút xóa lùi (Backspace)
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace') {
+                    if (input.value === '' && index > 0) {
+                        inputs[index - 1].value = '';
+                        inputs[index - 1].focus();
+                    } else {
+                        input.value = '';
+                    }
+                }
+            });
+
+            // Xử lý sự kiện dán chuỗi OTP (Paste)
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
+                
+                // Chỉ xử lý nếu chuỗi paste chứa toàn chữ số
+                if (/^\d+$/.test(pasteData)) {
+                    const digits = pasteData.split('').slice(0, inputs.length);
+                    digits.forEach((digit, idx) => {
+                        inputs[idx].value = digit;
+                    });
+                    
+                    // Focus vào ô cuối cùng chứa dữ liệu hoặc ô cuối cùng của chuỗi
+                    const focusIndex = digits.length < inputs.length ? digits.length : inputs.length - 1;
+                    inputs[focusIndex].focus();
+                }
+            });
+        });
+
+        // Xử lý gửi Form xác thực
+        function handleSubmit(event) {
+            event.preventDefault();
+            let otpCode = '';
+            inputs.forEach(input => otpCode += input.value);
+
+            if (otpCode.length === 6) {
+                alert(`Xác thực thành công mã OTP: ${otpCode}\nHệ thống đang chuyển hướng...`);
+                // Thay thế bằng logic xử lý API thực tế hoặc điều hướng trang
+                // window.location.href = 'student-home.html';
+            } else {
+                alert('Vui lòng nhập đầy đủ 6 chữ số của mã OTP.');
+            }
+        }
+
+        // Đếm ngược thời gian gửi lại mã
+        function startCountdown() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            timerText.classList.remove('hidden');
+            resendBtn.classList.add('hidden');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                countdownEl.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerText.classList.add('hidden');
+                    resendBtn.classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        // Xử lý bấm nút gửi lại mã
+        function handleResend() {
+            alert('Đã gửi lại một mã OTP mới tới email của bạn!');
+            startCountdown();
+            inputs.forEach(input => input.value = '');
+            inputs[0].focus();
+        }
+    </script>
+</body>
+</html>

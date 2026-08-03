@@ -1,0 +1,1208 @@
+// MathVerse — Prisma schema, converted 1:1 from docs/db.dbml (53 tables).
+// Naming convention (per docs/tech.md 6.1): Prisma model = PascalCase singular,
+// DB table = snake_case plural (@@map), DB column = snake_case (@map).
+// Status/type fields stay String (not Prisma enum) — matches the DBML's own
+// design note: "Trạng thái workflow -> VARCHAR, validate ở code."
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// 00 - DANH MỤC LOOKUP
+// ============================================================
+
+model Role {
+  id   Int    @id @default(autoincrement())
+  code String @unique
+  name String
+
+  users User[]
+
+  @@map("roles")
+}
+
+model ProgramType {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  code      String
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  examCategories ExamCategory[]
+  classes        Class[]
+  exams          Exam[]
+
+  @@unique([tenantId, code])
+  @@map("program_types")
+}
+
+model ExamCategory {
+  id            Int      @id @default(autoincrement())
+  tenantId      Int      @default(1) @map("tenant_id")
+  code          String
+  name          String
+  programTypeId Int?     @map("program_type_id")
+  scope         String
+  orderIndex    Int?     @map("order_index")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  programType ProgramType? @relation(fields: [programTypeId], references: [id])
+  exams       Exam[]
+
+  @@unique([tenantId, code])
+  @@map("exam_categories")
+}
+
+model DifficultyLevel {
+  id         Int    @id @default(autoincrement())
+  tenantId   Int    @default(1) @map("tenant_id")
+  code       String
+  name       String
+  orderIndex Int?   @map("order_index")
+
+  questions  Question[]
+
+  @@unique([tenantId, code])
+  @@map("difficulty_levels")
+}
+
+model QuestionType {
+  id                    Int     @id @default(autoincrement())
+  code                  String  @unique
+  name                  String
+  requiresManualGrading Boolean @default(false) @map("requires_manual_grading")
+
+  questions Question[]
+
+  @@map("question_types")
+}
+
+model PaymentMethod {
+  id       Int     @id @default(autoincrement())
+  tenantId Int     @default(1) @map("tenant_id")
+  code     String
+  name     String
+  isActive Boolean @default(true) @map("is_active")
+
+  payments Payment[]
+
+  @@unique([tenantId, code])
+  @@map("payment_methods")
+}
+
+// ============================================================
+// 01 - TÀI KHOẢN
+// ============================================================
+
+model Tenant {
+  id        Int      @id @default(autoincrement())
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("tenants")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  tenantId      Int       @default(1) @map("tenant_id")
+  fullName      String?   @map("full_name")
+  email         String
+  phone         String?
+  passwordHash  String    @map("password_hash")
+  roleId        Int       @map("role_id")
+  avatarUrl     String?   @map("avatar_url")
+  isActive      Boolean   @default(true) @map("is_active")
+  emailVerified Boolean   @default(false) @map("email_verified")
+  lastActiveAt  DateTime? @map("last_active_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  role Role @relation(fields: [roleId], references: [id])
+
+  otps                  UserOtp[]
+  sessions              Session[]
+  classesTaught         Class[]                  @relation("ClassTeacher")
+  classMemberships      ClassMember[]
+  classAnnouncements    ClassAnnouncement[]
+  lessonsCreated        Lesson[]
+  lessonProgress        LessonProgress[]
+  lessonPartProgress    LessonPartProgress[]
+  lessonBookmarks       LessonBookmark[]
+  questionBookmarks     QuestionBookmark[]
+  lessonRatings         LessonRating[]
+  lessonComments        LessonComment[]
+  questionsCreated      Question[]
+  practiceSetsCreated   PracticeSet[]
+  practiceAttempts      PracticeAttempt[]
+  assignmentsCreated    Assignment[]
+  assignmentSubmissions AssignmentSubmission[]
+  examsCreated          Exam[]
+  examCodes             ExamCode[]
+  examSubmissions       ExamSubmission[]
+  examStudentStats      ExamStudentStats[]
+  userMemberships       UserMembership[]
+  payments              Payment[]
+  notifications         Notification[]
+  notificationPrefs     NotificationPreference[]
+  badges                UserBadge[]
+  expLogs               UserExpLog[]
+  streak                UserStreak?
+  scheduleEventsCreated ClassScheduleEvent[]
+  classMessagesSent     ClassMessage[]
+  aiConversations       AiConversation[]
+  pageViews             PageView[]
+  adminActionLogs       AdminActionLog[]
+  blogPosts             BlogPost[]
+  notificationBroadcasts NotificationBroadcast[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId, lastActiveAt])
+  @@map("users")
+}
+
+// Short-lived numeric codes (OTP) for both email verification and password
+// reset. `purpose` distinguishes what the code is for — currently
+// 'email_verification' and 'password_reset' — since a code minted for one
+// must never be accepted for the other. `codeHash` stores a bcrypt hash,
+// never the plaintext digits. `attempts` caps brute-force guessing of a
+// short numeric code. Expired/used rows are pruned by a daily cron
+// (see OtpCleanupService) so this table can't grow unbounded.
+model UserOtp {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  userId    Int      @map("user_id")
+  purpose   String
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, purpose, used])
+  @@index([expiresAt])
+  @@map("user_otps")
+}
+
+// ============================================================
+// 02 - LỚP HỌC
+// ============================================================
+
+model Class {
+  id            Int       @id @default(autoincrement())
+  tenantId      Int       @default(1) @map("tenant_id")
+  name          String
+  description   String?   @db.Text
+  programTypeId Int?      @map("program_type_id")
+  subject       String    @default("Toán")
+  teacherId     Int       @map("teacher_id")
+  classCode     String    @map("class_code")
+  isOpen        Boolean   @default(true) @map("is_open")
+  deletedAt     DateTime? @map("deleted_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  teacher     User         @relation("ClassTeacher", fields: [teacherId], references: [id])
+  programType ProgramType? @relation(fields: [programTypeId], references: [id])
+
+  members        ClassMember[]
+  announcements  ClassAnnouncement[]
+  assignments    Assignment[]
+  exams          Exam[]
+  scheduleEvents ClassScheduleEvent[]
+  messages       ClassMessage[]
+
+  @@unique([tenantId, classCode])
+  @@map("classes")
+}
+
+model ClassMember {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  classId   Int      @map("class_id")
+  studentId Int      @map("student_id")
+  status    String   @default("pending")
+  joinedAt  DateTime @default(now()) @map("joined_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  class   Class @relation(fields: [classId], references: [id])
+  student User  @relation(fields: [studentId], references: [id])
+
+  @@unique([classId, studentId])
+  @@map("class_members")
+}
+
+model ClassAnnouncement {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  classId   Int      @map("class_id")
+  authorId  Int      @map("author_id")
+  title     String?
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  class  Class @relation(fields: [classId], references: [id])
+  author User  @relation(fields: [authorId], references: [id])
+
+  @@map("class_announcements")
+}
+
+// ============================================================
+// 03 - CHƯƠNG TRÌNH HỌC & BÀI HỌC
+// ============================================================
+
+model Grade {
+  id       Int     @id @default(autoincrement())
+  tenantId Int     @default(1) @map("tenant_id")
+  name     String?
+
+  textbookSets TextbookSet[]
+  exams        Exam[]
+
+  @@map("grades")
+}
+
+model TextbookSet {
+  id       Int      @id @default(autoincrement())
+  tenantId Int      @default(1) @map("tenant_id")
+  gradeId  Int      @map("grade_id")
+  name     String?
+  // Fallback premium default for every lesson under this chương trình (SGK) when
+  // neither the lesson, its part, nor its chapter set anything more specific.
+  // null = defer further up the chain (ultimately: premium).
+  isPremiumDefault Boolean? @map("is_premium_default")
+
+  grade    Grade     @relation(fields: [gradeId], references: [id])
+  chapters Chapter[]
+
+  @@map("textbook_sets")
+}
+
+model Chapter {
+  id            Int      @id @default(autoincrement())
+  tenantId      Int      @default(1) @map("tenant_id")
+  textbookSetId Int      @map("textbook_set_id")
+  name          String?
+  orderIndex    Int?     @map("order_index")
+  isPremiumDefault Boolean? @map("is_premium_default")
+
+  textbookSet TextbookSet @relation(fields: [textbookSetId], references: [id])
+  exams       Exam[]
+
+  @@map("chapters")
+}
+
+model TopicGroup {
+  id       Int      @id @default(autoincrement())
+  tenantId Int      @default(1) @map("tenant_id")
+  name     String?
+  isPremiumDefault Boolean? @map("is_premium_default")
+
+  topics Topic[]
+
+  @@map("topic_groups")
+}
+
+model Topic {
+  id           Int      @id @default(autoincrement())
+  tenantId     Int      @default(1) @map("tenant_id")
+  topicGroupId Int      @map("topic_group_id")
+  name         String?
+  orderIndex   Int?     @map("order_index")
+  isPremiumDefault Boolean? @map("is_premium_default")
+
+  topicGroup TopicGroup @relation(fields: [topicGroupId], references: [id])
+  exams      Exam[]
+
+  @@map("topics")
+}
+
+model Lesson {
+  id         Int      @id @default(autoincrement())
+  tenantId   Int      @default(1) @map("tenant_id")
+  createdBy  Int      @map("created_by")
+  parentType String   @map("parent_type")
+  parentId   Int      @map("parent_id")
+  title      String
+  status     String   @default("draft")
+  orderIndex Int?     @map("order_index")
+  // Whole-lesson premium fallback used by any content block/practice set that
+  // doesn't set its own override; null defers to chapter/topic, then
+  // textbook_set/topic_group, then the hardcoded global default (premium).
+  isPremiumDefault Boolean? @map("is_premium_default")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  creator       User                 @relation(fields: [createdBy], references: [id])
+  contentBlocks LessonContentBlock[]
+  examples      LessonExample[]
+  progress      LessonProgress[]
+  partProgress  LessonPartProgress[]
+  bookmarks     LessonBookmark[]
+  practiceSets  PracticeSet[]
+  ratings       LessonRating[]
+  comments      LessonComment[]
+
+  @@map("lessons")
+}
+
+// One item in a lesson's ordered content list — a lesson can have any number
+// of these, of any type, in any order (e.g. Video 1, Lý thuyết, Video 2, PDF).
+// `content` holds a URL for video/pdf or the LaTeX-formatted text for theory.
+model LessonContentBlock {
+  id         Int      @id @default(autoincrement())
+  tenantId   Int      @default(1) @map("tenant_id")
+  lessonId   Int      @map("lesson_id")
+  type       String
+  title      String?
+  content    String   @db.Text
+  orderIndex Int      @default(0) @map("order_index")
+  // null defers to the parent lesson's premium chain.
+  isPremium Boolean? @map("is_premium")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+
+  @@map("lesson_content_blocks")
+}
+
+model LessonExample {
+  id       Int     @id @default(autoincrement())
+  lessonId Int     @map("lesson_id")
+  content  String? @db.Text
+  solution String  @db.Text
+
+  lesson Lesson @relation(fields: [lessonId], references: [id])
+
+  @@map("lesson_examples")
+}
+
+model LessonProgress {
+  id           Int       @id @default(autoincrement())
+  tenantId     Int       @default(1) @map("tenant_id")
+  studentId    Int       @map("student_id")
+  lessonId     Int       @map("lesson_id")
+  isCompleted  Boolean   @default(false) @map("is_completed")
+  lastViewedAt DateTime? @map("last_viewed_at")
+
+  student User   @relation(fields: [studentId], references: [id])
+  lesson  Lesson @relation(fields: [lessonId], references: [id])
+
+  @@unique([studentId, lessonId])
+  @@map("lesson_progress")
+}
+
+// Fine-grained completion under lesson_progress — "video" / "theory" / "examples".
+// Once every part a lesson actually has is marked done, the service cascades
+// lesson_progress.is_completed = true (same EXP-award path as before).
+model LessonPartProgress {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int      @default(1) @map("tenant_id")
+  studentId   Int      @map("student_id")
+  lessonId    Int      @map("lesson_id")
+  part        String
+  completedAt DateTime @default(now()) @map("completed_at")
+
+  student User   @relation(fields: [studentId], references: [id])
+  lesson  Lesson @relation(fields: [lessonId], references: [id])
+
+  @@unique([studentId, lessonId, part])
+  @@map("lesson_part_progress")
+}
+
+model LessonBookmark {
+  id        Int @id @default(autoincrement())
+  tenantId  Int @default(1) @map("tenant_id")
+  studentId Int @map("student_id")
+  lessonId  Int @map("lesson_id")
+
+  student User   @relation(fields: [studentId], references: [id])
+  lesson  Lesson @relation(fields: [lessonId], references: [id])
+
+  @@unique([studentId, lessonId])
+  @@map("lesson_bookmarks")
+}
+
+// ============================================================
+// 04 - NGÂN HÀNG CÂU HỎI
+// ============================================================
+
+model Question {
+  id                Int      @id @default(autoincrement())
+  tenantId          Int      @default(1) @map("tenant_id")
+  createdBy         Int      @map("created_by")
+  questionTypeId    Int      @map("question_type_id")
+  difficultyLevelId Int      @map("difficulty_level_id")
+  parentType        String?  @map("parent_type")
+  parentId          Int?     @map("parent_id")
+  content           String   @db.Text
+  options           Json?
+  correctAnswer     Json?    @map("correct_answer")
+  solution          String   @db.Text
+  // 'system' -> admin-authored, everyone can read, only admin can write.
+  // 'teacher' -> private to createdBy; never visible to any other teacher.
+  ownerScope        String   @default("teacher") @map("owner_scope")
+  status            String   @default("draft")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  creator         User            @relation(fields: [createdBy], references: [id])
+  questionType    QuestionType    @relation(fields: [questionTypeId], references: [id])
+  difficultyLevel DifficultyLevel @relation(fields: [difficultyLevelId], references: [id])
+
+  practiceSetQuestions PracticeSetQuestion[]
+  assignmentQuestions  AssignmentQuestion[]
+  examQuestionPool     ExamQuestionPool[]
+  bookmarks            QuestionBookmark[]
+
+  @@index([tenantId, parentType, parentId])
+  @@index([tenantId, difficultyLevelId])
+  @@index([tenantId, questionTypeId])
+  @@map("questions")
+}
+
+model QuestionBookmark {
+  id         Int      @id @default(autoincrement())
+  tenantId   Int      @default(1) @map("tenant_id")
+  studentId  Int      @map("student_id")
+  questionId Int      @map("question_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  student  User     @relation(fields: [studentId], references: [id])
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@unique([studentId, questionId])
+  @@map("question_bookmarks")
+}
+
+// ============================================================
+// 05 - BÀI LUYỆN TẬP
+// ============================================================
+
+model PracticeSet {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  lessonId  Int      @map("lesson_id")
+  createdBy Int      @map("created_by")
+  title     String?
+  // Shares one ordering space with the lesson's content blocks so the two can
+  // be interleaved into a single ordered list (e.g. Video, Theory, Practice, Video 2).
+  orderIndex Int @default(0) @map("order_index")
+  // null defers to the parent lesson's premium chain (isPremiumDefault -> chapter/topic -> textbook_set/topic_group -> premium).
+  isPremium Boolean? @map("is_premium")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  lesson    Lesson                @relation(fields: [lessonId], references: [id])
+  creator   User                  @relation(fields: [createdBy], references: [id])
+  questions PracticeSetQuestion[]
+  attempts  PracticeAttempt[]
+
+  @@map("practice_sets")
+}
+
+model PracticeSetQuestion {
+  id            Int  @id @default(autoincrement())
+  practiceSetId Int  @map("practice_set_id")
+  questionId    Int  @map("question_id")
+  orderIndex    Int? @map("order_index")
+
+  practiceSet PracticeSet @relation(fields: [practiceSetId], references: [id])
+  question    Question    @relation(fields: [questionId], references: [id])
+
+  @@unique([practiceSetId, questionId])
+  @@map("practice_set_questions")
+}
+
+model PracticeAttempt {
+  id             Int       @id @default(autoincrement())
+  tenantId       Int       @default(1) @map("tenant_id")
+  studentId      Int       @map("student_id")
+  practiceSetId  Int       @map("practice_set_id")
+  answers        Json?
+  score          Decimal?  @db.Decimal(6, 2)
+  totalQuestions Int?      @map("total_questions")
+  correctCount   Int?      @map("correct_count")
+  startedAt      DateTime? @map("started_at")
+  submittedAt    DateTime? @map("submitted_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  student     User        @relation(fields: [studentId], references: [id])
+  practiceSet PracticeSet @relation(fields: [practiceSetId], references: [id])
+
+  @@index([studentId, practiceSetId])
+  @@map("practice_attempts")
+}
+
+// ============================================================
+// 06 - BÀI TẬP
+// ============================================================
+
+model Assignment {
+  id              Int       @id @default(autoincrement())
+  tenantId        Int       @default(1) @map("tenant_id")
+  classId         Int       @map("class_id")
+  createdBy       Int       @map("created_by")
+  title           String
+  description     String?   @db.Text
+  dueDate         DateTime? @map("due_date")
+  durationMinutes Int?      @map("duration_minutes")
+  allowLateSubmit Boolean   @default(false) @map("allow_late_submit")
+  // null = unlimited resubmissions; otherwise the max number of times a
+  // student may (re)submit before being locked out.
+  maxAttempts Int?     @default(1) @map("max_attempts")
+  // 'latest' = the student's most recent attempt is their recorded score;
+  // 'highest' = the best score across all attempts counts instead.
+  scoreMode   String   @default("latest") @map("score_mode")
+  // Withheld by default so a fast finisher can't leak the solution to
+  // classmates still working — teacher flips this on (e.g. after the due
+  // date) to reveal solution text in the student review screen.
+  showSolution Boolean @default(false) @map("show_solution")
+  status      String   @default("draft")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  class       Class                  @relation(fields: [classId], references: [id])
+  creator     User                   @relation(fields: [createdBy], references: [id])
+  questions   AssignmentQuestion[]
+  submissions AssignmentSubmission[]
+
+  @@map("assignments")
+}
+
+model AssignmentQuestion {
+  id           Int  @id @default(autoincrement())
+  assignmentId Int  @map("assignment_id")
+  questionId   Int  @map("question_id")
+  orderIndex   Int? @map("order_index")
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id])
+  question   Question   @relation(fields: [questionId], references: [id])
+
+  @@unique([assignmentId, questionId])
+  @@map("assignment_questions")
+}
+
+model AssignmentSubmission {
+  id              Int       @id @default(autoincrement())
+  tenantId        Int       @default(1) @map("tenant_id")
+  assignmentId    Int       @map("assignment_id")
+  studentId       Int       @map("student_id")
+  answers         Json?
+  autoScore       Decimal?  @map("auto_score") @db.Decimal(6, 2)
+  manualScore     Decimal?  @map("manual_score") @db.Decimal(6, 2)
+  finalScore      Decimal?  @map("final_score") @db.Decimal(6, 2)
+  teacherFeedback String?   @map("teacher_feedback") @db.Text
+  totalQuestions  Int?      @map("total_questions")
+  correctCount    Int?      @map("correct_count")
+  submittedAt     DateTime? @map("submitted_at")
+  gradedAt        DateTime? @map("graded_at")
+  isLate          Boolean   @default(false) @map("is_late")
+  // Which attempt this row represents — each (re)submission creates a NEW
+  // row (like ExamSubmission) so per-attempt history and a "highest score"
+  // scoreMode are both possible; assignmentId+studentId is no longer unique
+  // by itself, only combined with attemptNumber.
+  attemptNumber Int @default(1) @map("attempt_number")
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id])
+  student    User       @relation(fields: [studentId], references: [id])
+
+  @@unique([assignmentId, studentId, attemptNumber])
+  @@map("assignment_submissions")
+}
+
+// ============================================================
+// 07 - KIỂM TRA / ĐỀ THI
+// ============================================================
+
+model Exam {
+  id                    Int       @id @default(autoincrement())
+  tenantId              Int       @default(1) @map("tenant_id")
+  createdBy             Int       @map("created_by")
+  scope                 String    @default("class")
+  programTypeId         Int?      @map("program_type_id")
+  // Either examCategoryId (preset, admin-defined) or customCategoryName (teacher
+  // types their own label) is set — never both, never neither.
+  examCategoryId        Int?      @map("exam_category_id")
+  customCategoryName    String?   @map("custom_category_name")
+  classId               Int?      @map("class_id")
+  gradeId               Int?      @map("grade_id")
+  chapterId             Int?      @map("chapter_id")
+  topicId               Int?      @map("topic_id")
+  sourceSchool          String?   @map("source_school")
+  schoolYear            String?   @map("school_year")
+  title                 String
+  description           String?   @db.Text
+  durationMinutes       Int?      @map("duration_minutes")
+  startTime             DateTime? @map("start_time")
+  endTime               DateTime? @map("end_time")
+  totalScore            Decimal   @default(10) @map("total_score") @db.Decimal(6, 2)
+  isRandom              Boolean   @default(false) @map("is_random")
+  // How many pool questions to randomly sample per student when isRandom is
+  // true; null (or >= pool size) means every student gets the whole pool.
+  randomQuestionCount   Int?      @map("random_question_count")
+  shuffleQuestions      Boolean   @default(true) @map("shuffle_questions")
+  shuffleOptions        Boolean   @default(true) @map("shuffle_options")
+  showResultImmediately Boolean   @default(false) @map("show_result_immediately")
+  // null = unlimited attempts; otherwise the max number of times a student may start this exam.
+  maxAttempts           Int?      @default(1) @map("max_attempts")
+  // 'latest' = the student's most recent submission is their recorded score;
+  // 'highest' = the best score across all submissions counts instead.
+  scoreMode             String    @default("latest") @map("score_mode")
+  // Withheld by default — teacher flips this on to reveal solution text in
+  // the student review screen, so early finishers can't leak answers to
+  // classmates still taking the exam.
+  showSolution          Boolean   @default(false) @map("show_solution")
+  // Only meaningful for scope='library' (hệ thống) exams — teacher-created
+  // scope='class' exams are gated by class enrollment instead, this flag is
+  // simply ignored for them. Defaults to true: a new system exam is premium
+  // until an admin explicitly frees it.
+  isPremium             Boolean   @default(true) @map("is_premium")
+  status                String    @default("draft")
+  createdAt             DateTime  @default(now()) @map("created_at")
+
+  creator      User         @relation(fields: [createdBy], references: [id])
+  programType  ProgramType? @relation(fields: [programTypeId], references: [id])
+  examCategory ExamCategory? @relation(fields: [examCategoryId], references: [id])
+  class        Class?       @relation(fields: [classId], references: [id])
+  grade        Grade?       @relation(fields: [gradeId], references: [id])
+  chapter      Chapter?     @relation(fields: [chapterId], references: [id])
+  topic        Topic?       @relation(fields: [topicId], references: [id])
+
+  questionPool ExamQuestionPool[]
+  codes        ExamCode[]
+  submissions  ExamSubmission[]
+  studentStats ExamStudentStats[]
+
+  @@index([tenantId, scope, examCategoryId])
+  @@index([tenantId, gradeId])
+  @@index([classId])
+  @@map("exams")
+}
+
+model ExamQuestionPool {
+  id         Int  @id @default(autoincrement())
+  examId     Int  @map("exam_id")
+  questionId Int  @map("question_id")
+  orderIndex Int? @map("order_index")
+
+  exam     Exam     @relation(fields: [examId], references: [id])
+  question Question @relation(fields: [questionId], references: [id])
+
+  @@unique([examId, questionId])
+  @@map("exam_question_pool")
+}
+
+model ExamCode {
+  id            Int      @id @default(autoincrement())
+  examId        Int      @map("exam_id")
+  studentId     Int      @map("student_id")
+  codeNumber    String?  @map("code_number")
+  questionOrder Json?    @map("question_order")
+  optionOrder   Json?    @map("option_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  exam        Exam             @relation(fields: [examId], references: [id])
+  student     User             @relation(fields: [studentId], references: [id])
+  submissions ExamSubmission[]
+
+  @@index([examId, studentId])
+  @@map("exam_codes")
+}
+
+model ExamSubmission {
+  id               Int       @id @default(autoincrement())
+  tenantId         Int       @default(1) @map("tenant_id")
+  examId           Int       @map("exam_id")
+  studentId        Int       @map("student_id")
+  examCodeId       Int?      @map("exam_code_id")
+  answers          Json?
+  score            Decimal?  @db.Decimal(6, 2)
+  totalQuestions   Int?      @map("total_questions")
+  correctCount     Int?      @map("correct_count")
+  timeSpentSeconds Int?      @map("time_spent_seconds")
+  status           String    @default("in_progress")
+  startedAt        DateTime? @map("started_at")
+  submittedAt      DateTime? @map("submitted_at")
+
+  exam     Exam      @relation(fields: [examId], references: [id])
+  student  User      @relation(fields: [studentId], references: [id])
+  examCode ExamCode? @relation(fields: [examCodeId], references: [id])
+
+  @@index([studentId, examId])
+  @@map("exam_submissions")
+}
+
+model ExamStudentStats {
+  id              Int       @id @default(autoincrement())
+  tenantId        Int       @default(1) @map("tenant_id")
+  examId          Int       @map("exam_id")
+  studentId       Int       @map("student_id")
+  attemptCount    Int       @default(0) @map("attempt_count")
+  latestScore     Decimal?  @map("latest_score") @db.Decimal(6, 2)
+  averageScore    Decimal?  @map("average_score") @db.Decimal(6, 2)
+  bestScore       Decimal?  @map("best_score") @db.Decimal(6, 2)
+  lastSubmittedAt DateTime? @map("last_submitted_at")
+
+  exam    Exam @relation(fields: [examId], references: [id])
+  student User @relation(fields: [studentId], references: [id])
+
+  @@unique([examId, studentId])
+  @@map("exam_student_stats")
+}
+
+// ============================================================
+// 08 - GÓI THÀNH VIÊN & THANH TOÁN
+// ============================================================
+
+model MembershipPlan {
+  id           Int      @id @default(autoincrement())
+  tenantId     Int      @default(1) @map("tenant_id")
+  code         String
+  name         String
+  description  String?  @db.Text
+  price        Decimal  @db.Decimal(12, 2)
+  currency     String   @default("VND")
+  durationDays Int      @map("duration_days")
+  features     Json?
+  isActive     Boolean  @default(true) @map("is_active")
+  // 'student' | 'teacher' | 'both' — which purchase flow this plan is offered
+  // in. Student checkout (GET /membership-plans?targetRole=student) filters
+  // on this; no teacher checkout page exists yet, but admin still needs to
+  // classify plans by intended audience per rule.md's manageplan.html spec.
+  targetRole   String   @default("both") @map("target_role")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  userMemberships UserMembership[]
+  payments        Payment[]
+  coupons         Coupon[]
+
+  @@map("membership_plans")
+}
+
+model UserMembership {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  userId    Int      @map("user_id")
+  planId    Int      @map("plan_id")
+  status    String   @default("active")
+  startAt   DateTime @map("start_at")
+  endAt     DateTime @map("end_at")
+  autoRenew Boolean  @default(false) @map("auto_renew")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user     User           @relation(fields: [userId], references: [id])
+  plan     MembershipPlan @relation(fields: [planId], references: [id])
+  payments Payment[]
+
+  @@index([userId, status])
+  @@map("user_memberships")
+}
+
+model Payment {
+  id                    Int       @id @default(autoincrement())
+  tenantId              Int       @default(1) @map("tenant_id")
+  userId                Int       @map("user_id")
+  membershipId          Int?      @map("membership_id")
+  planId                Int       @map("plan_id")
+  amount                Decimal   @db.Decimal(12, 2)
+  currency              String    @default("VND")
+  paymentMethodId       Int       @map("payment_method_id")
+  providerTransactionId String?   @map("provider_transaction_id")
+  status                String    @default("pending")
+  couponId              Int?      @map("coupon_id")
+  discountAmount        Decimal   @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  paidAt                DateTime? @map("paid_at")
+  createdAt             DateTime  @default(now()) @map("created_at")
+
+  user          User            @relation(fields: [userId], references: [id])
+  membership    UserMembership? @relation(fields: [membershipId], references: [id])
+  plan          MembershipPlan  @relation(fields: [planId], references: [id])
+  paymentMethod PaymentMethod   @relation(fields: [paymentMethodId], references: [id])
+  coupon        Coupon?         @relation(fields: [couponId], references: [id])
+
+  @@index([userId, status])
+  @@index([tenantId, createdAt])
+  @@map("payments")
+}
+
+// docs/db.dbml §2 — admin-managed discount codes. applicable_plan_id is a
+// single nullable FK (NULL = applies to every plan), never a multi-select —
+// this session already caught and fixed a static-mockup bug that modeled it
+// as many-to-many.
+model Coupon {
+  id                Int       @id @default(autoincrement())
+  tenantId          Int       @default(1) @map("tenant_id")
+  code              String
+  discountType      String    @map("discount_type") // 'percent' | 'fixed_amount'
+  discountValue     Decimal   @map("discount_value") @db.Decimal(12, 2)
+  applicablePlanId  Int?      @map("applicable_plan_id")
+  maxUses           Int?      @map("max_uses")
+  usedCount         Int       @default(0) @map("used_count")
+  validFrom         DateTime? @map("valid_from")
+  validTo           DateTime? @map("valid_to")
+  isActive          Boolean   @default(true) @map("is_active")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  applicablePlan MembershipPlan? @relation(fields: [applicablePlanId], references: [id])
+  payments       Payment[]
+
+  @@unique([tenantId, code])
+  @@map("coupons")
+}
+
+// Generic append-only audit trail for admin manual actions that need a "who
+// did this and why" record — payment reconciliation, membership renew/cancel.
+// One shared table instead of one log table per feature; targetType/targetId
+// identify what was acted on.
+model AdminActionLog {
+  id         Int      @id @default(autoincrement())
+  tenantId   Int      @default(1) @map("tenant_id")
+  adminId    Int      @map("admin_id")
+  action     String
+  targetType String   @map("target_type")
+  targetId   Int      @map("target_id")
+  note       String   @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  admin User @relation(fields: [adminId], references: [id])
+
+  @@index([targetType, targetId])
+  @@map("admin_action_logs")
+}
+
+// ============================================================
+// 09 - QUẢN TRỊ HỆ THỐNG
+// ============================================================
+
+model SystemSetting {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  key       String
+  value     String?
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, key])
+  @@map("system_settings")
+}
+
+// ============================================================
+// 10 - THÔNG BÁO & SESSION
+// ============================================================
+
+model Notification {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int      @default(1) @map("tenant_id")
+  userId      Int      @map("user_id")
+  type        String
+  title       String
+  body        String?  @db.Text
+  linkUrl     String?  @map("link_url")
+  relatedType String?  @map("related_type")
+  relatedId   Int?     @map("related_id")
+  isRead      Boolean  @default(false) @map("is_read")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRead])
+  @@index([tenantId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id               Int     @id @default(autoincrement())
+  userId           Int     @map("user_id")
+  notificationType String  @map("notification_type")
+  inApp            Boolean @default(true) @map("in_app")
+  email            Boolean @default(true)
+  push             Boolean @default(false)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, notificationType])
+  @@map("notification_preferences")
+}
+
+model Session {
+  id               Int       @id @default(autoincrement())
+  tenantId         Int       @default(1) @map("tenant_id")
+  userId           Int       @map("user_id")
+  refreshTokenHash String    @map("refresh_token_hash")
+  deviceInfo       String?   @map("device_info")
+  ipAddress        String?   @map("ip_address")
+  isRevoked        Boolean   @default(false) @map("is_revoked")
+  expiresAt        DateTime  @map("expires_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  lastUsedAt       DateTime? @map("last_used_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, isRevoked])
+  @@map("sessions")
+}
+
+// ============================================================
+// 11 - GAMIFICATION (EXP, HUY HIỆU, STREAK)
+// ============================================================
+
+model Badge {
+  id             Int     @id @default(autoincrement())
+  tenantId       Int     @default(1) @map("tenant_id")
+  code           String
+  name           String
+  description    String? @db.Text
+  iconUrl        String? @map("icon_url")
+  conditionType  String  @map("condition_type")
+  conditionValue Int     @map("condition_value")
+  isActive       Boolean @default(true) @map("is_active")
+
+  userBadges UserBadge[]
+
+  @@unique([tenantId, code])
+  @@map("badges")
+}
+
+model UserBadge {
+  id       Int      @id @default(autoincrement())
+  tenantId Int      @default(1) @map("tenant_id")
+  userId   Int      @map("user_id")
+  badgeId  Int      @map("badge_id")
+  earnedAt DateTime @default(now()) @map("earned_at")
+
+  user  User  @relation(fields: [userId], references: [id])
+  badge Badge @relation(fields: [badgeId], references: [id])
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+model UserExpLog {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int      @default(1) @map("tenant_id")
+  userId      Int      @map("user_id")
+  amount      Int
+  reason      String
+  relatedType String?  @map("related_type")
+  relatedId   Int?     @map("related_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("user_exp_log")
+}
+
+model UserStreak {
+  id             Int       @id @default(autoincrement())
+  tenantId       Int       @default(1) @map("tenant_id")
+  userId         Int       @map("user_id")
+  currentStreak  Int       @default(0) @map("current_streak")
+  longestStreak  Int       @default(0) @map("longest_streak")
+  lastActiveDate DateTime? @map("last_active_date") @db.Date
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId])
+  @@map("user_streaks")
+}
+
+// ============================================================
+// 12 - LỊCH HỌC (CALENDAR / SCHEDULE)
+// ============================================================
+
+model ClassScheduleEvent {
+  id          Int       @id @default(autoincrement())
+  tenantId    Int       @default(1) @map("tenant_id")
+  classId     Int       @map("class_id")
+  createdBy   Int       @map("created_by")
+  title       String
+  description String?   @db.Text
+  eventType   String    @map("event_type")
+  relatedType String?   @map("related_type")
+  relatedId   Int?      @map("related_id")
+  startAt     DateTime  @map("start_at")
+  endAt       DateTime? @map("end_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  class   Class @relation(fields: [classId], references: [id])
+  creator User  @relation(fields: [createdBy], references: [id])
+
+  @@index([classId, startAt])
+  @@map("class_schedule_events")
+}
+
+// ============================================================
+// 13 - CHAT / THẢO LUẬN TRONG LỚP
+// ============================================================
+
+model ClassMessage {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  classId   Int      @map("class_id")
+  senderId  Int      @map("sender_id")
+  content   String   @db.Text
+  isPinned  Boolean  @default(false) @map("is_pinned")
+  isDeleted Boolean  @default(false) @map("is_deleted")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  class  Class @relation(fields: [classId], references: [id])
+  sender User  @relation(fields: [senderId], references: [id])
+
+  @@index([classId, createdAt])
+  @@map("class_messages")
+}
+
+// ============================================================
+// 14 - ĐÁNH GIÁ & BÌNH LUẬN BÀI HỌC
+// ============================================================
+
+model LessonRating {
+  id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1) @map("tenant_id")
+  lessonId  Int      @map("lesson_id")
+  studentId Int      @map("student_id")
+  stars     Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  lesson  Lesson @relation(fields: [lessonId], references: [id])
+  student User   @relation(fields: [studentId], references: [id])
+
+  @@unique([lessonId, studentId])
+  @@map("lesson_ratings")
+}
+
+model LessonComment {
+  id              Int      @id @default(autoincrement())
+  tenantId        Int      @default(1) @map("tenant_id")
+  lessonId        Int      @map("lesson_id")
+  userId          Int      @map("user_id")
+  parentCommentId Int?     @map("parent_comment_id")
+  content         String   @db.Text
+  isHidden        Boolean  @default(false) @map("is_hidden")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  lesson        Lesson          @relation(fields: [lessonId], references: [id])
+  user          User            @relation(fields: [userId], references: [id])
+  parentComment LessonComment?  @relation("CommentReplies", fields: [parentCommentId], references: [id])
+  replies       LessonComment[] @relation("CommentReplies")
+
+  @@index([lessonId, createdAt])
+  @@map("lesson_comments")
+}
+
+// ============================================================
+// 15 - TRỢ LÝ AI (LỊCH SỬ HỘI THOẠI)
+// ============================================================
+
+model AiConversation {
+  id          Int      @id @default(autoincrement())
+  tenantId    Int      @default(1) @map("tenant_id")
+  userId      Int      @map("user_id")
+  title       String?
+  contextType String?  @map("context_type")
+  contextId   Int?     @map("context_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user     User        @relation(fields: [userId], references: [id])
+  messages AiMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             Int      @id @default(autoincrement())
+  tenantId       Int      @default(1) @map("tenant_id")
+  conversationId Int      @map("conversation_id")
+  role           String
+  content        String   @db.Text
+  imageUrl       String?  @map("image_url")
+  feedback       String?
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+// ============================================================
+// 18 - ANALYTICS
+// ============================================================
+
+// Ghi mỗi lần chuyển trang, kể cả khách chưa đăng nhập (userId null) — phục vụ
+// phân tích traffic tổng thể (dashboard/manageanalytics ở khu Admin). KHÔNG dùng
+// để suy ra online/offline, đó là việc của users.lastActiveAt — hai bảng phục vụ
+// hai mục đích khác nhau, không gộp chung. Frontend gọi POST /analytics/pageview
+// (không chặn render) mỗi khi chuyển route.
+model PageView {
+  id         Int      @id @default(autoincrement())
+  tenantId   Int      @default(1) @map("tenant_id")
+  userId     Int?     @map("user_id")
+  path       String
+  referrer   String?
+  deviceType String?  @map("device_type")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, path])
+  @@map("page_views")
+}
+
+// ============================================================
+// 19 - BLOG / CMS
+// ============================================================
+
+model BlogPost {
+  id                Int       @id @default(autoincrement())
+  tenantId          Int       @default(1) @map("tenant_id")
+  createdBy         Int       @map("created_by")
+  title             String
+  coverImageUrl     String?   @map("cover_image_url")
+  content           String    @db.Text
+  status            String    @default("draft")
+  viewCount         Int       @default(0) @map("view_count")
+  // Placeholder for future Facebook/Zalo auto-share — no real logic reads this
+  // yet (rule.md flagged it explicitly as forward-compat only).
+  socialShareStatus Json?     @map("social_share_status")
+  publishedAt       DateTime? @map("published_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  creator User @relation(fields: [createdBy], references: [id])
+
+  @@index([tenantId, status, publishedAt])
+  @@map("blog_posts")
+}
+
+// ============================================================
+// 20 - BROADCAST HISTORY
+// ============================================================
+
+// Parent record for one POST /admin/notifications/broadcast call — the actual
+// per-recipient rows still live in `notifications` (type='system_broadcast',
+// related_type='broadcast', related_id=this.id); read/unread counts for the
+// admin history list are derived from those via a groupBy, not duplicated here.
+model NotificationBroadcast {
+  id           Int      @id @default(autoincrement())
+  tenantId     Int      @default(1) @map("tenant_id")
+  createdBy    Int      @map("created_by")
+  title        String
+  body         String?  @db.Text
+  targetLabel  String   @map("target_label")
+  recipientCount Int    @map("recipient_count")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  creator User @relation(fields: [createdBy], references: [id])
+
+  @@map("notification_broadcasts")
+}

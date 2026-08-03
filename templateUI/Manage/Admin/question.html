@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MathLearn | Trình kết xuất 6 loại câu hỏi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <!-- KaTeX cho Toán học -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        .prevent-select { -webkit-user-select: none; user-select: none; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Ẩn mũi tên của input type number nếu cần dùng */
+        input[type="text"].grid-cell { text-align: center; }
+    </style>
+</head>
+<body class="bg-[#f1f5f9] text-gray-900 font-sans antialiased p-4 md:p-8 prevent-select">
+
+    <div class="max-w-3xl mx-auto space-y-6 md:space-y-8 pb-20">
+        <h1 class="text-2xl md:text-3xl font-black text-center mb-6">Đề thi: Đánh giá năng lực</h1>
+        
+        <!-- Vùng chứa các câu hỏi được render bằng JavaScript -->
+        <div id="question-list" class="space-y-6"></div>
+    </div>
+
+    <script>
+        // 1. TỪ ĐIỂN ÁNH XẠ
+        const typeMap = {
+            'single_choice': { label: 'Chọn 1 đáp án', color: 'bg-blue-100 text-blue-700' },
+            'multi_choice':  { label: 'Chọn nhiều đáp án', color: 'bg-purple-100 text-purple-700' },
+            'true_false':    { label: 'Đúng/Sai', color: 'bg-teal-100 text-teal-700' },
+            'grid_in':       { label: 'Điền đáp án', color: 'bg-indigo-100 text-indigo-700' },
+            'short_answer':  { label: 'Trả lời ngắn', color: 'bg-cyan-100 text-cyan-700' },
+            'essay':         { label: 'Tự luận', color: 'bg-gray-800 text-white' }
+        };
+
+        const levelMap = {
+            'recognition':   { label: 'Nhận biết', color: 'bg-green-100 text-green-700' },
+            'comprehension': { label: 'Thông hiểu', color: 'bg-yellow-100 text-yellow-700' },
+            'application':   { label: 'Vận dụng', color: 'bg-orange-100 text-orange-700' },
+            'advanced':      { label: 'Vận dụng cao', color: 'bg-red-100 text-red-700' }
+        };
+
+        // 2. DỮ LIỆU MÔ PHỎNG TỪ DATABASE
+        const dbQuestions = [
+            { 
+                id: 1, type: 'single_choice', level: 'recognition', 
+                content: 'Hàm số $y = x^3 - 3x + 1$ đạt cực đại tại điểm nào dưới đây?',
+                options: ['A. $x = 1$', 'B. $x = -1$', 'C. $x = 0$', 'D. $x = 2$']
+            },
+            { 
+                id: 2, type: 'multi_choice', level: 'comprehension', 
+                content: 'Những số nào dưới đây là số nguyên tố?',
+                options: ['A. 2', 'B. 9', 'C. 13', 'D. 15']
+            },
+            { 
+                id: 3, type: 'true_false', level: 'application', 
+                content: 'Cho hàm số $y = \\frac{2x - 1}{x + 1}$. Xét tính đúng sai của các mệnh đề sau:',
+                statements: [
+                    'a) Hàm số đồng biến trên từng khoảng xác định.',
+                    'b) Đồ thị hàm số có tiệm cận ngang là đường thẳng $y = 1$.'
+                ]
+            },
+            { 
+                // Thêm trường boxCount = 4 cho đáp án cần 4 ký tự (ví dụ: 4,67)
+                id: 4, type: 'grid_in', level: 'advanced', 
+                content: 'Tính giá trị biểu thức: $A = \\log_2 8 + \\log_3 9$ (Biết đáp án có định dạng 4 ký tự, ví dụ: 4,67).',
+                boxCount: 4 
+            },
+            { 
+                // Một câu điền ô khác chỉ có 2 ký tự (ví dụ: -5 hoặc 12)
+                id: 7, type: 'grid_in', level: 'application', 
+                content: 'Giải phương trình $2x + 10 = 0$. Nhập kết quả vào các ô dưới đây:',
+                boxCount: 2 
+            },
+            { 
+                id: 5, type: 'short_answer', level: 'recognition', 
+                content: 'Trong không gian hệ tọa độ Oxyz, mặt phẳng $(Oxy)$ có phương trình là gì?' 
+            },
+            { 
+                id: 6, type: 'essay', level: 'advanced', 
+                content: 'Chứng minh phương trình $x^5 - 3x^4 + 5x - 2 = 0$ có ít nhất 3 nghiệm phân biệt trên khoảng $(-2; 5)$.' 
+            }
+        ];
+
+        // 3. HÀM KẾT XUẤT (RENDER) HTML
+        function renderQuestions() {
+            const container = document.getElementById('question-list');
+            let htmlContent = '';
+
+            dbQuestions.forEach(q => {
+                const typeInfo = typeMap[q.type];
+                const levelInfo = levelMap[q.level];
+
+                let qHTML = `
+                    <div class="bg-white border border-gray-200 rounded-xl md:rounded-2xl shadow-sm overflow-hidden">
+                        <div class="border-b border-gray-100 bg-gray-50/80 px-4 md:px-5 py-3 flex items-center justify-between">
+                            <div class="flex items-center gap-2 flex-wrap text-sm font-bold w-full">
+                                <span class="mr-1">Câu ${q.id}</span> 
+                                <span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold ${typeInfo.color}">${typeInfo.label}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold ${levelInfo.color}">${levelInfo.label}</span>
+                            </div>
+                        </div>
+                        <div class="p-4 md:p-5">
+                            <p class="text-sm md:text-base text-gray-800 mb-4">${q.content}</p>
+                `;
+
+                switch(q.type) {
+                    case 'single_choice':
+                        qHTML += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+                        q.options.forEach((opt, index) => {
+                            qHTML += `
+                                <label class="group flex items-center cursor-pointer p-3 md:p-4 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/30">
+                                    <input type="radio" name="q${q.id}" value="${index}" class="peer sr-only">
+                                    <div class="w-5 h-5 rounded-full border border-gray-300 peer-checked:border-[6px] peer-checked:border-blue-600 transition-all flex-shrink-0"></div>
+                                    <span class="ml-3 text-sm md:text-base text-gray-700 peer-checked:text-blue-900 peer-checked:font-bold">${opt}</span>
+                                </label>
+                            `;
+                        });
+                        qHTML += `</div>`;
+                        break;
+
+                    case 'multi_choice':
+                        qHTML += `<div class="flex flex-col gap-3">`;
+                        q.options.forEach((opt, index) => {
+                            qHTML += `
+                                <label class="group flex items-center cursor-pointer p-3 border border-gray-200 rounded-xl hover:bg-gray-50 transition-all has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50/30">
+                                    <input type="checkbox" name="q${q.id}" value="${index}" class="peer sr-only">
+                                    <div class="w-5 h-5 rounded border border-gray-300 text-transparent peer-checked:bg-purple-600 peer-checked:border-purple-600 peer-checked:text-white transition-all flex-shrink-0 flex items-center justify-center">
+                                        <iconify-icon icon="solar:check-read-bold" class="text-sm"></iconify-icon>
+                                    </div>
+                                    <span class="ml-3 text-sm text-gray-700 peer-checked:text-purple-900 peer-checked:font-bold">${opt}</span>
+                                </label>
+                            `;
+                        });
+                        qHTML += `</div>`;
+                        break;
+
+                    case 'true_false':
+                        qHTML += `<div class="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">`;
+                        q.statements.forEach((stmt, index) => {
+                            qHTML += `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 hover:bg-gray-50 transition-colors gap-3">
+                                    <span class="text-sm text-gray-700 flex-1 leading-relaxed">${stmt}</span>
+                                    <div class="flex items-center gap-2 bg-gray-100 p-1 rounded-lg w-fit flex-shrink-0">
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="q${q.id}_stmt${index}" value="true" class="peer sr-only">
+                                            <div class="px-4 py-1.5 rounded-md text-xs font-bold text-gray-500 peer-checked:bg-green-500 peer-checked:text-white transition-colors">Đúng</div>
+                                        </label>
+                                        <label class="cursor-pointer">
+                                            <input type="radio" name="q${q.id}_stmt${index}" value="false" class="peer sr-only">
+                                            <div class="px-4 py-1.5 rounded-md text-xs font-bold text-gray-500 peer-checked:bg-red-500 peer-checked:text-white transition-colors">Sai</div>
+                                        </label>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        qHTML += `</div>`;
+                        break;
+
+                    case 'grid_in':
+                        // TẠO ĐỘNG CÁC Ô INPUT TỪNG KÝ TỰ DỰA TRÊN boxCount
+                        qHTML += `<div class="flex items-center gap-2 flex-wrap">`;
+                        for(let i = 0; i < q.boxCount; i++) {
+                            qHTML += `
+                                <input type="text" maxlength="1" 
+                                    class="grid-cell w-10 h-12 md:w-12 md:h-14 bg-gray-50 border border-gray-300 rounded-lg text-lg md:text-xl font-black text-gray-900 focus:bg-white focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all shadow-inner uppercase" 
+                                    name="q${q.id}_box${i}">
+                            `;
+                        }
+                        qHTML += `</div>
+                        <p class="text-[10px] text-gray-400 mt-2">* Nhập mỗi ô 1 ký tự (bao gồm cả dấu trừ "-" hoặc dấu phẩy ",").</p>`;
+                        break;
+
+                    case 'short_answer':
+                        qHTML += `
+                            <input type="text" name="q${q.id}" placeholder="Nhập câu trả lời ngắn gọn..." 
+                                   class="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 transition-all">
+                        `;
+                        break;
+
+                    case 'essay':
+                        qHTML += `
+                            <div class="border border-gray-300 rounded-xl focus-within:border-gray-800 focus-within:ring-1 focus-within:ring-gray-800 transition-all overflow-hidden bg-white">
+                                <div class="flex items-center flex-wrap gap-1 border-b border-gray-200 bg-gray-50 p-2">
+                                    <button class="p-2 text-gray-600 hover:text-black hover:bg-gray-200 rounded text-sm font-bold flex items-center gap-1">
+                                        <iconify-icon icon="solar:calculator-linear"></iconify-icon> <span class="hidden sm:inline">Công thức</span>
+                                    </button>
+                                    <div class="w-px h-5 bg-gray-300 mx-1"></div>
+                                    <button class="p-2 text-gray-600 hover:text-black hover:bg-gray-200 rounded">
+                                        <iconify-icon icon="solar:text-bold-linear"></iconify-icon>
+                                    </button>
+                                    <button class="p-2 text-gray-600 hover:text-black hover:bg-gray-200 rounded">
+                                        <iconify-icon icon="solar:text-italic-linear"></iconify-icon>
+                                    </button>
+                                    <div class="w-px h-5 bg-gray-300 mx-1"></div>
+                                    <button class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded text-sm font-bold flex items-center gap-1 ml-auto">
+                                        <iconify-icon icon="solar:camera-add-linear"></iconify-icon> Chụp ảnh
+                                    </button>
+                                </div>
+                                <textarea class="w-full min-h-[160px] p-4 text-sm md:text-base text-gray-800 outline-none resize-y placeholder:text-gray-400" placeholder="Gõ lời giải hoặc đính kèm hình ảnh viết tay..."></textarea>
+                            </div>
+                        `;
+                        break;
+                }
+
+                qHTML += `</div></div>`;
+                htmlContent += qHTML;
+            });
+
+            container.innerHTML = htmlContent;
+
+            // Kích hoạt KaTeX cho Toán học
+            renderMathInElement(document.body, {
+                delimiters: [ 
+                    {left: '$$', right: '$$', display: true}, 
+                    {left: '$', right: '$', display: false} 
+                ],
+                throwOnError: false
+            });
+
+            // Gắn hiệu ứng nhảy ô tự động cho loại câu hỏi Grid-in
+            setupGridInputs();
+        }
+
+        // 4. HÀM XỬ LÝ NHẢY Ô TỰ ĐỘNG CHO CÂU HỎI GRID IN
+        function setupGridInputs() {
+            // Chỉ chọn các input có class 'grid-cell'
+            const gridInputs = document.querySelectorAll('input.grid-cell');
+            
+            gridInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    // Cắt chuỗi nếu người dùng paste nhiều ký tự vào, chỉ lấy ký tự đầu
+                    if (this.value.length > 1) {
+                        this.value = this.value.slice(0, 1);
+                    }
+                    // Nếu đã điền xong ô này, tự động trỏ sang ô tiếp theo
+                    if (this.value !== '') {
+                        let nextInput = this.nextElementSibling;
+                        if (nextInput && nextInput.tagName === 'INPUT') {
+                            nextInput.focus();
+                        }
+                    }
+                });
+
+                // Xử lý khi nhấn nút Xóa (Backspace)
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value === '') {
+                        let prevInput = this.previousElementSibling;
+                        if (prevInput && prevInput.tagName === 'INPUT') {
+                            prevInput.focus();
+                        }
+                    }
+                });
+            });
+        }
+
+        // Khởi động
+        window.onload = renderQuestions;
+    </script>
+</body>
+</html> 

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Chỉnh sửa câu hỏi</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .bg-grid-slate {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, rgba(226, 232, 240, 0.4) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(226, 232, 240, 0.4) 1px, transparent 1px);
+        }
+
+        /* Custom Radio Button cho đáp án đúng */
+        .correct-radio:checked + div {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+        }
+        .correct-radio:checked + div .check-icon {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] bg-grid-slate text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-100">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-18">
+                
+                <div class="flex items-center gap-4 md:gap-8">
+                    <button class="md:hidden p-1.5 -ml-1.5 text-slate-600 hover:text-black hover:bg-slate-100 rounded-lg transition-colors">
+                        <iconify-icon icon="solar:hamburger-menu-linear" class="text-2xl"></iconify-icon>
+                    </button>
+
+                    <a href="teacher-dashboard.html" class="font-black tracking-tighter text-xl flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity">
+                        <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-md shadow-indigo-200">
+                            <iconify-icon icon="solar:screencast-2-bold" class="text-xl"></iconify-icon>
+                        </div>
+                        <span class="text-slate-900">MATH<span class="text-indigo-600">LEARN</span> <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded uppercase tracking-wider ml-1 hidden sm:inline-block">Teacher</span></span>
+                    </a>
+                    
+                    <nav class="hidden md:flex items-center gap-1.5">
+                        <a href="teacher-dashboard.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:widget-5-linear" class="text-lg"></iconify-icon> Tổng quan
+                        </a>
+                        <a href="teacher-classes.html" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:users-group-two-rounded-linear" class="text-lg"></iconify-icon> Quản lý lớp
+                        </a>
+                        <a href="question-bank.html" class="px-4 py-2.5 text-sm font-bold text-indigo-700 bg-indigo-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:server-square-bold" class="text-lg"></iconify-icon> Ngân hàng CH
+                        </a>
+                        <a href="#" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-2">
+                            <iconify-icon icon="solar:checklist-minimalistic-linear" class="text-lg"></iconify-icon> Chấm điểm
+                        </a>
+                    </nav>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button class="relative p-2 text-slate-500 hover:text-indigo-600 transition-colors rounded-full hover:bg-indigo-50">
+                        <iconify-icon icon="solar:bell-bing-linear" class="text-xl"></iconify-icon>
+                    </button>
+                    <div class="h-6 w-px bg-slate-200 hidden sm:block mx-1"></div>
+                    <a href="profile.html" class="flex items-center gap-3 hover:bg-slate-50 p-1.5 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-slate-200">
+                        <div class="hidden sm:block text-right">
+                            <p class="text-xs font-bold text-slate-900 leading-none">Thầy Phạm Văn Khoa</p>
+                            <p class="text-[10px] font-medium text-slate-500 mt-1">Giáo viên Toán</p>
+                        </div>
+                        <div class="w-9 h-9 rounded-lg bg-gradient-to-tr from-indigo-600 to-purple-600 text-white flex items-center justify-center text-sm font-bold shadow-sm">K</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 space-y-6">
+        
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2 text-xs font-medium text-slate-400 mb-2">
+                    <a href="question-bank.html" class="hover:text-indigo-600 transition-colors">Ngân hàng câu hỏi</a>
+                    <iconify-icon icon="solar:alt-arrow-right-linear" class="text-[10px]"></iconify-icon>
+                    <span class="text-slate-800 font-bold">Chỉnh sửa #Q1245</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
+                    <iconify-icon icon="solar:pen-bold" class="text-indigo-600"></iconify-icon> Chỉnh sửa Câu hỏi
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="question-bank.html" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 transition-colors flex items-center gap-2 shadow-sm">
+                    Hủy bỏ
+                </a>
+                <button onclick="saveQuestion()" class="px-6 py-2.5 bg-indigo-600 text-white text-sm font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200 flex items-center gap-2">
+                    <iconify-icon icon="solar:disk-bold"></iconify-icon> Lưu thay đổi
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <div class="lg:col-span-7 space-y-6">
+                
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 md:p-6 shadow-sm">
+                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <iconify-icon icon="solar:tag-bold" class="text-indigo-500 text-lg"></iconify-icon> Phân loại
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-slate-600">Loại câu hỏi</label>
+                            <select class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 transition-colors">
+                                <option value="mcq" selected>Trắc nghiệm (1 Đáp án)</option>
+                                <option value="mcq_multi">Trắc nghiệm (Nhiều Đáp án)</option>
+                                <option value="tf">Đúng / Sai</option>
+                                <option value="grid">Điền ô (Grid-in)</option>
+                                <option value="essay">Tự luận</option>
+                            </select>
+                        </div>
+                        
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-slate-600">Độ khó</label>
+                            <select class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 transition-colors">
+                                <option value="1" selected>Nhận biết</option>
+                                <option value="2">Thông hiểu</option>
+                                <option value="3">Vận dụng</option>
+                                <option value="4">Vận dụng cao</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-slate-600">Khối / Lớp</label>
+                            <select class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 transition-colors">
+                                <option value="12" selected>Toán 12</option>
+                                <option value="11">Toán 11</option>
+                                <option value="10">Toán 10</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-bold text-slate-600">Chuyên đề</label>
+                            <select class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 transition-colors">
+                                <option value="c1" selected>Chương 1: Ứng dụng đạo hàm</option>
+                                <option value="c2">Chương 2: Hàm số lũy thừa</option>
+                                <option value="c3">Chương 3: Nguyên hàm - Tích phân</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 md:p-6 shadow-sm">
+                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-100 pb-3 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <iconify-icon icon="solar:document-text-bold" class="text-indigo-500 text-lg"></iconify-icon> Nội dung câu hỏi
+                        </div>
+                        <button class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded flex items-center gap-1 hover:bg-blue-100">
+                            <iconify-icon icon="solar:gallery-add-bold"></iconify-icon> Chèn ảnh
+                        </button>
+                    </h2>
+                    
+                    <textarea id="question-input" rows="4" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 font-mono outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all resize-y" oninput="updatePreview()">Hàm số $y = x^3 - 3x + 1$ đạt cực đại tại điểm nào dưới đây?</textarea>
+                    <p class="text-[10px] text-slate-400 mt-2 font-medium">Hỗ trợ Markdown và KaTeX (Sử dụng <code>$ $</code> hoặc <code>$$ $$</code> cho công thức toán).</p>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 md:p-6 shadow-sm">
+                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-emerald-500 text-lg"></iconify-icon> Thiết lập Đáp án
+                    </h2>
+                    
+                    <p class="text-xs font-medium text-slate-500 mb-3">Chọn đáp án đúng bằng cách click vào ô radio bên trái.</p>
+
+                    <div class="space-y-3" id="answers-container">
+                        <label class="relative flex items-center cursor-pointer group">
+                            <input type="radio" name="correct_ans" value="A" class="correct-radio peer sr-only" onchange="updatePreview()">
+                            <div class="flex-1 flex items-center gap-3 p-2 border-2 border-slate-200 rounded-xl transition-all group-hover:border-slate-300">
+                                <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-500 shrink-0 relative overflow-hidden">
+                                    A
+                                    <div class="check-icon absolute inset-0 bg-emerald-500 text-white flex items-center justify-center opacity-0 scale-50 transition-all">
+                                        <iconify-icon icon="solar:check-read-bold" class="text-lg"></iconify-icon>
+                                    </div>
+                                </div>
+                                <input type="text" id="ans-a" value="$x = 1$" class="w-full bg-transparent border-none text-sm outline-none font-mono" oninput="updatePreview()">
+                            </div>
+                        </label>
+
+                        <label class="relative flex items-center cursor-pointer group">
+                            <input type="radio" name="correct_ans" value="B" class="correct-radio peer sr-only" checked onchange="updatePreview()">
+                            <div class="flex-1 flex items-center gap-3 p-2 border-2 border-slate-200 rounded-xl transition-all group-hover:border-slate-300">
+                                <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-500 shrink-0 relative overflow-hidden">
+                                    B
+                                    <div class="check-icon absolute inset-0 bg-emerald-500 text-white flex items-center justify-center opacity-0 scale-50 transition-all">
+                                        <iconify-icon icon="solar:check-read-bold" class="text-lg"></iconify-icon>
+                                    </div>
+                                </div>
+                                <input type="text" id="ans-b" value="$x = -1$" class="w-full bg-transparent border-none text-sm outline-none font-mono" oninput="updatePreview()">
+                            </div>
+                        </label>
+
+                        <label class="relative flex items-center cursor-pointer group">
+                            <input type="radio" name="correct_ans" value="C" class="correct-radio peer sr-only" onchange="updatePreview()">
+                            <div class="flex-1 flex items-center gap-3 p-2 border-2 border-slate-200 rounded-xl transition-all group-hover:border-slate-300">
+                                <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-500 shrink-0 relative overflow-hidden">
+                                    C
+                                    <div class="check-icon absolute inset-0 bg-emerald-500 text-white flex items-center justify-center opacity-0 scale-50 transition-all">
+                                        <iconify-icon icon="solar:check-read-bold" class="text-lg"></iconify-icon>
+                                    </div>
+                                </div>
+                                <input type="text" id="ans-c" value="$x = 0$" class="w-full bg-transparent border-none text-sm outline-none font-mono" oninput="updatePreview()">
+                            </div>
+                        </label>
+
+                        <label class="relative flex items-center cursor-pointer group">
+                            <input type="radio" name="correct_ans" value="D" class="correct-radio peer sr-only" onchange="updatePreview()">
+                            <div class="flex-1 flex items-center gap-3 p-2 border-2 border-slate-200 rounded-xl transition-all group-hover:border-slate-300">
+                                <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center font-bold text-slate-500 shrink-0 relative overflow-hidden">
+                                    D
+                                    <div class="check-icon absolute inset-0 bg-emerald-500 text-white flex items-center justify-center opacity-0 scale-50 transition-all">
+                                        <iconify-icon icon="solar:check-read-bold" class="text-lg"></iconify-icon>
+                                    </div>
+                                </div>
+                                <input type="text" id="ans-d" value="$x = 2$" class="w-full bg-transparent border-none text-sm outline-none font-mono" oninput="updatePreview()">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-3xl p-5 md:p-6 shadow-sm">
+                    <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 border-b border-slate-100 pb-3 flex items-center gap-2">
+                        <iconify-icon icon="solar:magic-stick-3-bold" class="text-amber-500 text-lg"></iconify-icon> Lời giải chi tiết
+                    </h2>
+                    
+                    <textarea id="solution-input" rows="4" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 font-mono outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all resize-y" oninput="updatePreview()">Tập xác định: $D = \mathbb{R}$.
+Đạo hàm: $y' = 3x^2 - 3$.
+Cho $y' = 0 \Leftrightarrow 3x^2 - 3 = 0 \Leftrightarrow x = \pm 1$.
+Ta có: $y'' = 6x$.
+Tại $x = -1 \Rightarrow y''(-1) = -6 < 0 \Rightarrow$ Hàm số đạt cực đại tại $x = -1$.
+Tại $x = 1 \Rightarrow y''(1) = 6 > 0 \Rightarrow$ Hàm số đạt cực tiểu tại $x = 1$.
+Vậy hàm số đạt cực đại tại $x = -1$. Chọn đáp án B.</textarea>
+                </div>
+                
+            </div>
+
+            <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+                
+                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 ml-1">
+                    <iconify-icon icon="solar:eye-bold" class="text-indigo-600 text-lg"></iconify-icon> Xem trước (Live Preview)
+                </h3>
+
+                <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-xl shadow-slate-200/50" id="preview-container">
+                    
+                    <div class="flex items-center gap-2 mb-4 pb-4 border-b border-slate-100">
+                        <span class="text-base font-black text-slate-800">Câu 1</span>
+                        <span class="px-2 py-0.5 text-[10px] font-bold text-blue-700 bg-blue-100 rounded uppercase">Nhận biết</span>
+                    </div>
+
+                    <div id="preview-question" class="text-sm md:text-base text-slate-800 leading-relaxed font-medium mb-6">
+                        </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="preview-answers">
+                        </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <details class="group bg-slate-50 border border-slate-200 rounded-xl">
+                            <summary class="p-3 text-xs font-bold text-indigo-700 cursor-pointer flex items-center justify-between list-none">
+                                <span class="flex items-center gap-2"><iconify-icon icon="solar:lightbulb-bolt-bold"></iconify-icon> Hiện lời giải (Review Mode)</span>
+                                <iconify-icon icon="solar:alt-arrow-down-linear" class="transition-transform group-open:rotate-180"></iconify-icon>
+                            </summary>
+                            <div class="p-4 pt-0 text-sm text-slate-700 border-t border-slate-200 mt-2 whitespace-pre-line" id="preview-solution">
+                                </div>
+                        </details>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Gọi lần đầu khi load trang
+        document.addEventListener("DOMContentLoaded", () => {
+            updatePreview();
+        });
+
+        // Hàm cập nhật toàn bộ Preview
+        function updatePreview() {
+            // Lấy dữ liệu từ Form
+            const questionText = document.getElementById('question-input').value;
+            const ansA = document.getElementById('ans-a').value;
+            const ansB = document.getElementById('ans-b').value;
+            const ansC = document.getElementById('ans-c').value;
+            const ansD = document.getElementById('ans-d').value;
+            const solutionText = document.getElementById('solution-input').value;
+            
+            // Xác định đáp án đang được đánh dấu đúng
+            const correctRadio = document.querySelector('input[name="correct_ans"]:checked');
+            const correctVal = correctRadio ? correctRadio.value : '';
+
+            // Cập nhật DOM Preview
+            document.getElementById('preview-question').innerHTML = questionText.replace(/\\n/g, '<br>');
+            document.getElementById('preview-solution').innerHTML = solutionText.replace(/\\n/g, '<br>');
+
+            // Tạo mã HTML cho các đáp án (Tạo hiệu ứng xanh lá cho đáp án đúng ở chế độ Review)
+            const answers = [
+                { key: 'A', text: ansA },
+                { key: 'B', text: ansB },
+                { key: 'C', text: ansC },
+                { key: 'D', text: ansD }
+            ];
+
+            let htmlAnswers = '';
+            answers.forEach(ans => {
+                let isCorrect = (ans.key === correctVal);
+                let containerClass = isCorrect 
+                    ? 'p-3 border-2 border-emerald-500 bg-emerald-50 rounded-xl text-emerald-800 relative'
+                    : 'p-3 border border-slate-200 rounded-xl bg-white text-slate-700 hover:bg-slate-50 transition-colors';
+                
+                let checkBadge = isCorrect 
+                    ? `<iconify-icon icon="solar:check-circle-bold" class="absolute -top-2 -right-2 text-emerald-500 text-xl bg-white rounded-full"></iconify-icon>`
+                    : '';
+
+                htmlAnswers += `
+                    <div class="${containerClass}">
+                        ${checkBadge}
+                        <span class="font-bold mr-1">${ans.key}.</span> 
+                        <span>${ans.text}</span>
+                    </div>
+                `;
+            });
+
+            document.getElementById('preview-answers').innerHTML = htmlAnswers;
+
+            // Kích hoạt KaTeX để render Toán học trên khu vực Preview
+            renderMathInElement(document.getElementById('preview-container'), {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\\\[', right: '\\\\]', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\\\(', right: '\\\\)', display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        // Mô phỏng lưu câu hỏi
+        function saveQuestion() {
+            alert("Lưu thành công những chỉnh sửa cho câu hỏi #Q1245.\nHệ thống sẽ chuyển hướng về Kho câu hỏi.");
+            window.location.href = "question-bank.html";
+        }
+    </script>
+</body>
+</html>

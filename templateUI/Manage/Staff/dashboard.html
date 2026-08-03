@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathLearn | Staff Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { dark: { bg: '#0f172a', card: '#1e293b', border: '#334155' } } } }
+        }
+    </script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .sider-transition { transition: width 0.3s cubic-bezier(0.2, 0, 0, 1); }
+        .menu-text { transition: opacity 0.2s, width 0.2s; white-space: nowrap; overflow: hidden; }
+    </style>
+</head>
+<body class="bg-[#f4f7fe] dark:bg-dark-bg text-slate-800 dark:text-slate-200 antialiased h-screen overflow-hidden flex transition-colors duration-300">
+
+<!-- SIDEBAR STAFF -->
+<aside id="sider" class="bg-white dark:bg-dark-card border-r border-slate-200 dark:border-dark-border flex flex-col h-full sider-transition w-64 flex-shrink-0 z-20 relative transition-colors duration-300">
+    <div class="h-16 flex items-center justify-center gap-3 border-b border-slate-200 dark:border-dark-border px-4 cursor-pointer overflow-hidden whitespace-nowrap">
+        <iconify-icon icon="solar:atom-bold" class="text-2xl text-violet-600 dark:text-violet-400"></iconify-icon>
+        <span class="font-black text-lg tracking-tight menu-text text-slate-900 dark:text-white">MATH<span class="text-violet-600 dark:text-violet-400">LEARN</span></span>
+    </div>
+
+    <!-- Staff role badge -->
+    <div class="mx-3 mt-3 px-3 py-2 bg-violet-50 dark:bg-violet-500/10 rounded-xl menu-text">
+        <p class="text-[10px] font-bold text-violet-500 uppercase tracking-wider">Biên soạn viên</p>
+        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-0.5">Nguyễn Văn Staff</p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+        <p class="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Tổng quan</p>
+        <a href="staff-dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-violet-50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400 overflow-hidden font-bold">
+            <iconify-icon icon="solar:widget-5-bold" class="text-xl flex-shrink-0"></iconify-icon>
+            <span class="text-sm menu-text">Dashboard</span>
+        </a>
+
+        <div class="my-3 border-t border-slate-200 dark:border-dark-border mx-3"></div>
+        <p class="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Ngân hàng câu hỏi</p>
+
+        <a href="staff-questions.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+            <iconify-icon icon="solar:document-text-linear" class="text-xl flex-shrink-0 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors"></iconify-icon>
+            <span class="text-sm menu-text">Câu hỏi của tôi</span>
+        </a>
+        <a href="staff-question-create.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+            <iconify-icon icon="solar:add-circle-linear" class="text-xl flex-shrink-0 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors"></iconify-icon>
+            <span class="text-sm menu-text">Soạn câu hỏi mới</span>
+        </a>
+
+        <div class="my-3 border-t border-slate-200 dark:border-dark-border mx-3"></div>
+        <p class="px-3 py-2 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Tài khoản</p>
+        <a href="staff-notifications.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+            <iconify-icon icon="solar:bell-linear" class="text-xl flex-shrink-0 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors"></iconify-icon>
+            <span class="text-sm menu-text">Thông báo</span>
+            <span class="ml-auto bg-red-500 text-white text-[10px] px-2 py-0.5 rounded-full menu-text">3</span>
+        </a>
+    </div>
+
+    <button onclick="toggleSider()" class="h-12 border-t border-slate-200 dark:border-dark-border flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+        <iconify-icon icon="solar:double-alt-arrow-left-linear" id="sider-icon" class="text-xl transition-transform"></iconify-icon>
+    </button>
+</aside>
+
+<!-- MAIN -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+    <!-- HEADER -->
+    <header class="h-16 bg-white dark:bg-dark-card border-b border-slate-200 dark:border-dark-border flex items-center justify-between px-4 sm:px-6 z-10 flex-shrink-0 transition-colors duration-300">
+        <div class="flex items-center gap-4">
+            <button class="md:hidden text-slate-500 hover:text-violet-600 text-xl"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon></button>
+            <div class="hidden md:flex items-center text-sm text-slate-500 dark:text-slate-400 gap-2">
+                <span>Staff</span>
+                <iconify-icon icon="solar:alt-arrow-right-linear" class="text-[10px]"></iconify-icon>
+                <span class="text-violet-600 dark:text-violet-400 font-semibold">Dashboard</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 sm:gap-5">
+            <button onclick="toggleTheme()" class="text-slate-500 hover:text-violet-600 dark:hover:text-violet-400 transition-colors text-xl flex items-center">
+                <iconify-icon icon="solar:moon-linear" id="theme-icon"></iconify-icon>
+            </button>
+            <button class="relative text-slate-500 hover:text-violet-600 transition-colors text-xl">
+                <iconify-icon icon="solar:bell-bing-linear"></iconify-icon>
+                <span class="absolute top-0 right-0.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white dark:border-dark-card"></span>
+            </button>
+            <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+            <div class="flex items-center gap-2 cursor-pointer">
+                <img src="https://ui-avatars.com/api/?name=Staff&background=7c3aed&color=fff" class="w-8 h-8 rounded-full">
+                <span class="text-sm font-semibold text-slate-700 dark:text-slate-200 hidden sm:block">Nguyễn Văn Staff</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+
+        <!-- Welcome -->
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-bold text-slate-800 dark:text-white">Chào buổi sáng, Staff! 👋</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Hôm nay bạn có <span class="font-semibold text-violet-600">3 thông báo</span> mới từ Admin.</p>
+            </div>
+            <a href="staff-question-create.html" class="hidden sm:flex items-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white text-sm font-semibold rounded-xl transition-colors">
+                <iconify-icon icon="solar:add-circle-bold"></iconify-icon>
+                Soạn câu hỏi mới
+            </a>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl p-5 border border-slate-200 dark:border-dark-border">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Tổng câu hỏi</span>
+                    <div class="w-9 h-9 bg-violet-100 dark:bg-violet-500/10 rounded-xl flex items-center justify-center">
+                        <iconify-icon icon="solar:document-text-bold" class="text-lg text-violet-600 dark:text-violet-400"></iconify-icon>
+                    </div>
+                </div>
+                <p class="text-3xl font-black text-slate-800 dark:text-white">142</p>
+                <p class="text-xs text-emerald-500 font-semibold mt-1">↑ +8 tuần này</p>
+            </div>
+            <!-- Approved -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl p-5 border border-slate-200 dark:border-dark-border">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Đã duyệt</span>
+                    <div class="w-9 h-9 bg-emerald-100 dark:bg-emerald-500/10 rounded-xl flex items-center justify-center">
+                        <iconify-icon icon="solar:check-circle-bold" class="text-lg text-emerald-600 dark:text-emerald-400"></iconify-icon>
+                    </div>
+                </div>
+                <p class="text-3xl font-black text-slate-800 dark:text-white">118</p>
+                <p class="text-xs text-slate-400 font-semibold mt-1">83% tỷ lệ duyệt</p>
+            </div>
+            <!-- Pending -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl p-5 border border-slate-200 dark:border-dark-border">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Chờ duyệt</span>
+                    <div class="w-9 h-9 bg-amber-100 dark:bg-amber-500/10 rounded-xl flex items-center justify-center">
+                        <iconify-icon icon="solar:clock-circle-bold" class="text-lg text-amber-600 dark:text-amber-400"></iconify-icon>
+                    </div>
+                </div>
+                <p class="text-3xl font-black text-slate-800 dark:text-white">19</p>
+                <p class="text-xs text-amber-500 font-semibold mt-1">⏳ Đang chờ review</p>
+            </div>
+            <!-- Rejected -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl p-5 border border-slate-200 dark:border-dark-border">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Bị từ chối</span>
+                    <div class="w-9 h-9 bg-red-100 dark:bg-red-500/10 rounded-xl flex items-center justify-center">
+                        <iconify-icon icon="solar:close-circle-bold" class="text-lg text-red-500 dark:text-red-400"></iconify-icon>
+                    </div>
+                </div>
+                <p class="text-3xl font-black text-slate-800 dark:text-white">5</p>
+                <p class="text-xs text-red-400 font-semibold mt-1">Cần chỉnh sửa lại</p>
+            </div>
+        </div>
+
+        <!-- Charts + Recent Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Weekly chart -->
+            <div class="lg:col-span-2 bg-white dark:bg-dark-card rounded-2xl p-5 border border-slate-200 dark:border-dark-border">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h3 class="font-bold text-slate-800 dark:text-white">Hoạt động soạn thảo</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Số câu hỏi tạo mới theo tuần</p>
+                    </div>
+                    <select class="text-xs border border-slate-200 dark:border-dark-border rounded-lg px-2 py-1 bg-white dark:bg-dark-card text-slate-600 dark:text-slate-400 outline-none">
+                        <option>4 tuần gần nhất</option>
+                        <option>3 tháng gần nhất</option>
+                    </select>
+                </div>
+                <div class="h-52">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Question type breakdown -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl p-5 border border-slate-200 dark:border-dark-border">
+                <h3 class="font-bold text-slate-800 dark:text-white mb-1">Phân loại câu hỏi</h3>
+                <p class="text-xs text-slate-400 mb-4">Theo dạng đã soạn</p>
+                <div class="flex justify-center mb-4">
+                    <div class="relative w-32 h-32">
+                        <canvas id="typeChart"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <p class="text-2xl font-black text-slate-800 dark:text-white">142</p>
+                            <p class="text-[10px] text-slate-400">tổng câu</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-violet-500 inline-block"></span><span class="text-slate-600 dark:text-slate-400">Trắc nghiệm</span></div>
+                        <span class="font-bold text-slate-700 dark:text-slate-300">78</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span><span class="text-slate-600 dark:text-slate-400">Đúng/Sai</span></div>
+                        <span class="font-bold text-slate-700 dark:text-slate-300">32</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span><span class="text-slate-600 dark:text-slate-400">Điền ô</span></div>
+                        <span class="font-bold text-slate-700 dark:text-slate-300">20</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block"></span><span class="text-slate-600 dark:text-slate-400">Tự luận</span></div>
+                        <span class="font-bold text-slate-700 dark:text-slate-300">12</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent notifications from Admin + Recent questions -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Notifications from Admin -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-dark-border">
+                    <h3 class="font-bold text-slate-800 dark:text-white">Thông báo từ Admin</h3>
+                    <a href="staff-notifications.html" class="text-xs text-violet-600 hover:underline font-semibold">Xem tất cả</a>
+                </div>
+                <div class="divide-y divide-slate-100 dark:divide-dark-border">
+                    <!-- Approved -->
+                    <div class="flex items-start gap-3 px-5 py-4">
+                        <div class="w-8 h-8 bg-emerald-100 dark:bg-emerald-500/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <iconify-icon icon="solar:check-circle-bold" class="text-base text-emerald-600"></iconify-icon>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-white">Câu hỏi đã được duyệt</p>
+                            <p class="text-xs text-slate-500 mt-0.5 truncate">"Tính đạo hàm $f(x) = x^3 + 2x$..." đã vào kho chung.</p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 whitespace-nowrap">2 giờ trước</span>
+                    </div>
+                    <!-- Rejected -->
+                    <div class="flex items-start gap-3 px-5 py-4 bg-red-50/50 dark:bg-red-500/5">
+                        <div class="w-8 h-8 bg-red-100 dark:bg-red-500/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <iconify-icon icon="solar:close-circle-bold" class="text-base text-red-500"></iconify-icon>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-white">Câu hỏi bị từ chối</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Lý do: <span class="text-red-500 font-medium">Đáp án câu B chưa chính xác</span></p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 whitespace-nowrap">5 giờ trước</span>
+                    </div>
+                    <!-- Approved 2 -->
+                    <div class="flex items-start gap-3 px-5 py-4">
+                        <div class="w-8 h-8 bg-emerald-100 dark:bg-emerald-500/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <iconify-icon icon="solar:check-circle-bold" class="text-base text-emerald-600"></iconify-icon>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 dark:text-white">2 câu hỏi đã được duyệt</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Chương 3: Tích phân</p>
+                        </div>
+                        <span class="text-[10px] text-slate-400 whitespace-nowrap">1 ngày trước</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent questions -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border overflow-hidden">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-dark-border">
+                    <h3 class="font-bold text-slate-800 dark:text-white">Câu hỏi gần đây</h3>
+                    <a href="staff-questions.html" class="text-xs text-violet-600 hover:underline font-semibold">Xem tất cả</a>
+                </div>
+                <div class="divide-y divide-slate-100 dark:divide-dark-border">
+                    <div class="flex items-center gap-3 px-5 py-3.5">
+                        <div class="w-8 h-8 bg-amber-100 dark:bg-amber-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <iconify-icon icon="solar:clock-circle-bold" class="text-sm text-amber-500"></iconify-icon>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">Tìm giới hạn $\lim_{x\to 0} \frac{\sin x}{x}$</p>
+                            <p class="text-xs text-slate-400">Giới hạn hàm số · Vận dụng</p>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 bg-amber-100 dark:bg-amber-500/10 text-amber-600 rounded-full font-semibold whitespace-nowrap">Chờ duyệt</span>
+                    </div>
+                    <div class="flex items-center gap-3 px-5 py-3.5">
+                        <div class="w-8 h-8 bg-emerald-100 dark:bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <iconify-icon icon="solar:check-circle-bold" class="text-sm text-emerald-500"></iconify-icon>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">Chứng minh $\int_0^1 x^2 dx = \frac{1}{3}$</p>
+                            <p class="text-xs text-slate-400">Tích phân xác định · Thông hiểu</p>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 rounded-full font-semibold">Đã duyệt</span>
+                    </div>
+                    <div class="flex items-center gap-3 px-5 py-3.5">
+                        <div class="w-8 h-8 bg-red-100 dark:bg-red-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <iconify-icon icon="solar:close-circle-bold" class="text-sm text-red-500"></iconify-icon>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">Đúng/Sai: Hàm số $y = x^2$ đồng biến trên $\mathbb{R}$</p>
+                            <p class="text-xs text-slate-400">Hàm số · Nhận biết</p>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 bg-red-100 dark:bg-red-500/10 text-red-500 rounded-full font-semibold">Từ chối</span>
+                    </div>
+                    <div class="flex items-center gap-3 px-5 py-3.5">
+                        <div class="w-8 h-8 bg-slate-100 dark:bg-slate-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <iconify-icon icon="solar:document-text-linear" class="text-sm text-slate-500"></iconify-icon>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-slate-700 dark:text-slate-300 truncate">Tính $\frac{d}{dx}[\ln(x^2+1)]$</p>
+                            <p class="text-xs text-slate-400">Đạo hàm · Vận dụng cao</p>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-500 rounded-full font-semibold">Nháp</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+    const htmlEl = document.documentElement;
+    let isCollapsed = false;
+
+    function toggleTheme() {
+        htmlEl.classList.toggle('dark');
+        document.getElementById('theme-icon').setAttribute('icon', htmlEl.classList.contains('dark') ? 'solar:sun-linear' : 'solar:moon-linear');
+        updateChartColors(htmlEl.classList.contains('dark'));
+    }
+
+    function toggleSider() {
+        const sider = document.getElementById('sider');
+        const menuTexts = document.querySelectorAll('.menu-text');
+        const icon = document.getElementById('sider-icon');
+        isCollapsed = !isCollapsed;
+        if (isCollapsed) {
+            sider.classList.replace('w-64', 'w-20');
+            icon.setAttribute('icon', 'solar:double-alt-arrow-right-linear');
+            menuTexts.forEach(t => { t.style.opacity = '0'; t.style.width = '0px'; });
+        } else {
+            sider.classList.replace('w-20', 'w-64');
+            icon.setAttribute('icon', 'solar:double-alt-arrow-left-linear');
+            menuTexts.forEach(t => { t.style.opacity = '1'; t.style.width = 'auto'; });
+        }
+    }
+
+    let activityChart, typeChart;
+
+    function initCharts() {
+        const isDark = htmlEl.classList.contains('dark');
+        const gridColor = isDark ? '#334155' : '#f1f5f9';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
+
+        activityChart = new Chart(document.getElementById('activityChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+                datasets: [
+                    { label: 'Tạo mới', data: [3,5,2,4,6,1,0,4,3,5,2,4,1,0,5,6,3,4,2,1,0,4,5,3,6,4,2,0], backgroundColor: '#8b5cf6', borderRadius: 3, barPercentage: 0.6 },
+                    { label: 'Đã duyệt', data: [2,3,1,3,4,0,0,3,2,4,1,3,1,0,4,5,2,3,1,0,0,3,4,2,5,3,1,0], backgroundColor: '#10b981', borderRadius: 3, barPercentage: 0.6 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: textColor, stepSize: 2 } },
+                    x: { grid: { display: false }, ticks: { color: textColor, maxTicksLimit: 7 } }
+                }
+            }
+        });
+
+        typeChart = new Chart(document.getElementById('typeChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Trắc nghiệm', 'Đúng/Sai', 'Điền ô', 'Tự luận'],
+                datasets: [{ data: [78, 32, 20, 12], backgroundColor: ['#8b5cf6', '#10b981', '#38bdf8', '#fb923c'], borderWidth: 0, hoverOffset: 4 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } }
+        });
+    }
+
+    function updateChartColors(isDark) {
+        const gridColor = isDark ? '#334155' : '#f1f5f9';
+        const textColor = isDark ? '#94a3b8' : '#64748b';
+        if (activityChart) {
+            activityChart.options.scales.y.grid.color = gridColor;
+            activityChart.options.scales.y.ticks.color = textColor;
+            activityChart.options.scales.x.ticks.color = textColor;
+            activityChart.options.plugins.legend.labels.color = textColor;
+            activityChart.update();
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initCharts);
+</script>
+</body>
+</html>

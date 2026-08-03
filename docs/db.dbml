@@ -1,0 +1,1103 @@
+// ============================================================
+// DBML - TOÀN BỘ HỆ THỐNG WEB HỌC & THI TOÁN (v5 - FULL, đã vá 5 lỗi kỹ thuật)
+// Docs: https://dbml.dbdiagram.io/docs
+//
+// Nguyên tắc phân loại:
+// 1. "Phân loại nội dung" (role, loại câu hỏi, chương trình, loại kiểm tra,
+//    mức độ, phương thức thanh toán) -> BẢNG LOOKUP, Admin tự thêm qua UI.
+// 2. "Trạng thái workflow" (draft/published, pending/success/failed...)
+//    -> VARCHAR, validate ở code. Thêm trạng thái mới luôn cần code riêng.
+// 3. "Rẽ nhánh cấu trúc lõi cố định 2 giá trị" (parent_type, exam_scope)
+//    -> VARCHAR đơn giản, không cần bảng.
+// ============================================================
+
+
+// ============================================================
+// 00 - BẢNG LOOKUP (Admin tự thêm qua UI, không cần deploy code)
+// ============================================================
+
+Table roles {
+  id     integer [primary key]
+  code   varchar [not null, note: 'student, teacher, admin']
+  name   varchar [not null]
+
+  indexes { code [unique] }
+
+  Note: 'Seed sẵn 3 dòng. Thêm role mới KHÔNG tự động có quyền gì - vẫn cần code middleware phân quyền tương ứng.'
+}
+
+Table program_types {
+  id          integer [primary key]
+  tenant_id   integer [not null, default: 1]
+  code        varchar [not null, note: 'sgk, chuyen_de']
+  name        varchar [not null]
+  created_at  timestamp
+
+  indexes { (tenant_id, code) [unique] }
+}
+
+Table exam_categories {
+  id                integer [primary key]
+  tenant_id         integer [not null, default: 1]
+  code              varchar [not null]
+  name              varchar [not null]
+  program_type_id   integer [note: 'NULL nếu dùng cho scope=library']
+  scope             varchar [not null, note: 'class | library']
+  order_index       integer
+  created_at        timestamp
+
+  indexes { (tenant_id, code) [unique] }
+}
+
+Table difficulty_levels {
+  id           integer [primary key]
+  tenant_id    integer [not null, default: 1]
+  code         varchar [not null]
+  name         varchar [not null]
+  order_index  integer
+
+  indexes { (tenant_id, code) [unique] }
+}
+
+Table question_types {
+  id                       integer [primary key]
+  code                     varchar [not null]
+  name                     varchar [not null]
+  requires_manual_grading  boolean [default: false]
+
+  indexes { code [unique] }
+}
+
+Table payment_methods {
+  id          integer [primary key]
+  tenant_id   integer [not null, default: 1]
+  code        varchar [not null, note: 'bank_transfer, momo, zalopay, vnpay, stripe...']
+  name        varchar [not null]
+  is_active   boolean [default: true, note: 'Admin bật/tắt phương thức hiển thị cho người dùng chọn']
+
+  indexes { (tenant_id, code) [unique] }
+
+  Note: 'Bật/tắt hiển thị không cần code mới, nhưng THÊM 1 cổng thanh toán mới (vd tích hợp Stripe) vẫn cần code tích hợp API riêng - bảng chỉ giúp quản lý cái nào đang được dùng.'
+}
+
+
+// ============================================================
+// 01 - TÀI KHOẢN
+// ============================================================
+
+Table tenants {
+  id          integer [primary key]
+  name        varchar [note: 'hiện tại chỉ có 1 dòng mặc định (id=1), CHƯA dùng multi-tenant']
+  created_at  timestamp
+
+  Note: 'Mọi bảng khác có tenant_id DEFAULT 1 - code hiện tại không cần biết gì về tenant.'
+}
+
+Table users {
+  id              integer [primary key]
+  tenant_id       integer [not null, default: 1]
+  full_name       varchar
+  email           varchar [not null]
+  phone           varchar
+  password_hash   varchar [not null]
+  role_id         integer [not null]
+  avatar_url      varchar
+  is_active       boolean [default: true]
+  email_verified  boolean [default: false, note: 'true sau khi xác thực OTP loại email_verification (xem user_otps)']
+  last_active_at  timestamp [note: 'cập nhật qua heartbeat mỗi 5 phút - Module 18, dùng để suy ra online/offline']
+  created_at      timestamp
+  updated_at      timestamp
+
+  indexes {
+    (tenant_id, email) [unique]
+    (tenant_id, last_active_at)
+  }
+}
+
+Table password_reset_tokens {
+  id          integer [primary key]
+  user_id     integer [not null]
+  token       varchar [not null]
+  expires_at  timestamp
+  used        boolean [default: false]
+  created_at  timestamp
+}
+
+Table user_otps {
+  id          integer [primary key]
+  tenant_id   integer [not null, default: 1]
+  user_id     integer [not null]
+  purpose     varchar [not null, note: 'email_verification | password_reset — rẽ nhánh cố định, validate ở code (mục 3 ở đầu file), KHÔNG dùng chung purpose cho 2 mục đích khác nhau']
+  code_hash   varchar [not null, note: 'hash bcrypt của mã OTP 6 số, không lưu mã gốc']
+  expires_at  timestamp [not null, note: 'TTL 10 phút kể từ lúc tạo']
+  used        boolean [default: false]
+  attempts    integer [default: 0, note: 'số lần nhập sai; khóa mã sau 5 lần để chặn brute-force mã 6 số']
+  created_at  timestamp
+
+  indexes {
+    (user_id, purpose, used)
+    (expires_at)
+  }
+
+  Note: 'Mã OTP ngắn hạn, khác password_reset_tokens (token dạng link dài). Cron dọn dẹp hàng ngày (OtpCleanupService) xóa các dòng đã hết hạn hoặc đã dùng quá 7 ngày để tránh bảng phình to theo thời gian.'
+}
+
+
+// ============================================================
+// 02 - LỚP HỌC
+// ============================================================
+
+Table classes {
+  id                integer [primary key]
+  tenant_id         integer [not null, default: 1]
+  name              varchar [not null]
+  description       text
+  program_type_id   integer [not null]
+  subject           varchar [default: 'Toán']
+  teacher_id        integer [not null]
+  class_code        varchar [not null]
+  is_open           boolean [default: true]
+  deleted_at        timestamp [note: 'soft-delete - NULL nghĩa là lớp chưa bị xóa']
+  created_at        timestamp
+  updated_at        timestamp
+
+  indexes { (tenant_id, class_code) [unique] }
+}
+
+Table class_members {
+  id           integer [primary key]
+  tenant_id    integer [not null, default: 1]
+  class_id     integer [not null]
+  student_id   integer [not null]
+  status       varchar [not null, default: 'pending', note: 'pending | approved | rejected']
+  joined_at    timestamp
+  updated_at   timestamp [note: 'cập nhật mỗi lần đổi status - audit khi cần tra lịch sử duyệt']
+
+  indexes { (class_id, student_id) [unique] }
+}
+
+Table class_announcements {
+  id           integer [primary key]
+  tenant_id    integer [not null, default: 1]
+  class_id     integer [not null]
+  author_id    integer [not null]
+  title        varchar
+  content      text [not null]
+  created_at   timestamp
+}
+
+
+// ============================================================
+// 03 - CHƯƠNG TRÌNH HỌC & BÀI HỌC
+// ============================================================
+
+Table grades {
+  id          integer [primary key]
+  tenant_id   integer [not null, default: 1]
+  name        varchar [note: 'Lớp 10, Lớp 11, Lớp 12...']
+}
+
+Table textbook_sets {
+  id          integer [primary key]
+  tenant_id   integer [not null, default: 1]
+  grade_id    integer [not null]
+  name        varchar [note: 'Kết nối tri thức, Cánh Diều...']
+}
+
+Table chapters {
+  id                integer [primary key]
+  tenant_id         integer [not null, default: 1]
+  textbook_set_id   integer [not null]
+  name              varchar
+  order_index       integer
+}
+
+Table topic_groups {
+  id          integer [primary key]
+  tenant_id   integer [not null, default: 1]
+  name        varchar [note: 'Mất gốc, Ôn thi THPT, Ôn HSG, Olympic, SAT...']
+}
+
+Table topics {
+  id               integer [primary key]
+  tenant_id        integer [not null, default: 1]
+  topic_group_id   integer [not null]
+  name             varchar
+  order_index      integer
+}
+
+Table lessons {
+  id             integer [primary key]
+  tenant_id      integer [not null, default: 1]
+  created_by     integer [not null]
+  parent_type    varchar [not null, note: 'chapter | topic']
+  parent_id      integer [not null]
+  title          varchar [not null]
+  video_url      varchar
+  pdf_url        varchar
+  theory_content text [note: 'HTML - hỗ trợ LaTeX + ảnh']
+  status         varchar [not null, default: 'draft', note: 'draft | published']
+  order_index    integer
+  created_at     timestamp
+  updated_at     timestamp
+}
+
+Table lesson_examples {
+  id          integer [primary key]
+  lesson_id   integer [not null]
+  content     text [note: 'HTML - hỗ trợ LaTeX + ảnh']
+  solution    text [not null, note: 'HTML - hỗ trợ LaTeX + ảnh, bắt buộc phải có']
+}
+
+Table lesson_progress {
+  id               integer [primary key]
+  tenant_id        integer [not null, default: 1]
+  student_id       integer [not null]
+  lesson_id        integer [not null]
+  is_completed     boolean [default: false]
+  last_viewed_at   timestamp
+
+  indexes { (student_id, lesson_id) [unique] }
+}
+
+Table lesson_part_progress {
+  id            integer [primary key]
+  tenant_id     integer [not null, default: 1]
+  student_id    integer [not null]
+  lesson_id     integer [not null]
+  part          varchar [not null, note: 'video | theory | examples — rẽ nhánh cố định, validate ở code']
+  completed_at  timestamp
+
+  indexes { (student_id, lesson_id, part) [unique] }
+
+  Note: 'Hoàn thành theo từng phần nhỏ của bài học. Khi đủ mọi phần mà bài học thực sự có (chỉ tính phần nào tồn tại, vd không có video thì không cần "video") đều nằm trong bảng này, code sẽ tự set lesson_progress.is_completed = true.'
+}
+
+Table lesson_bookmarks {
+  id           integer [primary key]
+  tenant_id    integer [not null, default: 1]
+  student_id   integer [not null]
+  lesson_id    integer [not null]
+
+  indexes { (student_id, lesson_id) [unique] }
+}
+
+
+// ============================================================
+// 04 - NGÂN HÀNG CÂU HỎI
+// ============================================================
+
+Table questions {
+  id                   integer [primary key]
+  tenant_id            integer [not null, default: 1]
+  created_by           integer [not null]
+  question_type_id     integer [not null]
+  difficulty_level_id  integer [not null]
+  parent_type          varchar [note: 'chapter | topic - NULL nếu chưa gán chương/chủ đề nào']
+  parent_id            integer [note: 'NULL nếu chưa gán chương/chủ đề nào']
+
+  content              text [not null, note: 'HTML - hỗ trợ LaTeX + ảnh, KHÔNG dùng cột image_url riêng']
+  options              json [note: 'danh sách lựa chọn - mỗi option cũng là HTML']
+  correct_answer       json [note: 'đáp án đúng - cấu trúc tùy question_type']
+  solution             text [not null, note: 'HTML - hỗ trợ LaTeX + ảnh, lời giải + giải thích, bắt buộc phải có']
+
+  owner_scope          varchar [not null, default: 'teacher', note: '''system (chỉ Admin tạo/sửa, ai cũng đọc) | teacher (riêng created_by, không giáo viên nào khác đọc được) - xem rule.md/rule_phan_tach_noi_dung.md''']
+  status               varchar [not null, default: 'draft', note: 'draft | pending | approved | rejected']
+  created_at           timestamp
+  updated_at           timestamp
+
+  indexes {
+    (tenant_id, parent_type, parent_id)
+    (tenant_id, difficulty_level_id)
+    (tenant_id, question_type_id)
+  }
+
+  Note: '''
+  Ví dụ correct_answer theo question_type:
+  single_choice: { "correct_option": "B" }
+  multiple_choice: { "correct_options": ["A", "C"] }
+  true_false: { "a": true, "b": false, "c": true, "d": false }
+  short_answer: { "value": "Talet", "case_sensitive": false }
+  fill_blank_number: { "value": "4.21", "box_count": 4, "ignore_decimal_separator": true }
+  essay: NULL - chấm tay dựa vào solution làm đáp án mẫu.
+  '''
+}
+
+
+// ============================================================
+// 05 - BÀI LUYỆN TẬP
+// ============================================================
+
+Table practice_sets {
+  id           integer [primary key]
+  tenant_id    integer [not null, default: 1]
+  lesson_id    integer [not null]
+  created_by   integer [not null]
+  title        varchar
+  created_at   timestamp
+}
+
+Table practice_set_questions {
+  id                integer [primary key]
+  practice_set_id   integer [not null]
+  question_id       integer [not null]
+  order_index       integer
+
+  indexes { (practice_set_id, question_id) [unique] }
+}
+
+Table practice_attempts {
+  id                integer [primary key]
+  tenant_id         integer [not null, default: 1]
+  student_id        integer [not null]
+  practice_set_id   integer [not null]
+  answers           json
+  score             decimal
+  total_questions   integer
+  correct_count     integer
+  started_at        timestamp
+  submitted_at      timestamp
+  updated_at        timestamp
+
+  indexes { (student_id, practice_set_id) }
+}
+
+
+// ============================================================
+// 06 - BÀI TẬP
+// ============================================================
+
+Table assignments {
+  id                 integer [primary key]
+  tenant_id          integer [not null, default: 1]
+  class_id           integer [not null]
+  created_by         integer [not null]
+  title              varchar [not null]
+  description        text
+  due_date           timestamp
+  allow_late_submit  boolean [default: false]
+  status             varchar [not null, default: 'draft', note: 'draft | published | closed']
+  created_at         timestamp
+}
+
+Table assignment_questions {
+  id              integer [primary key]
+  assignment_id   integer [not null]
+  question_id     integer [not null]
+  order_index     integer
+
+  indexes { (assignment_id, question_id) [unique] }
+}
+
+Table assignment_submissions {
+  id                integer [primary key]
+  tenant_id         integer [not null, default: 1]
+  assignment_id     integer [not null]
+  student_id        integer [not null]
+  answers           json
+  auto_score        decimal
+  manual_score      decimal
+  final_score       decimal
+  teacher_feedback  text
+  submitted_at      timestamp
+  graded_at         timestamp
+  is_late           boolean [default: false]
+
+  indexes { (assignment_id, student_id) [unique] }
+}
+
+
+// ============================================================
+// 07 - KIỂM TRA / ĐỀ THI
+// ============================================================
+
+Table exams {
+  id                        integer [primary key]
+  tenant_id                 integer [not null, default: 1]
+  created_by                integer [not null]
+  scope                     varchar [not null, default: 'class', note: '''class | library - library CHỈ Admin được tạo (rule.md) vì không giới hạn theo lớp, hiện với MỌI học sinh trong tenant''']
+  program_type_id           integer [note: 'NULL nếu scope=library']
+  exam_category_id          integer [note: 'loại đề có sẵn - mutually exclusive với custom_category_name, xem note bảng']
+  custom_category_name      varchar [note: 'giáo viên tự đặt tên loại đề thay vì chọn từ exam_categories - mutually exclusive với exam_category_id']
+  class_id                  integer [note: 'bắt buộc nếu scope=class']
+  grade_id                  integer [note: 'bắt buộc nếu scope=library']
+  chapter_id                integer [note: 'nếu kiểm tra chương - SGK']
+  topic_id                  integer [note: 'nếu kiểm tra chương - Chuyên đề']
+  source_school             varchar [note: 'chỉ dùng cho category tuyển sinh']
+  school_year               varchar
+  title                     varchar [not null]
+  description               text
+  duration_minutes          integer
+  start_time                timestamp
+  end_time                  timestamp
+  total_score               decimal [default: 10]
+
+  is_random                 boolean [default: false, note: 'true = mỗi học sinh được bốc ngẫu nhiên random_question_count câu TỪ CHÍNH exam_question_pool của đề này (không phải từ toàn bộ ngân hàng theo chương/mức độ)']
+  random_question_count     integer [note: 'số câu mỗi học sinh làm khi is_random=true; NULL hoặc >= số câu trong pool = học sinh làm cả pool']
+  shuffle_questions         boolean [default: true, note: 'chỉ đảo THỨ TỰ câu hỏi, không đổi câu hỏi - khác is_random']
+  shuffle_options           boolean [default: true, note: 'đảo thứ tự đáp án A/B/C/D']
+
+  show_result_immediately   boolean [default: false]
+  allow_multiple_attempts   boolean [default: false, note: 'false nếu scope=class, mặc định true nếu scope=library']
+  status                    varchar [not null, default: 'draft', note: 'draft | pending | published | closed']
+  created_at                timestamp
+
+  indexes {
+    (tenant_id, scope, exam_category_id)
+    (tenant_id, grade_id)
+    class_id
+  }
+
+  Note: '''
+  Mọi đề thi (class hay library) đều PHẢI import câu hỏi vào exam_question_pool trước -
+  không còn khái niệm ma trận (exam_matrix, đã bỏ). is_random chỉ là bốc ngẫu nhiên MỘT
+  TẬP CON của pool đã import cho mỗi học sinh, không random từ toàn bộ ngân hàng câu hỏi
+  theo chương/mức độ nữa (thiết kế cũ, đã thay đổi - xem lịch sử trong define.md PHẦN 7).
+  '''
+}
+
+Table exam_question_pool {
+  id            integer [primary key]
+  exam_id       integer [not null]
+  question_id   integer [not null]
+  order_index   integer
+
+  indexes { (exam_id, question_id) [unique] }
+
+  Note: 'Câu hỏi giáo viên/admin đã import vào đề - dùng cho MỌI đề, random hay không (xem note bảng exams).'
+}
+
+Table exam_codes {
+  id               integer [primary key]
+  exam_id          integer [not null]
+  student_id       integer [not null]
+  code_number      varchar
+  question_order   json [note: 'danh sách question_id đã chọn/đảo cho lượt làm này']
+  option_order     json
+  created_at       timestamp
+
+  indexes { (exam_id, student_id) }
+
+  Note: 'Không đặt unique(exam_id, student_id) vì scope=library có thể làm nhiều lần, mỗi lần 1 mã đề riêng nếu is_random=true. Với scope=class (1 lần duy nhất) validate ở code thay vì DB constraint.'
+}
+
+Table exam_submissions {
+  id                   integer [primary key]
+  tenant_id            integer [not null, default: 1]
+  exam_id              integer [not null]
+  student_id           integer [not null]
+  exam_code_id         integer
+  answers              json
+  score                decimal
+  time_spent_seconds   integer
+  status               varchar [not null, default: 'in_progress', note: 'in_progress | submitted | auto_submitted']
+  started_at           timestamp
+  submitted_at         timestamp
+
+  indexes { (student_id, exam_id) }
+
+  Note: 'Nguồn dữ liệu gốc để tính điểm gần nhất/điểm TB - xem bảng exam_student_stats bên dưới.'
+}
+
+Table exam_student_stats {
+  id                 integer [primary key]
+  tenant_id          integer [not null, default: 1]
+  exam_id            integer [not null]
+  student_id         integer [not null]
+
+  attempt_count      integer [default: 0]
+  latest_score       decimal [note: 'điểm của lần nộp gần nhất (theo submitted_at)']
+  average_score      decimal [note: 'điểm trung bình tất cả các lần làm']
+  best_score         decimal [note: 'điểm cao nhất']
+  last_submitted_at  timestamp
+
+  indexes { (exam_id, student_id) [unique] }
+
+  Note: '''
+  BẢNG CACHE - KHÔNG BẮT BUỘC CÓ NGAY TỪ ĐẦU.
+  scope=class (1 lần) hoặc số lượt làm ít: tính trực tiếp từ exam_submissions
+  bằng AVG()/ORDER BY, không cần bảng này. Chỉ dùng khi cần tối ưu hiệu năng
+  ở quy mô lớn, cập nhật bằng trigger/code ngay khi có submission mới.
+  '''
+}
+
+
+// ============================================================
+// 08 - GÓI THÀNH VIÊN & THANH TOÁN
+// ============================================================
+
+Table membership_plans {
+  id             integer [primary key]
+  tenant_id      integer [not null, default: 1]
+  code           varchar [not null, note: 'free, premium_monthly, premium_yearly...']
+  name           varchar [not null]
+  description    text
+  price          decimal [not null]
+  currency       varchar [default: 'VND']
+  duration_days  integer [not null, note: 'số ngày hiệu lực khi mua gói này']
+  features       json [note: 'quyền lợi, vd: {"access_library_exams": true, "max_classes": 5}']
+  is_active      boolean [default: true]
+  target_role    varchar [default: 'both', note: 'student | teacher | both - gói dành cho đối tượng nào']
+  created_at     timestamp
+
+  Note: 'Admin tự tạo/sửa gói qua UI - MIỄN LÀ "features" chỉ là cờ bật/tắt đã được code hỗ trợ sẵn, thêm quyền lợi hoàn toàn mới vẫn cần code kiểm tra riêng.'
+}
+
+Table user_memberships {
+  id            integer [primary key]
+  tenant_id     integer [not null, default: 1]
+  user_id       integer [not null]
+  plan_id       integer [not null]
+  status        varchar [not null, default: 'active', note: 'active | expired | cancelled']
+  start_at      timestamp [not null]
+  end_at        timestamp [not null]
+  auto_renew    boolean [default: false]
+  created_at    timestamp
+
+  indexes { (user_id, status) }
+
+  Note: 'Mỗi lần mua/gia hạn tạo record mới, giữ lịch sử gói cũ. Quyền truy cập hiện tại = status=active và end_at > now().'
+}
+
+Table payments {
+  id                        integer [primary key]
+  tenant_id                 integer [not null, default: 1]
+  user_id                   integer [not null]
+  membership_id             integer [note: 'FK user_memberships']
+  plan_id                   integer [not null, note: 'snapshot plan tại thời điểm mua']
+
+  amount                    decimal [not null]
+  currency                  varchar [default: 'VND']
+  payment_method_id         integer [not null]
+  provider_transaction_id   varchar [note: 'mã giao dịch phía cổng thanh toán để đối soát']
+
+  coupon_id                 integer [note: 'FK coupons - NULL nếu không dùng mã giảm giá']
+  discount_amount           decimal [default: 0, note: 'số tiền đã giảm - lưu lại để đối soát, không tính lại từ coupon vì coupon có thể bị sửa/xóa sau này']
+
+  status                    varchar [not null, default: 'pending', note: 'pending | success | failed | refunded']
+  paid_at                   timestamp
+  created_at                timestamp
+
+  indexes {
+    (user_id, status)
+    (tenant_id, created_at)
+  }
+
+  Note: 'Bảng này đồng thời là lịch sử thanh toán - mỗi dòng là 1 giao dịch, không cần bảng payment_history riêng.'
+}
+
+Table coupons {
+  id                  integer [primary key]
+  tenant_id           integer [not null, default: 1]
+  code                varchar [not null, note: 'mã người dùng nhập, in hoa, vd SUMMER2026']
+  discount_type       varchar [not null, note: 'percent | fixed_amount']
+  discount_value      decimal [not null, note: 'nếu percent: 0-100; nếu fixed_amount: số tiền VND']
+  applicable_plan_id  integer [note: 'NULL = áp dụng mọi gói, hoặc chỉ định 1 membership_plans cụ thể']
+  max_uses            integer [note: 'NULL = không giới hạn']
+  used_count          integer [default: 0]
+  valid_from          timestamp
+  valid_to            timestamp
+  is_active           boolean [default: true]
+  created_at          timestamp
+
+  indexes { (tenant_id, code) [unique] }
+
+  Note: '''
+  Validate lúc user nhập mã: is_active=true, valid_from <= now() <= valid_to,
+  used_count < max_uses (nếu có), applicable_plan_id khớp gói đang mua (nếu có chỉ định).
+  used_count chỉ tăng SAU KHI thanh toán thành công, không tăng lúc tạo payments (pending).
+  '''
+}
+
+Table admin_action_logs {
+  id           integer [primary key]
+  tenant_id    integer [not null, default: 1]
+  admin_id     integer [not null, note: 'FK users - admin nào thao tác']
+  action       varchar [not null, note: 'vd payment_reconcile | membership_renew | membership_cancel']
+  target_type  varchar [not null, note: 'payment | user_membership']
+  target_id    integer [not null]
+  note         text [not null, note: 'lý do/ghi chú bắt buộc nhập khi thao tác thủ công']
+  created_at   timestamp
+
+  indexes { (target_type, target_id) }
+
+  Note: 'Audit trail dùng chung cho mọi thao tác thủ công của Admin cần ghi "ai làm, vì sao" - đối soát giao dịch, gia hạn/hủy gói thủ công.'
+}
+
+
+// ============================================================
+// 09 - QUẢN TRỊ HỆ THỐNG
+// ============================================================
+
+Table system_settings {
+  id          integer [primary key]
+  tenant_id   integer [not null, default: 1]
+  key         varchar [not null]
+  value       varchar
+  updated_at  timestamp
+
+  indexes { (tenant_id, key) [unique] }
+}
+
+
+// ============================================================
+// 11 - THÔNG BÁO (NOTIFICATIONS)
+// ============================================================
+
+Table notifications {
+  id              integer [primary key]
+  tenant_id       integer [not null, default: 1]
+  user_id         integer [not null, note: 'người nhận']
+
+  type            varchar [not null, note: 'class_approved | class_rejected | assignment_graded | assignment_new | exam_published | exam_result_published | membership_expiring | payment_success | system_broadcast | comment_reply | badge_earned...']
+  title           varchar [not null]
+  body            text
+  link_url        varchar [note: 'deep link tới màn hình liên quan']
+  related_type    varchar [note: 'assignment | exam | class | badge...']
+  related_id      integer
+
+  is_read         boolean [default: false]
+  created_at      timestamp
+
+  indexes {
+    (user_id, is_read)
+    (tenant_id, created_at)
+  }
+
+  Note: 'Dùng 1 bảng chung cho mọi loại thông báo thay vì tách bảng riêng từng loại - UI hiển thị theo cùng 1 khuôn (title/body/link).'
+}
+
+Table notification_preferences {
+  id                   integer [primary key]
+  user_id              integer [not null]
+  notification_type    varchar [not null]
+  in_app               boolean [default: true]
+  email                boolean [default: true]
+  push                 boolean [default: false]
+
+  indexes { (user_id, notification_type) [unique] }
+
+  Note: 'Nếu user chưa có record cho 1 loại -> áp dụng mặc định (in_app=true, email=true, push=false) ở code, không cần seed sẵn hết.'
+}
+
+
+// ============================================================
+// 12 - PHIÊN ĐĂNG NHẬP (SESSIONS)
+// ============================================================
+
+Table sessions {
+  id                     integer [primary key]
+  tenant_id              integer [not null, default: 1]
+  user_id                integer [not null]
+  refresh_token_hash     varchar [not null, note: 'chỉ lưu hash, không lưu token thô']
+  device_info            varchar [note: 'vd: Chrome trên Windows - lấy từ User-Agent']
+  ip_address             varchar
+  is_revoked             boolean [default: false]
+  expires_at             timestamp [not null]
+  created_at             timestamp
+  last_used_at           timestamp
+
+  indexes {
+    (user_id, is_revoked)
+  }
+
+  Note: 'Đổi mật khẩu / "đăng xuất mọi thiết bị" -> UPDATE is_revoked=true WHERE user_id=?. Access token (JWT) không lưu ở đây, chỉ refresh token cần lưu để có thể thu hồi.'
+}
+
+
+// ============================================================
+// 13 - GAMIFICATION (EXP, HUY HIỆU, STREAK)
+// ============================================================
+
+Table badges {
+  id                integer [primary key]
+  tenant_id         integer [not null, default: 1]
+  code              varchar [not null]
+  name              varchar [not null]
+  description       text
+  icon_url          varchar
+  condition_type    varchar [not null, note: 'streak_days | total_exp | exams_completed | perfect_score_count...']
+  condition_value   integer [not null]
+  is_active         boolean [default: true]
+
+  indexes { (tenant_id, code) [unique] }
+}
+
+Table user_badges {
+  id           integer [primary key]
+  tenant_id    integer [not null, default: 1]
+  user_id      integer [not null]
+  badge_id     integer [not null]
+  earned_at    timestamp
+
+  indexes { (user_id, badge_id) [unique] }
+}
+
+Table user_exp_log {
+  id             integer [primary key]
+  tenant_id      integer [not null, default: 1]
+  user_id        integer [not null]
+  amount         integer [not null]
+  reason         varchar [not null, note: 'lesson_completed | practice_submitted | assignment_submitted | exam_submitted | daily_login | streak_bonus...']
+  related_type   varchar
+  related_id     integer
+  created_at     timestamp
+
+  indexes { (user_id, created_at) }
+
+  Note: 'Tổng EXP = SUM(amount) WHERE user_id=? - tính trực tiếp, không lưu cột total_exp riêng trừ khi cần tối ưu hiệu năng bảng xếp hạng sau này.'
+}
+
+Table user_streaks {
+  id                  integer [primary key]
+  tenant_id           integer [not null, default: 1]
+  user_id             integer [not null]
+  current_streak      integer [default: 0]
+  longest_streak      integer [default: 0]
+  last_active_date    date
+
+  indexes { user_id [unique] }
+}
+
+
+// ============================================================
+// 14 - LỊCH HỌC (CALENDAR / SCHEDULE)
+// ============================================================
+
+Table class_schedule_events {
+  id              integer [primary key]
+  tenant_id       integer [not null, default: 1]
+  class_id        integer [not null]
+  created_by      integer [not null]
+
+  title           varchar [not null]
+  description     text
+  event_type      varchar [not null, note: 'lesson | exam | deadline | other']
+  related_type    varchar [note: 'exam | assignment - nếu tự động sinh từ đối tượng khác']
+  related_id      integer
+
+  start_at        timestamp [not null]
+  end_at          timestamp
+  created_at      timestamp
+
+  indexes { (class_id, start_at) }
+
+  Note: 'Lịch cá nhân học sinh = gộp sự kiện của mọi lớp đang approved, không lưu trùng lặp. Sự kiện có related_id khác NULL (tự sinh từ exam/assignment) không cho sửa trực tiếp ở màn hình lịch.'
+}
+
+
+// ============================================================
+// 15 - CHAT / THẢO LUẬN TRONG LỚP
+// ============================================================
+
+Table class_messages {
+  id            integer [primary key]
+  tenant_id     integer [not null, default: 1]
+  class_id      integer [not null]
+  sender_id     integer [not null]
+
+  content       text [not null]
+  is_pinned     boolean [default: false]
+  is_deleted    boolean [default: false, note: 'soft-delete để giữ bằng chứng nếu có tranh chấp']
+  created_at    timestamp
+
+  indexes { (class_id, created_at) }
+}
+
+
+// ============================================================
+// 16 - ĐÁNH GIÁ & BÌNH LUẬN BÀI HỌC
+// ============================================================
+
+Table lesson_ratings {
+  id            integer [primary key]
+  tenant_id     integer [not null, default: 1]
+  lesson_id     integer [not null]
+  student_id    integer [not null]
+  stars         integer [not null, note: '1-5']
+  created_at    timestamp
+
+  indexes { (lesson_id, student_id) [unique] }
+
+  Note: '1 học sinh chỉ 1 record/bài học - đánh giá lại thì UPDATE đè, không tạo record mới (khác practice_attempts).'
+}
+
+Table lesson_comments {
+  id                   integer [primary key]
+  tenant_id            integer [not null, default: 1]
+  lesson_id            integer [not null]
+  user_id              integer [not null]
+  parent_comment_id    integer [note: 'tự tham chiếu - trả lời 1 bình luận khác, giới hạn 1 cấp ở UI']
+  content              text [not null]
+  is_hidden            boolean [default: false]
+  created_at           timestamp
+
+  indexes { (lesson_id, created_at) }
+}
+
+
+// ============================================================
+// 17 - TRỢ LÝ AI (LỊCH SỬ HỘI THOẠI)
+// ============================================================
+
+Table ai_conversations {
+  id              integer [primary key]
+  tenant_id       integer [not null, default: 1]
+  user_id         integer [not null]
+  title           varchar
+  context_type    varchar [note: 'lesson | question | general']
+  context_id      integer
+  created_at      timestamp
+  updated_at      timestamp
+
+  indexes { (user_id, updated_at) }
+}
+
+Table ai_messages {
+  id                integer [primary key]
+  tenant_id         integer [not null, default: 1]
+  conversation_id   integer [not null]
+  role              varchar [not null, note: 'user | assistant']
+  content           text [not null]
+  image_url         varchar [note: 'ảnh chụp bài làm tay, nếu có']
+  feedback          varchar [note: 'helpful | not_helpful - chỉ áp dụng role=assistant']
+  created_at        timestamp
+
+  indexes { (conversation_id, created_at) }
+}
+
+
+// ============================================================
+// 18 - ANALYTICS (LƯỢT TRUY CẬP)
+// ============================================================
+
+Table page_views {
+  id            integer [primary key]
+  tenant_id     integer [not null, default: 1]
+  user_id       integer [note: 'NULL nếu khách chưa đăng nhập']
+  path          varchar [not null, note: 'vd /lessons/123, /exams/45']
+  referrer      varchar
+  device_type   varchar [note: 'desktop | mobile | tablet']
+  created_at    timestamp
+
+  indexes {
+    (tenant_id, created_at)
+    (tenant_id, path)
+  }
+
+  Note: '''
+  Ghi mỗi lần chuyển trang, kể cả khách chưa đăng nhập - phục vụ phân tích traffic tổng thể.
+  KHÔNG dùng để suy ra online/offline (đó là việc của users.last_active_at, ghi mỗi 5 phút,
+  chỉ cho user đã đăng nhập) - hai bảng phục vụ 2 mục đích khác nhau, không gộp chung.
+  Frontend gọi POST /analytics/pageview (không chặn render) mỗi khi chuyển route.
+  '''
+}
+
+
+// ============================================================
+// QUAN HỆ (REFERENCES)
+// ============================================================
+
+Ref: users.tenant_id > tenants.id
+Ref: users.role_id > roles.id
+Ref: password_reset_tokens.user_id > users.id
+Ref: user_otps.user_id > users.id
+
+Ref: classes.tenant_id > tenants.id
+Ref: classes.teacher_id > users.id
+Ref: classes.program_type_id > program_types.id
+Ref: class_members.class_id > classes.id
+Ref: class_members.student_id > users.id
+Ref: class_announcements.class_id > classes.id
+Ref: class_announcements.author_id > users.id
+
+Ref: textbook_sets.grade_id > grades.id
+Ref: chapters.textbook_set_id > textbook_sets.id
+Ref: topics.topic_group_id > topic_groups.id
+Ref: lessons.created_by > users.id
+Ref: lesson_examples.lesson_id > lessons.id
+Ref: lesson_progress.student_id > users.id
+Ref: lesson_progress.lesson_id > lessons.id
+Ref: lesson_part_progress.student_id > users.id
+Ref: lesson_part_progress.lesson_id > lessons.id
+Ref: lesson_bookmarks.student_id > users.id
+Ref: lesson_bookmarks.lesson_id > lessons.id
+
+Ref: questions.created_by > users.id
+Ref: questions.question_type_id > question_types.id
+Ref: questions.difficulty_level_id > difficulty_levels.id
+
+Ref: practice_sets.lesson_id > lessons.id
+Ref: practice_sets.created_by > users.id
+Ref: practice_set_questions.practice_set_id > practice_sets.id
+Ref: practice_set_questions.question_id > questions.id
+Ref: practice_attempts.student_id > users.id
+Ref: practice_attempts.practice_set_id > practice_sets.id
+
+Ref: assignments.class_id > classes.id
+Ref: assignments.created_by > users.id
+Ref: assignment_questions.assignment_id > assignments.id
+Ref: assignment_questions.question_id > questions.id
+Ref: assignment_submissions.assignment_id > assignments.id
+Ref: assignment_submissions.student_id > users.id
+
+Ref: exams.created_by > users.id
+Ref: exams.class_id > classes.id
+Ref: exams.grade_id > grades.id
+Ref: exams.chapter_id > chapters.id
+Ref: exams.topic_id > topics.id
+Ref: exams.program_type_id > program_types.id
+Ref: exams.exam_category_id > exam_categories.id
+Ref: exam_categories.program_type_id > program_types.id
+Ref: exam_question_pool.exam_id > exams.id
+Ref: exam_question_pool.question_id > questions.id
+Ref: exam_codes.exam_id > exams.id
+Ref: exam_codes.student_id > users.id
+Ref: exam_submissions.exam_id > exams.id
+Ref: exam_submissions.student_id > users.id
+Ref: exam_submissions.exam_code_id > exam_codes.id
+Ref: exam_student_stats.exam_id > exams.id
+Ref: exam_student_stats.student_id > users.id
+
+Ref: membership_plans.tenant_id > tenants.id
+Ref: user_memberships.user_id > users.id
+Ref: user_memberships.plan_id > membership_plans.id
+Ref: payments.user_id > users.id
+Ref: payments.membership_id > user_memberships.id
+Ref: payments.plan_id > membership_plans.id
+Ref: payments.payment_method_id > payment_methods.id
+Ref: payments.coupon_id > coupons.id
+Ref: coupons.applicable_plan_id > membership_plans.id
+
+Ref: system_settings.tenant_id > tenants.id
+
+Ref: notifications.user_id > users.id
+Ref: notification_preferences.user_id > users.id
+
+Ref: sessions.user_id > users.id
+
+Ref: badges.tenant_id > tenants.id
+Ref: user_badges.user_id > users.id
+Ref: user_badges.badge_id > badges.id
+Ref: user_exp_log.user_id > users.id
+Ref: user_streaks.user_id > users.id
+
+Ref: class_schedule_events.class_id > classes.id
+Ref: class_schedule_events.created_by > users.id
+
+Ref: class_messages.class_id > classes.id
+Ref: class_messages.sender_id > users.id
+
+Ref: lesson_ratings.lesson_id > lessons.id
+Ref: lesson_ratings.student_id > users.id
+Ref: lesson_comments.lesson_id > lessons.id
+Ref: lesson_comments.user_id > users.id
+Ref: lesson_comments.parent_comment_id > lesson_comments.id
+
+Ref: ai_conversations.user_id > users.id
+Ref: ai_messages.conversation_id > ai_conversations.id
+Ref: page_views.user_id > users.id
+
+
+// ============================================================
+// NHÓM BẢNG
+// ============================================================
+
+TableGroup "00 - Danh mục lookup" {
+  roles
+  program_types
+  exam_categories
+  difficulty_levels
+  question_types
+  payment_methods
+}
+
+TableGroup "01 - Tài khoản" {
+  tenants
+  users
+  password_reset_tokens
+  user_otps
+}
+
+TableGroup "02 - Lớp học" {
+  classes
+  class_members
+  class_announcements
+}
+
+TableGroup "03 - Chương trình học & Bài học" {
+  grades
+  textbook_sets
+  chapters
+  topic_groups
+  topics
+  lessons
+  lesson_examples
+  lesson_progress
+  lesson_part_progress
+  lesson_bookmarks
+}
+
+TableGroup "04 - Ngân hàng câu hỏi" {
+  questions
+}
+
+TableGroup "05 - Bài luyện tập" {
+  practice_sets
+  practice_set_questions
+  practice_attempts
+}
+
+TableGroup "06 - Bài tập" {
+  assignments
+  assignment_questions
+  assignment_submissions
+}
+
+TableGroup "07 - Kiểm tra / Đề thi" {
+  exams
+  exam_question_pool
+  exam_codes
+  exam_submissions
+  exam_student_stats
+}
+
+TableGroup "08 - Gói thành viên & Thanh toán" {
+  membership_plans
+  user_memberships
+  payments
+  coupons
+}
+
+TableGroup "09 - Quản trị hệ thống" {
+  system_settings
+}
+
+TableGroup "10 - Thông báo & Session" {
+  notifications
+  notification_preferences
+  sessions
+}
+
+TableGroup "11 - Gamification" {
+  badges
+  user_badges
+  user_exp_log
+  user_streaks
+}
+
+TableGroup "12 - Lịch học & Chat lớp" {
+  class_schedule_events
+  class_messages
+}
+
+TableGroup "13 - Đánh giá bài học & Trợ lý AI" {
+  lesson_ratings
+  lesson_comments
+  ai_conversations
+  ai_messages
+}
+
+TableGroup "18 - Analytics" {
+  page_views
+}

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathLearn | Danh mục hệ thống</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        darkMode: 'class',
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['IBM Plex Sans', 'sans-serif'],
+                    display: ['Space Grotesk', 'sans-serif'],
+                    mono: ['IBM Plex Mono', 'monospace'],
+                },
+                colors: {
+                    dark: { bg: '#0f172a', card: '#1e293b', border: '#334155' },
+                    primary: { DEFAULT: '#4F46E5', dark: '#818CF8' },
+                    accent: '#22D3EE',
+                }
+            }
+        }
+    }
+</script>
+<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    body { font-family: 'IBM Plex Sans', sans-serif; }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', sans-serif; }
+    .font-num { font-family: 'IBM Plex Mono', monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    .sider-transition { transition: width 0.3s cubic-bezier(0.2, 0, 0, 1); }
+    .menu-text { transition: opacity 0.2s, width 0.2s; white-space: nowrap; overflow: hidden; }
+
+    .ant-input, .ant-select { border: 1px solid #d9d9d9; border-radius: 8px; transition: all 0.2s; width: 100%; padding: 8px 12px; font-size: 14px; outline: none; background-color: transparent; }
+    .ant-input:focus, .ant-select:focus { border-color: #4F46E5; box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1); }
+    .dark .ant-input, .dark .ant-select { border-color: #475569; color: #f1f5f9; background-color: #1e293b; }
+    .dark .ant-input:focus, .dark .ant-select:focus { border-color: #818CF8; box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2); }
+
+    .lookup-tab.active { background-color: #e0e7ff; color: #4f46e5; font-weight: 700; border-right: 3px solid #4f46e5; }
+    .dark .lookup-tab.active { background-color: #312e81; color: #818cf8; border-right-color: #818cf8; }
+
+    .data-table { width: 100%; text-align: left; border-collapse: collapse; }
+    .data-table thead th { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #94a3b8; padding: 12px 16px; border-bottom: 1px solid #e2e8f0; }
+    .dark .data-table thead th { color: #64748b; border-color: #334155; }
+    .data-table tbody td { padding: 14px 16px; font-size: 14px; }
+    .data-table tbody tr { border-bottom: 1px solid #f1f5f9; transition: background-color 0.15s; }
+    .dark .data-table tbody tr { border-color: rgba(51,65,85,0.5); }
+    .data-table tbody tr:hover { background: #f8fafc; }
+    .dark .data-table tbody tr:hover { background: rgba(30,41,59,0.5); }
+    .data-table tbody tr:last-child { border-bottom: none; }
+</style>
+</head>
+<body class="bg-[#f4f7fe] dark:bg-dark-bg text-slate-800 dark:text-slate-200 antialiased h-screen overflow-hidden flex transition-colors duration-300">
+
+    <aside id="sider" class="bg-white dark:bg-dark-card border-r border-slate-200 dark:border-dark-border flex flex-col h-full sider-transition w-64 flex-shrink-0 z-20 relative transition-colors duration-300">
+        <div class="h-16 flex items-center justify-center gap-3 border-b border-slate-200 dark:border-dark-border px-4 overflow-hidden whitespace-nowrap">
+            <iconify-icon icon="solar:shield-keyhole-bold" class="text-2xl text-primary dark:text-primary-dark flex-shrink-0"></iconify-icon>
+            <span class="font-display font-bold text-lg tracking-tight menu-text text-slate-900 dark:text-white">MATH<span class="text-primary dark:text-primary-dark">LEARN</span></span>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <a href="dashboard.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:widget-5-bold" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tổng quan</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Cấu hình &amp; Chương trình học</p>
+            <a href="config.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:settings-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Cấu hình hệ thống</span>
+            </a>
+            <a href="curriculumtree.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:sitemap-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Khung chương trình</span>
+            </a>
+            <a href="managecurriculum.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:book-bookmark-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài học theo chương</span>
+            </a>
+            <a href="managelookup.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:list-check-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Danh mục (mức độ/loại đề...)</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Ngân hàng câu hỏi &amp; Đề thi</p>
+            <a href="createquestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:pen-new-square-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo câu hỏi hệ thống</span>
+            </a>
+            <a href="managequestion.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-text-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Ngân hàng câu hỏi</span>
+            </a>
+            <a href="createexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Tạo đề thi hệ thống</span>
+            </a>
+            <a href="manageexam.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:clipboard-list-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Kho đề thi hệ thống</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Kinh doanh</p>
+            <a href="manageplan.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:crown-star-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói thành viên</span>
+            </a>
+            <a href="managecoupon.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:ticket-sale-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Mã giảm giá</span>
+            </a>
+            <a href="managesubcription.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:refresh-circle-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Gói của người dùng</span>
+            </a>
+            <a href="managetransaction.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:wallet-money-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Giao dịch</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Vận hành</p>
+            <a href="manageuser.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:users-group-rounded-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Người dùng</span>
+            </a>
+            <a href="managenotifi.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:bell-bing-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Thông báo</span>
+            </a>
+            <a href="manageblog.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:document-add-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Bài viết Blog</span>
+            </a>
+            <a href="managereport.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:shield-warning-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Báo cáo vi phạm</span>
+            </a>
+            <p class="px-3 pt-4 pb-1 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider menu-text">Analytics</p>
+            <a href="manageanalytics.html" class="sider-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors overflow-hidden group font-medium">
+                <iconify-icon icon="solar:graph-new-up-linear" class="text-xl flex-shrink-0 group-hover:text-primary dark:group-hover:text-primary-dark transition-colors"></iconify-icon>
+                <span class="text-sm menu-text">Lượt truy cập</span>
+            </a>
+        </nav>
+        <button onclick="toggleSider()" class="h-12 border-t border-slate-200 dark:border-dark-border flex items-center justify-center hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 transition-colors">
+            <iconify-icon icon="solar:double-alt-arrow-left-linear" id="sider-icon" class="text-xl transition-transform"></iconify-icon>
+        </button>
+    </aside>
+
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        <header class="h-16 bg-white dark:bg-dark-card border-b border-slate-200 dark:border-dark-border flex items-center justify-between px-4 sm:px-6 z-10 flex-shrink-0 transition-colors duration-300">
+            <div class="flex items-center gap-4 w-full max-w-md">
+                <button class="md:hidden text-slate-500 hover:text-primary text-xl"><iconify-icon icon="solar:hamburger-menu-linear"></iconify-icon></button>
+                <div class="relative w-full hidden sm:block">
+                    <iconify-icon icon="solar:magnifer-linear" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></iconify-icon>
+                    <input type="text" placeholder="Tìm kiếm hệ thống..." class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-800 border-none rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/50 text-slate-700 dark:text-slate-200 transition-colors">
+                </div>
+            </div>
+            <div class="flex items-center gap-3 sm:gap-5">
+                <button onclick="toggleTheme()" class="text-slate-500 hover:text-primary dark:hover:text-primary-dark transition-colors text-xl flex items-center"><iconify-icon icon="solar:moon-linear" id="theme-icon"></iconify-icon></button>
+                <button class="relative text-slate-500 hover:text-primary dark:hover:text-primary-dark transition-colors text-xl flex items-center">
+                    <iconify-icon icon="solar:bell-bing-linear"></iconify-icon>
+                    <span class="absolute top-0 right-0.5 w-2 h-2 bg-emerald-500 rounded-full border-2 border-white dark:border-dark-card"></span>
+                </button>
+                <div class="w-px h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <div class="flex items-center gap-2 cursor-pointer">
+                    <img id="admin-avatar" src="https://ui-avatars.com/api/?name=Admin&background=4f46e5&color=fff" class="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700">
+                    <span id="admin-name" class="hidden sm:block text-sm font-bold text-slate-700 dark:text-slate-200">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#f8fafc] dark:bg-[#0f172a]">
+
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400 mb-4">
+                <span>Admin</span><iconify-icon icon="solar:alt-arrow-right-linear" class="text-[10px]"></iconify-icon>
+                <span class="text-primary dark:text-primary-dark font-bold">Danh mục hệ thống</span>
+            </div>
+
+            <div class="mb-6">
+                <h1 class="font-display text-xl font-bold text-slate-800 dark:text-white">Danh mục hệ thống</h1>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Mức độ câu hỏi, loại đề thi và loại câu hỏi — dùng chung cho Ngân hàng câu hỏi và Đề thi.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-6">
+                <div class="w-full md:w-64 flex-shrink-0 bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl overflow-hidden h-fit">
+                    <ul class="flex flex-col">
+                        <li><button onclick="switchLookupTab('difficulty', this)" class="lookup-tab active w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3 border-b border-slate-100 dark:border-slate-700/50"><iconify-icon icon="solar:ranking-bold" class="text-lg"></iconify-icon> Mức độ câu hỏi</button></li>
+                        <li><button onclick="switchLookupTab('category', this)" class="lookup-tab w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3 border-b border-slate-100 dark:border-slate-700/50"><iconify-icon icon="solar:clipboard-list-bold" class="text-lg"></iconify-icon> Loại đề thi</button></li>
+                        <li><button onclick="switchLookupTab('qtype', this)" class="lookup-tab w-full text-left px-5 py-4 text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center gap-3"><iconify-icon icon="solar:document-text-bold" class="text-lg"></iconify-icon> Loại câu hỏi</button></li>
+                    </ul>
+                </div>
+
+                <div class="flex-1">
+
+                    <!-- TAB: MỨC ĐỘ CÂU HỎI (difficulty_levels) -->
+                    <div id="lookup-difficulty" class="lookup-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl shadow-sm overflow-hidden block">
+                        <div class="flex items-center justify-between p-5 border-b border-slate-100 dark:border-dark-border">
+                            <div>
+                                <h2 class="font-display text-base font-bold text-slate-800 dark:text-white">Mức độ nhận thức</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">difficulty_levels — dùng cho Ngân hàng câu hỏi &amp; Ma trận đề.</p>
+                            </div>
+                            <button onclick="openDifficultyModal()" class="bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm">
+                                <iconify-icon icon="solar:add-circle-bold"></iconify-icon> Thêm mức độ
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="data-table min-w-[500px]">
+                                <thead><tr><th>Mã (code)</th><th>Tên hiển thị</th><th>Thứ tự</th><th class="text-right">Thao tác</th></tr></thead>
+                                <tbody id="difficulty-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB: LOẠI ĐỀ THI (exam_categories) -->
+                    <div id="lookup-category" class="lookup-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl shadow-sm overflow-hidden hidden">
+                        <div class="flex items-center justify-between p-5 border-b border-slate-100 dark:border-dark-border">
+                            <div>
+                                <h2 class="font-display text-base font-bold text-slate-800 dark:text-white">Loại đề thi</h2>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">exam_categories — scope=class dùng cho đề giáo viên tự đặt tên; scope=library gắn với 1 program_type cho Kho đề thi hệ thống.</p>
+                            </div>
+                            <button onclick="openCategoryModal()" class="bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors shadow-sm">
+                                <iconify-icon icon="solar:add-circle-bold"></iconify-icon> Thêm loại đề
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="data-table min-w-[650px]">
+                                <thead><tr><th>Mã (code)</th><th>Tên hiển thị</th><th>Phạm vi</th><th>Chương trình</th><th>Thứ tự</th><th class="text-right">Thao tác</th></tr></thead>
+                                <tbody id="category-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TAB: LOẠI CÂU HỎI (question_types) — READ ONLY -->
+                    <div id="lookup-qtype" class="lookup-content bg-white dark:bg-dark-card border border-slate-200 dark:border-dark-border rounded-2xl shadow-sm overflow-hidden hidden">
+                        <div class="p-5 border-b border-slate-100 dark:border-dark-border">
+                            <h2 class="font-display text-base font-bold text-slate-800 dark:text-white">Loại câu hỏi</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">question_types — chỉ xem. <span class="font-bold">requires_manual_grading</span> gắn logic chấm điểm trong code, không sửa qua UI.</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="data-table min-w-[500px]">
+                                <thead><tr><th>Mã (code)</th><th>Tên hiển thị</th><th>Cần chấm tay?</th></tr></thead>
+                                <tbody id="qtype-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: THÊM/SỬA MỨC ĐỘ -->
+    <div id="modal-difficulty" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity duration-300 px-4">
+        <div class="bg-white dark:bg-dark-card w-full max-w-md rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300" id="modal-difficulty-content">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-dark-border flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-800 dark:text-white" id="modal-difficulty-title">Thêm mức độ</h3>
+                <button onclick="closeModal('modal-difficulty')" class="text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"><iconify-icon icon="solar:close-circle-linear" class="text-2xl"></iconify-icon></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Mã (code) <span class="text-red-500">*</span></label><input type="text" id="difficulty-code" class="ant-input font-num" placeholder="vd: van_dung_cao"></div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Tên hiển thị <span class="text-red-500">*</span></label><input type="text" id="difficulty-name" class="ant-input" placeholder="vd: Vận dụng cao"></div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Thứ tự hiển thị</label><input type="number" id="difficulty-order" class="ant-input font-num max-w-[140px]" value="1"></div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 dark:border-dark-border flex justify-end gap-3 rounded-b-2xl bg-slate-50/50 dark:bg-slate-800/50">
+                <button onclick="closeModal('modal-difficulty')" class="px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Hủy</button>
+                <button onclick="saveDifficulty()" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition-colors">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: THÊM/SỬA LOẠI ĐỀ -->
+    <div id="modal-category" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center opacity-0 transition-opacity duration-300 px-4">
+        <div class="bg-white dark:bg-dark-card w-full max-w-md rounded-2xl shadow-2xl transform scale-95 transition-transform duration-300" id="modal-category-content">
+            <div class="px-6 py-4 border-b border-slate-100 dark:border-dark-border flex items-center justify-between">
+                <h3 class="font-display text-lg font-bold text-slate-800 dark:text-white" id="modal-category-title">Thêm loại đề</h3>
+                <button onclick="closeModal('modal-category')" class="text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors"><iconify-icon icon="solar:close-circle-linear" class="text-2xl"></iconify-icon></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Mã (code) <span class="text-red-500">*</span></label><input type="text" id="category-code" class="ant-input font-num" placeholder="vd: hsg"></div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Tên hiển thị <span class="text-red-500">*</span></label><input type="text" id="category-name" class="ant-input" placeholder="vd: Học sinh giỏi"></div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Phạm vi (scope)</label>
+                    <select id="category-scope" class="ant-select" onchange="onCategoryScopeChange()">
+                        <option value="library">library — Kho đề thi hệ thống</option>
+                        <option value="class">class — Đề giáo viên tự đặt tên</option>
+                    </select>
+                </div>
+                <div id="category-program-wrap">
+                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Chương trình (program_type)</label>
+                    <select id="category-program" class="ant-select"><option value="sgk">SGK</option><option value="chuyen_de">Chuyên đề</option></select>
+                </div>
+                <div><label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5 uppercase tracking-wider">Thứ tự hiển thị</label><input type="number" id="category-order" class="ant-input font-num max-w-[140px]" value="1"></div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 dark:border-dark-border flex justify-end gap-3 rounded-b-2xl bg-slate-50/50 dark:bg-slate-800/50">
+                <button onclick="closeModal('modal-category')" class="px-4 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Hủy</button>
+                <button onclick="saveCategory()" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition-colors">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // DỮ LIỆU MẪU
+        // ============================================================
+        let difficulties = [
+            { id: 1, code: 'nhan_biet', name: 'Nhận biết', order: 1 },
+            { id: 2, code: 'thong_hieu', name: 'Thông hiểu', order: 2 },
+            { id: 3, code: 'van_dung', name: 'Vận dụng', order: 3 },
+            { id: 4, code: 'van_dung_cao', name: 'Vận dụng cao', order: 4 },
+        ];
+        let categories = [
+            { id: 1, code: 'de_tham_khao', name: 'Đề tham khảo', scope: 'library', program: 'sgk', order: 1 },
+            { id: 2, code: 'hsg', name: 'Học sinh giỏi', scope: 'library', program: 'chuyen_de', order: 2 },
+            { id: 3, code: 'olympic', name: 'Olympic', scope: 'library', program: 'chuyen_de', order: 3 },
+            { id: 4, code: 'tuyen_sinh_lop_10', name: 'Tuyển sinh lớp 10', scope: 'library', program: 'sgk', order: 4 },
+            { id: 5, code: 'kiem_tra_15p', name: 'Kiểm tra 15 phút', scope: 'class', program: null, order: 5 },
+            { id: 6, code: 'kiem_tra_1_tiet', name: 'Kiểm tra 1 tiết', scope: 'class', program: null, order: 6 },
+        ];
+        const questionTypes = [
+            { code: 'single_choice', name: 'Trắc nghiệm 1 đáp án', manual: false },
+            { code: 'multiple_choice', name: 'Trắc nghiệm nhiều đáp án', manual: false },
+            { code: 'true_false', name: 'Đúng/Sai từng ý', manual: false },
+            { code: 'short_answer', name: 'Điền đáp số ngắn', manual: false },
+            { code: 'fill_blank_number', name: 'Điền số theo ô', manual: false },
+            { code: 'essay', name: 'Tự luận', manual: true },
+        ];
+
+        const PROGRAM_LABEL = { sgk: 'SGK', chuyen_de: 'Chuyên đề' };
+
+        function switchLookupTab(tabId, btnEl) {
+            document.querySelectorAll('.lookup-tab').forEach((btn) => btn.classList.remove('active'));
+            btnEl.classList.add('active');
+            document.querySelectorAll('.lookup-content').forEach((c) => { c.classList.add('hidden'); c.classList.remove('block'); });
+            const target = document.getElementById('lookup-' + tabId);
+            target.classList.remove('hidden'); target.classList.add('block');
+        }
+
+        function renderDifficulties() {
+            const tbody = document.getElementById('difficulty-tbody');
+            tbody.innerHTML = difficulties.sort((a, b) => a.order - b.order).map((d) => `
+                <tr>
+                    <td class="font-num text-slate-500">${d.code}</td>
+                    <td class="font-bold text-slate-800 dark:text-white">${d.name}</td>
+                    <td class="font-num">${d.order}</td>
+                    <td class="text-right">
+                        <button onclick="openDifficultyModal(${d.id})" class="text-primary dark:text-primary-dark font-bold text-xs mr-3">Sửa</button>
+                        <button onclick="deleteDifficulty(${d.id})" class="text-red-500 font-bold text-xs">Xóa</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function renderCategories() {
+            const tbody = document.getElementById('category-tbody');
+            tbody.innerHTML = categories.sort((a, b) => a.order - b.order).map((c) => `
+                <tr>
+                    <td class="font-num text-slate-500">${c.code}</td>
+                    <td class="font-bold text-slate-800 dark:text-white">${c.name}</td>
+                    <td><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${c.scope === 'library' ? 'bg-purple-50 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400' : 'bg-indigo-50 text-primary dark:bg-indigo-500/10 dark:text-primary-dark'}">${c.scope}</span></td>
+                    <td class="text-slate-500 dark:text-slate-400">${c.program ? PROGRAM_LABEL[c.program] : '—'}</td>
+                    <td class="font-num">${c.order}</td>
+                    <td class="text-right">
+                        <button onclick="openCategoryModal(${c.id})" class="text-primary dark:text-primary-dark font-bold text-xs mr-3">Sửa</button>
+                        <button onclick="deleteCategory(${c.id})" class="text-red-500 font-bold text-xs">Xóa</button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function renderQuestionTypes() {
+            const tbody = document.getElementById('qtype-tbody');
+            tbody.innerHTML = questionTypes.map((q) => `
+                <tr>
+                    <td class="font-num text-slate-500">${q.code}</td>
+                    <td class="font-bold text-slate-800 dark:text-white">${q.name}</td>
+                    <td>${q.manual
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400">Có — Giáo viên chấm</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400">Không — Tự động</span>'}</td>
+                </tr>`).join('');
+        }
+
+        // --- Difficulty modal ---
+        let editingDifficultyId = null;
+        function openDifficultyModal(id) {
+            editingDifficultyId = id || null;
+            const d = id ? difficulties.find((x) => x.id === id) : null;
+            document.getElementById('modal-difficulty-title').innerText = d ? 'Sửa mức độ' : 'Thêm mức độ';
+            document.getElementById('difficulty-code').value = d ? d.code : '';
+            document.getElementById('difficulty-name').value = d ? d.name : '';
+            document.getElementById('difficulty-order').value = d ? d.order : difficulties.length + 1;
+            openModal('modal-difficulty');
+        }
+        function saveDifficulty() {
+            const code = document.getElementById('difficulty-code').value.trim();
+            const name = document.getElementById('difficulty-name').value.trim();
+            const order = Number(document.getElementById('difficulty-order').value) || 1;
+            if (!code || !name) { alert('Nhập đủ mã và tên.'); return; }
+            if (editingDifficultyId) {
+                const d = difficulties.find((x) => x.id === editingDifficultyId);
+                Object.assign(d, { code, name, order });
+            } else {
+                difficulties.push({ id: Date.now(), code, name, order });
+            }
+            closeModal('modal-difficulty');
+            renderDifficulties();
+        }
+        function deleteDifficulty(id) {
+            if (!confirm('Xóa mức độ này? Câu hỏi đang gắn mức độ này sẽ bị ảnh hưởng.')) return;
+            difficulties = difficulties.filter((d) => d.id !== id);
+            renderDifficulties();
+        }
+
+        // --- Category modal ---
+        let editingCategoryId = null;
+        function onCategoryScopeChange() {
+            const isLibrary = document.getElementById('category-scope').value === 'library';
+            document.getElementById('category-program-wrap').classList.toggle('hidden', !isLibrary);
+        }
+        function openCategoryModal(id) {
+            editingCategoryId = id || null;
+            const c = id ? categories.find((x) => x.id === id) : null;
+            document.getElementById('modal-category-title').innerText = c ? 'Sửa loại đề' : 'Thêm loại đề';
+            document.getElementById('category-code').value = c ? c.code : '';
+            document.getElementById('category-name').value = c ? c.name : '';
+            document.getElementById('category-scope').value = c ? c.scope : 'library';
+            document.getElementById('category-program').value = c && c.program ? c.program : 'sgk';
+            document.getElementById('category-order').value = c ? c.order : categories.length + 1;
+            onCategoryScopeChange();
+            openModal('modal-category');
+        }
+        function saveCategory() {
+            const code = document.getElementById('category-code').value.trim();
+            const name = document.getElementById('category-name').value.trim();
+            const scope = document.getElementById('category-scope').value;
+            const program = scope === 'library' ? document.getElementById('category-program').value : null;
+            const order = Number(document.getElementById('category-order').value) || 1;
+            if (!code || !name) { alert('Nhập đủ mã và tên.'); return; }
+            if (editingCategoryId) {
+                const c = categories.find((x) => x.id === editingCategoryId);
+                Object.assign(c, { code, name, scope, program, order });
+            } else {
+                categories.push({ id: Date.now(), code, name, scope, program, order });
+            }
+            closeModal('modal-category');
+            renderCategories();
+        }
+        function deleteCategory(id) {
+            if (!confirm('Xóa loại đề này?')) return;
+            categories = categories.filter((c) => c.id !== id);
+            renderCategories();
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); document.getElementById(id + '-content').classList.remove('scale-95'); }, 10);
+        }
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add('opacity-0');
+            document.getElementById(id + '-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // --- Shared layout scripts ---
+        const htmlEl = document.documentElement;
+        const themeIcon = document.getElementById('theme-icon');
+        function applyTheme(isDark) {
+            htmlEl.classList.toggle('dark', isDark);
+            htmlEl.classList.toggle('light', !isDark);
+            if (themeIcon) themeIcon.setAttribute('icon', isDark ? 'solar:sun-linear' : 'solar:moon-linear');
+        }
+        function toggleTheme() {
+            const isDark = !htmlEl.classList.contains('dark');
+            applyTheme(isDark);
+            localStorage.setItem('adminTheme', isDark ? 'dark' : 'light');
+        }
+        applyTheme(localStorage.getItem('adminTheme') === 'dark');
+
+        let isCollapsed = false;
+        function toggleSider() {
+            const sider = document.getElementById('sider');
+            const menuTexts = document.querySelectorAll('.menu-text');
+            const icon = document.getElementById('sider-icon');
+            isCollapsed = !isCollapsed;
+            sider.classList.toggle('w-64', !isCollapsed);
+            sider.classList.toggle('w-20', isCollapsed);
+            icon.setAttribute('icon', isCollapsed ? 'solar:double-alt-arrow-right-linear' : 'solar:double-alt-arrow-left-linear');
+            menuTexts.forEach((txt) => { txt.style.opacity = isCollapsed ? '0' : '1'; txt.style.width = isCollapsed ? '0px' : 'auto'; });
+        }
+        (function markActiveSiderLink() {
+            const current = window.location.pathname.split('/').pop() || 'dashboard.html';
+            document.querySelectorAll('.sider-link').forEach((a) => {
+                if (a.getAttribute('href') === current) {
+                    a.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+                    a.classList.add('bg-primary/10', 'text-primary', 'dark:text-primary-dark', 'font-bold');
+                }
+            });
+        })();
+
+        renderDifficulties();
+        renderCategories();
+        renderQuestionTypes();
+    </script>
+</body>
+</html>

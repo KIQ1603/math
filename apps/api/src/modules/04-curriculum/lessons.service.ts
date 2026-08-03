@@ -1,0 +1,424 @@
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
+import { paginate, toSkipTake } from '../../common/pagination.util';
+import { PrismaService } from '../../prisma/prisma.service';
+import { EXP_RULES, GamificationService } from '../11-gamification/gamification.service';
+import {
+  CreateLessonDto,
+  CreateLessonExampleDto,
+  UpdateLessonDto,
+  UpdateLessonExampleDto,
+  UpdateLessonStatusDto,
+} from './dto/lesson.dto';
+import { allLessonPartsComplete, requiredLessonParts } from './lesson-parts.util';
+
+const VIDEO_COMPLETE_THRESHOLD = 90;
+
+function setToGradeId(
+  sets: { id: number; gradeId: number }[],
+  textbookSetId: number,
+): number | null {
+  return sets.find((s) => s.id === textbookSetId)?.gradeId ?? null;
+}
+
+@Injectable()
+export class LessonsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly gamificationService: GamificationService,
+  ) {}
+
+  async create(userId: number, dto: CreateLessonDto) {
+    await this.assertParentExists(dto.parentType, dto.parentId);
+    return this.prisma.lesson.create({
+      data: {
+        tenantId: DEFAULT_TENANT_ID,
+        createdBy: userId,
+        parentType: dto.parentType,
+        parentId: dto.parentId,
+        title: dto.title,
+        orderIndex: dto.orderIndex,
+        status: 'draft',
+        isPremiumDefault: dto.isPremiumDefault,
+      },
+    });
+  }
+
+  /** docs/define.md 4.3: draft chỉ người tạo + admin thấy; published ai cũng thấy.
+   * Content (video/theory/pdf/practice) lives on separate child rows now — this
+   * only ever returns the lesson's own scalar fields, gating happens per-block
+   * in LessonContentBlocksService / PracticeSetsService instead. */
+  async findMany(
+    userId: number,
+    roleCode: string,
+    filters: {
+      parentType?: string;
+      parentId?: number;
+      search?: string;
+      mineOnly?: boolean;
+      page?: number;
+      limit?: number;
+    },
+  ) {
+    const where = {
+      tenantId: DEFAULT_TENANT_ID,
+      ...(filters.parentType ? { parentType: filters.parentType } : {}),
+      ...(filters.parentId ? { parentId: filters.parentId } : {}),
+      ...(filters.search ? { title: { contains: filters.search, mode: 'insensitive' as const } } : {}),
+      ...(filters.mineOnly ? { createdBy: userId } : this.visibilityFilter(userId, roleCode)),
+    };
+    const { skip, take, page, limit } = toSkipTake(filters.page, filters.limit);
+    const [data, total] = await Promise.all([
+      this.prisma.lesson.findMany({ where, orderBy: { orderIndex: 'asc' }, skip, take }),
+      this.prisma.lesson.count({ where }),
+    ]);
+    return paginate(data, total, page, limit);
+  }
+
+  async findOne(id: number, userId: number, roleCode: string) {
+    const lesson = await this.findLessonOrThrow(id);
+    this.assertCanView(lesson, userId, roleCode);
+    return lesson;
+  }
+
+  /** The chapter/topic a lesson belongs to, plus that container's own parent
+   * (textbook_set/topic_group) — the two broader fallback levels in the
+   * premium-override chain, above the lesson and below the global default. */
+  async getPremiumAncestors(lesson: { parentType: string; parentId: number }) {
+    if (lesson.parentType === 'chapter') {
+      const chapter = await this.prisma.chapter.findUnique({
+        where: { id: lesson.parentId },
+        include: { textbookSet: { select: { isPremiumDefault: true } } },
+      });
+      return { ancestor: chapter, grandAncestor: chapter?.textbookSet ?? null };
+    }
+    const topic = await this.prisma.topic.findUnique({
+      where: { id: lesson.parentId },
+      include: { topicGroup: { select: { isPremiumDefault: true } } },
+    });
+    return { ancestor: topic, grandAncestor: topic?.topicGroup ?? null };
+  }
+
+  async update(id: number, userId: number, roleCode: string, dto: UpdateLessonDto) {
+    const lesson = await this.findLessonOrThrow(id);
+    this.assertOwnerOrAdmin(lesson, userId, roleCode);
+    return this.prisma.lesson.update({ where: { id }, data: dto });
+  }
+
+  /** docs/define.md 4.1.9: công bố/ẩn — chỉ người tạo hoặc admin. */
+  async updateStatus(id: number, userId: number, roleCode: string, dto: UpdateLessonStatusDto) {
+    const lesson = await this.findLessonOrThrow(id);
+    this.assertOwnerOrAdmin(lesson, userId, roleCode);
+    return this.prisma.lesson.update({ where: { id }, data: { status: dto.status } });
+  }
+
+  async listExamples(lessonId: number, userId: number, roleCode: string) {
+    const lesson = await this.findLessonOrThrow(lessonId);
+    this.assertCanView(lesson, userId, roleCode);
+    return this.prisma.lessonExample.findMany({ where: { lessonId }, orderBy: { id: 'asc' } });
+  }
+
+  async addExample(lessonId: number, userId: number, roleCode: string, dto: CreateLessonExampleDto) {
+    const lesson = await this.findLessonOrThrow(lessonId);
+    this.assertOwnerOrAdmin(lesson, userId, roleCode);
+    return this.prisma.lessonExample.create({ data: { lessonId, ...dto } });
+  }
+
+  async updateExample(
+    lessonId: number,
+    exampleId: number,
+    userId: number,
+    roleCode: string,
+    dto: UpdateLessonExampleDto,
+  ) {
+    const lesson = await this.findLessonOrThrow(lessonId);
+    this.assertOwnerOrAdmin(lesson, userId, roleCode);
+    const example = await this.prisma.lessonExample.findFirst({ where: { id: exampleId, lessonId } });
+    if (!example) throw new NotFoundException('Không tìm thấy ví dụ');
+    return this.prisma.lessonExample.update({ where: { id: exampleId }, data: dto });
+  }
+
+  async removeExample(lessonId: number, exampleId: number, userId: number, roleCode: string) {
+    const lesson = await this.findLessonOrThrow(lessonId);
+    this.assertOwnerOrAdmin(lesson, userId, roleCode);
+    const example = await this.prisma.lessonExample.findFirst({ where: { id: exampleId, lessonId } });
+    if (!example) throw new NotFoundException('Không tìm thấy ví dụ');
+    await this.prisma.lessonExample.delete({ where: { id: exampleId } });
+  }
+
+  async markVideoProgress(studentId: number, lessonId: number, videoProgressPercent: number) {
+    await this.findLessonOrThrow(lessonId);
+    const shouldComplete = videoProgressPercent >= VIDEO_COMPLETE_THRESHOLD;
+    const existing = await this.prisma.lessonProgress.findUnique({
+      where: { studentId_lessonId: { studentId, lessonId } },
+    });
+
+    const progress = await this.prisma.lessonProgress.upsert({
+      where: { studentId_lessonId: { studentId, lessonId } },
+      create: {
+        tenantId: DEFAULT_TENANT_ID,
+        studentId,
+        lessonId,
+        isCompleted: shouldComplete,
+        lastViewedAt: new Date(),
+      },
+      update: {
+        lastViewedAt: new Date(),
+        ...(shouldComplete ? { isCompleted: true } : {}),
+      },
+    });
+
+    if (shouldComplete && !existing?.isCompleted) {
+      await this.gamificationService.recordActivity(
+        studentId,
+        EXP_RULES.lesson_completed,
+        'lesson_completed',
+        'lesson',
+        lessonId,
+      );
+    }
+    return progress;
+  }
+
+  /** Called by the Practice module when a student submits a practice attempt for this lesson. */
+  async markCompletedFromPractice(studentId: number, lessonId: number) {
+    const existing = await this.prisma.lessonProgress.findUnique({
+      where: { studentId_lessonId: { studentId, lessonId } },
+    });
+
+    await this.prisma.lessonProgress.upsert({
+      where: { studentId_lessonId: { studentId, lessonId } },
+      create: {
+        tenantId: DEFAULT_TENANT_ID,
+        studentId,
+        lessonId,
+        isCompleted: true,
+        lastViewedAt: new Date(),
+      },
+      update: { isCompleted: true },
+    });
+
+    if (!existing?.isCompleted) {
+      await this.gamificationService.recordActivity(
+        studentId,
+        EXP_RULES.lesson_completed,
+        'lesson_completed',
+        'lesson',
+        lessonId,
+      );
+    }
+  }
+
+  async getProgress(lessonId: number, studentId: number) {
+    return this.prisma.lessonProgress.findUnique({
+      where: { studentId_lessonId: { studentId, lessonId } },
+    });
+  }
+
+  /** Marks one part (a content block, or 'examples') done; cascades to the
+   * overall lesson_progress once every part the lesson actually has is complete. */
+  async markPartComplete(studentId: number, lessonId: number, part: string) {
+    await this.findLessonOrThrow(lessonId);
+    const [blocks, exampleCount] = await Promise.all([
+      this.prisma.lessonContentBlock.findMany({ where: { lessonId }, select: { id: true } }),
+      this.prisma.lessonExample.count({ where: { lessonId } }),
+    ]);
+    const required = requiredLessonParts(
+      blocks.map((b) => b.id),
+      exampleCount > 0,
+    );
+    if (!required.includes(part)) {
+      throw new BadRequestException('Bài học này không có phần đó');
+    }
+
+    await this.prisma.lessonPartProgress.upsert({
+      where: { studentId_lessonId_part: { studentId, lessonId, part } },
+      create: { tenantId: DEFAULT_TENANT_ID, studentId, lessonId, part },
+      update: {},
+    });
+
+    const rows = await this.prisma.lessonPartProgress.findMany({
+      where: { studentId, lessonId },
+      select: { part: true },
+    });
+    const completed = new Set(rows.map((r) => r.part));
+
+    if (allLessonPartsComplete(required, completed)) {
+      const existing = await this.prisma.lessonProgress.findUnique({
+        where: { studentId_lessonId: { studentId, lessonId } },
+      });
+      await this.prisma.lessonProgress.upsert({
+        where: { studentId_lessonId: { studentId, lessonId } },
+        create: { tenantId: DEFAULT_TENANT_ID, studentId, lessonId, isCompleted: true, lastViewedAt: new Date() },
+        update: { isCompleted: true, lastViewedAt: new Date() },
+      });
+      if (!existing?.isCompleted) {
+        await this.gamificationService.recordActivity(
+          studentId,
+          EXP_RULES.lesson_completed,
+          'lesson_completed',
+          'lesson',
+          lessonId,
+        );
+      }
+    }
+
+    return { part, completedParts: Array.from(completed) };
+  }
+
+  async getPartsProgress(lessonId: number, studentId: number) {
+    const rows = await this.prisma.lessonPartProgress.findMany({
+      where: { studentId, lessonId },
+      select: { part: true },
+    });
+    return rows.map((r) => r.part);
+  }
+
+  /** Most recently touched (not necessarily completed) lesson in SGK chapters,
+   * for the "Tiếp tục học" banner. Scoped to one grade when `gradeId` is given
+   * (grade detail page) or across all grades when omitted (lessons landing).
+   * Chuyên đề lessons aren't grade-scoped so they're excluded either way. */
+  async getContinueLearning(studentId: number, gradeId?: number) {
+    const textbookSets = await this.prisma.textbookSet.findMany({
+      where: gradeId != null ? { gradeId } : {},
+      select: { id: true, gradeId: true },
+    });
+    const chapters = await this.prisma.chapter.findMany({
+      where: { textbookSetId: { in: textbookSets.map((t) => t.id) } },
+      select: { id: true, name: true, textbookSetId: true },
+    });
+    if (chapters.length === 0) return null;
+
+    const latest = await this.prisma.lessonPartProgress.findFirst({
+      where: { studentId, lesson: { parentType: 'chapter', parentId: { in: chapters.map((c) => c.id) } } },
+      orderBy: { completedAt: 'desc' },
+      include: { lesson: { select: { id: true, title: true, parentId: true } } },
+    });
+    if (!latest) return null;
+
+    const chapter = chapters.find((c) => c.id === latest.lesson.parentId);
+    const setGradeId = chapter ? setToGradeId(textbookSets, chapter.textbookSetId) : null;
+    return {
+      lessonId: latest.lesson.id,
+      lessonTitle: latest.lesson.title,
+      chapterId: latest.lesson.parentId,
+      chapterName: chapter?.name ?? null,
+      gradeId: gradeId ?? setGradeId,
+      // The exact block last touched isn't a meaningful universal deep-link
+      // target (blocks are per-lesson and freely reordered) — 'discussion' is
+      // always a valid part on any lesson, so it's the safe landing spot.
+      part: 'discussion' as const,
+    };
+  }
+
+  /** Per-grade lesson completion rollup for the "Lộ trình học tập" grade cards —
+   * maps published SGK-chapter lessons → textbook set → grade, then counts
+   * completed-vs-total per grade for this student. */
+  async getGradeProgress(studentId: number) {
+    const [textbookSets, chapters, publishedLessons, completedRows] = await Promise.all([
+      this.prisma.textbookSet.findMany({ select: { id: true, gradeId: true } }),
+      this.prisma.chapter.findMany({ select: { id: true, textbookSetId: true } }),
+      this.prisma.lesson.findMany({
+        where: { tenantId: DEFAULT_TENANT_ID, status: 'published', parentType: 'chapter' },
+        select: { id: true, parentId: true },
+      }),
+      this.prisma.lessonProgress.findMany({
+        where: { studentId, isCompleted: true, lesson: { parentType: 'chapter' } },
+        select: { lesson: { select: { parentId: true } } },
+      }),
+    ]);
+
+    const setToGrade = new Map(textbookSets.map((s) => [s.id, s.gradeId]));
+    const chapterToGrade = new Map<number, number>();
+    for (const c of chapters) {
+      const gradeId = setToGrade.get(c.textbookSetId);
+      if (gradeId != null) chapterToGrade.set(c.id, gradeId);
+    }
+
+    const totals = new Map<number, number>();
+    for (const l of publishedLessons) {
+      const gradeId = chapterToGrade.get(l.parentId);
+      if (gradeId != null) totals.set(gradeId, (totals.get(gradeId) ?? 0) + 1);
+    }
+
+    const completed = new Map<number, number>();
+    for (const row of completedRows) {
+      const gradeId = chapterToGrade.get(row.lesson.parentId);
+      if (gradeId != null) completed.set(gradeId, (completed.get(gradeId) ?? 0) + 1);
+    }
+
+    const gradeIds = new Set([...totals.keys(), ...completed.keys()]);
+    return [...gradeIds].map((gradeId) => {
+      const total = totals.get(gradeId) ?? 0;
+      const done = completed.get(gradeId) ?? 0;
+      return {
+        gradeId,
+        completed: done,
+        total,
+        percent: total ? Math.round((done / total) * 100) : 0,
+      };
+    });
+  }
+
+  async toggleBookmark(studentId: number, lessonId: number) {
+    await this.findLessonOrThrow(lessonId);
+    const existing = await this.prisma.lessonBookmark.findUnique({
+      where: { studentId_lessonId: { studentId, lessonId } },
+    });
+    if (existing) {
+      await this.prisma.lessonBookmark.delete({ where: { id: existing.id } });
+      return { bookmarked: false };
+    }
+    await this.prisma.lessonBookmark.create({
+      data: { tenantId: DEFAULT_TENANT_ID, studentId, lessonId },
+    });
+    return { bookmarked: true };
+  }
+
+  async listBookmarks(studentId: number) {
+    const bookmarks = await this.prisma.lessonBookmark.findMany({
+      where: { studentId },
+      include: { lesson: true },
+      orderBy: { id: 'desc' },
+    });
+    return bookmarks.map((b) => b.lesson);
+  }
+
+  async findLessonOrThrow(id: number) {
+    const lesson = await this.prisma.lesson.findFirst({
+      where: { id, tenantId: DEFAULT_TENANT_ID },
+    });
+    if (!lesson) throw new NotFoundException('Không tìm thấy bài học');
+    return lesson;
+  }
+
+  assertOwnerOrAdmin(lesson: { createdBy: number }, userId: number, roleCode: string) {
+    if (roleCode === 'admin') return;
+    if (lesson.createdBy !== userId) {
+      throw new ForbiddenException('Bạn không phải người tạo bài học này');
+    }
+  }
+
+  private async assertParentExists(parentType: string, parentId: number) {
+    const exists =
+      parentType === 'chapter'
+        ? await this.prisma.chapter.findUnique({ where: { id: parentId } })
+        : await this.prisma.topic.findUnique({ where: { id: parentId } });
+    if (!exists) {
+      throw new NotFoundException(
+        parentType === 'chapter' ? 'Không tìm thấy chương' : 'Không tìm thấy chủ đề',
+      );
+    }
+  }
+
+  private assertCanView(lesson: { status: string; createdBy: number }, userId: number, roleCode: string) {
+    if (lesson.status === 'published') return;
+    if (roleCode === 'admin' || lesson.createdBy === userId) return;
+    throw new NotFoundException('Không tìm thấy bài học');
+  }
+
+  private visibilityFilter(userId: number, roleCode: string) {
+    if (roleCode === 'admin') return {};
+    return { OR: [{ status: 'published' }, { createdBy: userId }] };
+  }
+}
