@@ -48,7 +48,7 @@ export default function StudentLessonPartPage() {
     FIXED_PART_LABEL[params.part] ?? block.data?.title ?? (block.data ? BLOCK_TYPE_LABEL[block.data.type] : '...');
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex max-w-full flex-col gap-6">
       <div>
         <Link
           href={`/student/lessons/${gradeId}`}

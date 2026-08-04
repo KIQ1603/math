@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { LessonComments } from '@/components/shared/lesson-comments';
 import { MathContent } from '@/components/shared/math-content';
 import { StarRating } from '@/components/shared/star-rating';
+import { TheoryContent } from '@/components/shared/theory-content';
 import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
@@ -151,8 +152,8 @@ export function LessonPartContent({ lessonId, part }: { lessonId: number; part: 
       )}
 
       {!isLocked && block.data?.type === 'theory' && block.data.content && (
-        <div className="rounded-2xl border border-line bg-card p-6 text-sm leading-relaxed">
-          <MathContent text={block.data.content} />
+        <div className="rounded-2xl border border-line bg-card p-6 md:p-8">
+          <TheoryContent text={block.data.content} />
         </div>
       )}
 

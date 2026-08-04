@@ -115,12 +115,12 @@ export default function StudentClassesPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {classes.data?.map((c, i) => {
           const status = c.membershipStatus ? STATUS_LABEL[c.membershipStatus] : null;
-          return (
-            <Link
-              key={c.id}
-              href={`/student/classes/${c.id}`}
-              className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
-            >
+          // Only an approved membership can open the class — pending/rejected
+          // requests have no content to show (the backend blocks it anyway),
+          // so the card shouldn't even look clickable.
+          const canOpen = c.membershipStatus === 'approved';
+          const cardContent = (
+            <>
               <div className="flex items-start justify-between gap-2">
                 <span
                   className={`flex h-10 w-10 items-center justify-center rounded-xl ${TILE_COLORS[i % TILE_COLORS.length]}`}
@@ -132,7 +132,34 @@ export default function StudentClassesPage() {
               <div>
                 <div className="font-bold text-ink">{c.name}</div>
                 <div className="mt-0.5 text-sm text-muted">{c.subject}</div>
+                {c.membershipStatus === 'pending' && (
+                  <p className="mt-1.5 text-xs text-muted">Đang chờ giáo viên duyệt.</p>
+                )}
+                {c.membershipStatus === 'rejected' && (
+                  <p className="mt-1.5 text-xs text-red-600">Yêu cầu tham gia đã bị từ chối.</p>
+                )}
               </div>
+            </>
+          );
+
+          if (!canOpen) {
+            return (
+              <div
+                key={c.id}
+                className="flex cursor-not-allowed flex-col gap-3 rounded-2xl border border-line bg-card p-5 opacity-70 shadow-sm"
+              >
+                {cardContent}
+              </div>
+            );
+          }
+
+          return (
+            <Link
+              key={c.id}
+              href={`/student/classes/${c.id}`}
+              className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
+            >
+              {cardContent}
             </Link>
           );
         })}

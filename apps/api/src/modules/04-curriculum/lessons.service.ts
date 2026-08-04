@@ -10,7 +10,12 @@ import {
   UpdateLessonExampleDto,
   UpdateLessonStatusDto,
 } from './dto/lesson.dto';
-import { allLessonPartsComplete, requiredLessonParts } from './lesson-parts.util';
+import {
+  allLessonPartsComplete,
+  parsePracticePartKey,
+  practicePartKey,
+  requiredLessonParts,
+} from './lesson-parts.util';
 
 const VIDEO_COMPLETE_THRESHOLD = 90;
 
@@ -30,6 +35,17 @@ export class LessonsService {
 
   async create(userId: number, dto: CreateLessonDto) {
     await this.assertParentExists(dto.parentType, dto.parentId);
+    // New lessons default to last within their chapter/topic — never sent by
+    // the admin UI, and the column has no DB default, so without this a fresh
+    // lesson would land at orderIndex=null (sorts first in some ORDER BY forms).
+    let orderIndex = dto.orderIndex;
+    if (orderIndex == null) {
+      const max = await this.prisma.lesson.aggregate({
+        where: { parentType: dto.parentType, parentId: dto.parentId },
+        _max: { orderIndex: true },
+      });
+      orderIndex = (max._max.orderIndex ?? -1) + 1;
+    }
     return this.prisma.lesson.create({
       data: {
         tenantId: DEFAULT_TENANT_ID,
@@ -37,7 +53,7 @@ export class LessonsService {
         parentType: dto.parentType,
         parentId: dto.parentId,
         title: dto.title,
-        orderIndex: dto.orderIndex,
+        orderIndex,
         status: 'draft',
         isPremiumDefault: dto.isPremiumDefault,
       },
@@ -112,6 +128,32 @@ export class LessonsService {
     return this.prisma.lesson.update({ where: { id }, data: { status: dto.status } });
   }
 
+  /** Cascades through every child table Lesson has a real FK from (content
+   * blocks, examples, progress rows, practice sets + their questions/attempts,
+   * ratings, comments) since none of those relations are DB-level ON DELETE
+   * CASCADE — a plain `lesson.delete` would otherwise 500 on a FK violation. */
+  async remove(id: number, userId: number, roleCode: string) {
+    const lesson = await this.findLessonOrThrow(id);
+    this.assertOwnerOrAdmin(lesson, userId, roleCode);
+
+    const practiceSets = await this.prisma.practiceSet.findMany({ where: { lessonId: id }, select: { id: true } });
+    const practiceSetIds = practiceSets.map((p) => p.id);
+
+    await this.prisma.$transaction([
+      this.prisma.lessonPartProgress.deleteMany({ where: { lessonId: id } }),
+      this.prisma.lessonProgress.deleteMany({ where: { lessonId: id } }),
+      this.prisma.lessonBookmark.deleteMany({ where: { lessonId: id } }),
+      this.prisma.lessonRating.deleteMany({ where: { lessonId: id } }),
+      this.prisma.lessonComment.deleteMany({ where: { lessonId: id } }),
+      this.prisma.lessonExample.deleteMany({ where: { lessonId: id } }),
+      this.prisma.practiceAttempt.deleteMany({ where: { practiceSetId: { in: practiceSetIds } } }),
+      this.prisma.practiceSetQuestion.deleteMany({ where: { practiceSetId: { in: practiceSetIds } } }),
+      this.prisma.practiceSet.deleteMany({ where: { lessonId: id } }),
+      this.prisma.lessonContentBlock.deleteMany({ where: { lessonId: id } }),
+      this.prisma.lesson.delete({ where: { id } }),
+    ]);
+  }
+
   async listExamples(lessonId: number, userId: number, roleCode: string) {
     const lesson = await this.findLessonOrThrow(lessonId);
     this.assertCanView(lesson, userId, roleCode);
@@ -180,33 +222,13 @@ export class LessonsService {
     return progress;
   }
 
-  /** Called by the Practice module when a student submits a practice attempt for this lesson. */
-  async markCompletedFromPractice(studentId: number, lessonId: number) {
-    const existing = await this.prisma.lessonProgress.findUnique({
-      where: { studentId_lessonId: { studentId, lessonId } },
-    });
-
-    await this.prisma.lessonProgress.upsert({
-      where: { studentId_lessonId: { studentId, lessonId } },
-      create: {
-        tenantId: DEFAULT_TENANT_ID,
-        studentId,
-        lessonId,
-        isCompleted: true,
-        lastViewedAt: new Date(),
-      },
-      update: { isCompleted: true },
-    });
-
-    if (!existing?.isCompleted) {
-      await this.gamificationService.recordActivity(
-        studentId,
-        EXP_RULES.lesson_completed,
-        'lesson_completed',
-        'lesson',
-        lessonId,
-      );
-    }
+  /** Called by the Practice module the moment a student submits an attempt —
+   * practice sets are required for "fully complete" (see requiredLessonParts)
+   * but, unlike content blocks, are auto-marked from a real attempt instead of
+   * an explicit "đánh dấu đã xong" click (there's nothing to click; taking the
+   * practice IS the completion signal). */
+  async markCompletedFromPractice(studentId: number, lessonId: number, practiceSetId: number) {
+    await this.completePart(studentId, lessonId, practicePartKey(practiceSetId));
   }
 
   async getProgress(lessonId: number, studentId: number) {
@@ -216,27 +238,50 @@ export class LessonsService {
   }
 
   /** Marks one part (a content block, or 'examples') done; cascades to the
-   * overall lesson_progress once every part the lesson actually has is complete. */
+   * overall lesson_progress once every part the lesson actually has is
+   * complete (content blocks + examples + practice sets). */
   async markPartComplete(studentId: number, lessonId: number, part: string) {
     await this.findLessonOrThrow(lessonId);
-    const [blocks, exampleCount] = await Promise.all([
-      this.prisma.lessonContentBlock.findMany({ where: { lessonId }, select: { id: true } }),
-      this.prisma.lessonExample.count({ where: { lessonId } }),
-    ]);
-    const required = requiredLessonParts(
-      blocks.map((b) => b.id),
-      exampleCount > 0,
-    );
+    // Practice completion only ever comes from a real attempt submission
+    // (markCompletedFromPractice) — reject it here so a student can't fake a
+    // "done" practice part without actually doing it.
+    if (parsePracticePartKey(part) !== null) {
+      throw new BadRequestException(
+        'Bài luyện tập được tự động ghi nhận khi làm bài, không thể tự đánh dấu',
+      );
+    }
+    const required = await this.getRequiredParts(lessonId);
     if (!required.includes(part)) {
       throw new BadRequestException('Bài học này không có phần đó');
     }
 
+    const completedParts = await this.completePart(studentId, lessonId, part);
+    return { part, completedParts };
+  }
+
+  private async getRequiredParts(lessonId: number): Promise<string[]> {
+    const [blocks, exampleCount, practiceSets] = await Promise.all([
+      this.prisma.lessonContentBlock.findMany({ where: { lessonId }, select: { id: true } }),
+      this.prisma.lessonExample.count({ where: { lessonId } }),
+      this.prisma.practiceSet.findMany({ where: { lessonId }, select: { id: true } }),
+    ]);
+    return requiredLessonParts(
+      blocks.map((b) => b.id),
+      exampleCount > 0,
+      practiceSets.map((p) => p.id),
+    );
+  }
+
+  /** Upserts one part-progress row, then cascades to lesson_progress.is_completed
+   * once every required part (content blocks + examples + practice sets) is done. */
+  private async completePart(studentId: number, lessonId: number, part: string): Promise<string[]> {
     await this.prisma.lessonPartProgress.upsert({
       where: { studentId_lessonId_part: { studentId, lessonId, part } },
       create: { tenantId: DEFAULT_TENANT_ID, studentId, lessonId, part },
       update: {},
     });
 
+    const required = await this.getRequiredParts(lessonId);
     const rows = await this.prisma.lessonPartProgress.findMany({
       where: { studentId, lessonId },
       select: { part: true },
@@ -263,7 +308,7 @@ export class LessonsService {
       }
     }
 
-    return { part, completedParts: Array.from(completed) };
+    return Array.from(completed);
   }
 
   async getPartsProgress(lessonId: number, studentId: number) {

@@ -3,6 +3,7 @@ import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { paginate, toSkipTake } from '../../common/pagination.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UpdateNotificationPreferenceDto } from './dto/notification.dto';
+import { NotificationsGateway } from './notifications.gateway';
 
 export interface NotifyInput {
   userId: number;
@@ -21,7 +22,10 @@ export interface NotifyInput {
  */
 @Injectable()
 export class NotificationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly gateway: NotificationsGateway,
+  ) {}
 
   async notify(input: NotifyInput) {
     const pref = await this.prisma.notificationPreference.findUnique({
@@ -29,7 +33,7 @@ export class NotificationsService {
     });
     if (pref && !pref.inApp) return null;
 
-    return this.prisma.notification.create({
+    const created = await this.prisma.notification.create({
       data: {
         tenantId: DEFAULT_TENANT_ID,
         userId: input.userId,
@@ -41,6 +45,11 @@ export class NotificationsService {
         relatedId: input.relatedId,
       },
     });
+    // Push it live to whoever's online right now — the 30s poll on the
+    // frontend stays as a fallback for reconnects/missed events, but this is
+    // what makes a notification show up instantly instead of up to 30s late.
+    this.gateway.pushToUser(input.userId, created);
+    return created;
   }
 
   async notifyMany(userIds: number[], rest: Omit<NotifyInput, 'userId'>) {

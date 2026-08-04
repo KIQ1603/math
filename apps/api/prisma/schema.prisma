@@ -497,6 +497,11 @@ model PracticeSet {
   orderIndex Int @default(0) @map("order_index")
   // null defers to the parent lesson's premium chain (isPremiumDefault -> chapter/topic -> textbook_set/topic_group -> premium).
   isPremium Boolean? @map("is_premium")
+  // When true, each attempt shows only `randomQuestionCount` questions sampled
+  // from the full attached pool instead of every attached question.
+  isRandom            Boolean  @default(false) @map("is_random")
+  randomQuestionCount Int?     @map("random_question_count")
+  durationMinutes     Int?     @map("duration_minutes")
   createdAt DateTime @default(now()) @map("created_at")
 
   lesson    Lesson                @relation(fields: [lessonId], references: [id])

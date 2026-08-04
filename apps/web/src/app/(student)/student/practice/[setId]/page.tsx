@@ -7,11 +7,11 @@ import type {
   SafeQuestion,
 } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock3, ListChecks, RotateCcw, Trophy, XCircle } from 'lucide-react';
-import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { ArrowLeft, Clock3, ListChecks, RotateCcw, Trophy } from 'lucide-react';
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { PremiumLockCard } from '@/components/shared/lesson-content-panel';
-import { MathContent } from '@/components/shared/math-content';
+import { PracticeAttemptReviewPanel } from '@/components/shared/practice-attempt-review';
 import { type AnswerValue } from '@/components/shared/question-answer-input';
 import { QuestionTakingShell } from '@/components/shared/question-taking-shell';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,13 @@ function PracticeBriefing({ setId, questions }: { setId: number; questions: Safe
   });
 
   if (started) {
-    return <TakingPractice setId={setId} questions={questions} />;
+    return (
+      <TakingPractice
+        setId={setId}
+        questions={questions}
+        durationMinutes={practiceSet.data?.durationMinutes ?? null}
+      />
+    );
   }
 
   const difficultyCounts = questions.reduce<Record<string, number>>((acc, q) => {
@@ -79,6 +85,11 @@ function PracticeBriefing({ setId, questions }: { setId: number; questions: Safe
           <h1 className="text-xl font-black leading-tight tracking-tight text-ink md:text-2xl">
             {practiceSet.data?.title ?? 'Bài luyện tập'}
           </h1>
+          {practiceSet.data?.durationMinutes ? (
+            <p className="flex items-center gap-1 text-xs font-medium text-muted">
+              <Clock3 className="h-3.5 w-3.5" /> Thời gian làm bài: {practiceSet.data.durationMinutes} phút
+            </p>
+          ) : null}
         </div>
 
         <div className="relative z-10 grid grid-cols-3 gap-3 pt-6 md:gap-4">
@@ -137,12 +148,24 @@ function PracticeBriefing({ setId, questions }: { setId: number; questions: Safe
   );
 }
 
-function TakingPractice({ setId, questions }: { setId: number; questions: SafeQuestion[] }) {
+function TakingPractice({
+  setId,
+  questions,
+  durationMinutes,
+}: {
+  setId: number;
+  questions: SafeQuestion[];
+  durationMinutes?: number | null;
+}) {
   const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [result, setResult] = useState<PracticeAttemptResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(
+    durationMinutes ? durationMinutes * 60 : null,
+  );
+  const autoSubmitted = useRef(false);
 
   const submitMutation = useMutation({
     mutationFn: () =>
@@ -153,6 +176,27 @@ function TakingPractice({ setId, questions }: { setId: number; questions: SafeQu
     },
     onError: (err) => setSubmitError(err instanceof ApiError ? err.message : 'Không nộp được bài'),
   });
+
+  useEffect(() => {
+    if (secondsLeft === null || result) return;
+    if (secondsLeft <= 0) {
+      if (!autoSubmitted.current) {
+        autoSubmitted.current = true;
+        submitMutation.mutate();
+      }
+      return;
+    }
+    const t = setTimeout(() => setSecondsLeft((s) => (s !== null ? s - 1 : null)), 1000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft, result]);
+
+  const timerLabel =
+    secondsLeft === null
+      ? undefined
+      : `${String(Math.floor(Math.max(secondsLeft, 0) / 60)).padStart(2, '0')}:${String(
+          Math.max(secondsLeft, 0) % 60,
+        ).padStart(2, '0')}`;
 
   function toggleFlag(questionId: number) {
     setFlagged((prev) => {
@@ -165,40 +209,14 @@ function TakingPractice({ setId, questions }: { setId: number; questions: SafeQu
 
   if (result) {
     return (
-      <div className="flex max-w-2xl flex-col gap-6">
-        <div className="rounded-3xl border border-line bg-card p-8 text-center shadow-sm">
-          <div className="text-5xl font-black text-accent-ink">{result.attempt.score}/10</div>
-          <p className="mt-1 text-sm text-muted">
-            Đúng {result.attempt.correctCount}/{result.attempt.totalQuestions} câu
-          </p>
-        </div>
-        <div className="flex flex-col gap-4">
-          {result.results.map((r, i) => (
-            <div
-              key={r.questionId}
-              className="rounded-2xl border border-line bg-card p-5 shadow-sm"
-            >
-              <div className="mb-2 flex items-center gap-2 font-medium text-ink">
-                {r.isCorrect ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                ) : (
-                  <XCircle className="h-4 w-4 shrink-0 text-red-600" />
-                )}
-                Câu {i + 1}: <MathContent text={questions[i].content} />
-              </div>
-              <p className="text-sm text-muted">
-                Lời giải: <MathContent text={r.solution} />
-              </p>
-            </div>
-          ))}
-        </div>
+      <div className="flex flex-col items-center gap-4">
+        <PracticeAttemptReviewPanel attemptId={result.attempt.id} />
         <Button
           variant="ghost"
           onClick={() => {
             setResult(null);
             setAnswers({});
           }}
-          className="self-start"
         >
           <RotateCcw className="h-4 w-4" /> Làm lại
         </Button>
@@ -222,6 +240,8 @@ function TakingPractice({ setId, questions }: { setId: number; questions: SafeQu
       }}
       submitting={submitMutation.isPending}
       submitError={submitError}
+      timerLabel={timerLabel}
+      timerDanger={secondsLeft !== null && secondsLeft <= 60}
     />
   );
 }
@@ -229,19 +249,30 @@ function TakingPractice({ setId, questions }: { setId: number; questions: SafeQu
 export default function PracticeTakingPage() {
   const params = useParams<{ setId: string }>();
   const setId = Number(params.setId);
+  const router = useRouter();
 
   const questions = useQuery({
     queryKey: queryKeys.practiceSets.questions(setId),
     queryFn: () => apiClient.get<SafeQuestion[]>(`/practice-sets/${setId}/questions`),
   });
 
-  if (questions.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
-  if (questions.error instanceof ApiError && questions.error.status === 403) {
-    return <PremiumLockCard />;
-  }
-  if (!questions.data || questions.data.length === 0) {
-    return <p className="text-sm text-muted">Bài luyện tập chưa có câu hỏi.</p>;
-  }
+  return (
+    <div className="flex flex-col gap-4">
+      <button
+        onClick={() => router.back()}
+        className="flex w-fit items-center gap-1.5 text-sm font-bold text-muted transition-colors hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" /> Quay lại
+      </button>
 
-  return <PracticeBriefing setId={setId} questions={questions.data} />;
+      {questions.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+      {questions.error instanceof ApiError && questions.error.status === 403 && <PremiumLockCard />}
+      {questions.data && questions.data.length === 0 && (
+        <p className="text-sm text-muted">Bài luyện tập chưa có câu hỏi.</p>
+      )}
+      {questions.data && questions.data.length > 0 && (
+        <PracticeBriefing setId={setId} questions={questions.data} />
+      )}
+    </div>
+  );
 }

@@ -98,6 +98,17 @@ export class LessonsController {
     return this.lessonsService.update(id, userId, roleCode, dto);
   }
 
+  @Delete(':id')
+  @Roles('admin')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('roleCode') roleCode: string,
+  ) {
+    await this.lessonsService.remove(id, userId, roleCode);
+  }
+
   @Patch(':id/status')
   @Roles('admin')
   updateStatus(

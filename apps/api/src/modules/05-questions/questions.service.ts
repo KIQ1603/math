@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { paginate, toSkipTake } from '../../common/pagination.util';
@@ -68,11 +68,12 @@ export class QuestionsService {
     return bookmarks.map((b) => ({ ...b.question, bookmarkedAt: b.createdAt }));
   }
 
-  create(userId: number, roleCode: string, dto: CreateQuestionDto) {
+  async create(userId: number, roleCode: string, dto: CreateQuestionDto) {
     const ownerScope = dto.ownerScope ?? 'teacher';
     if (ownerScope === 'system' && roleCode !== 'admin') {
       throw new ForbiddenException('Chỉ admin mới được tạo câu hỏi thuộc hệ thống');
     }
+    await this.assertOptionsShapeMatchesType(dto.questionTypeId, dto.options);
     return this.prisma.question.create({
       data: {
         tenantId: DEFAULT_TENANT_ID,
@@ -152,6 +153,15 @@ export class QuestionsService {
   async update(id: number, userId: number, roleCode: string, dto: UpdateQuestionDto) {
     const question = await this.findQuestionOrThrow(id);
     this.assertOwnerOrAdmin(question, userId, roleCode);
+    // Only re-validate when either side of the type/options pairing is
+    // actually changing — an update that touches neither leaves an
+    // already-valid row alone.
+    if (dto.options !== undefined || dto.questionTypeId !== undefined) {
+      await this.assertOptionsShapeMatchesType(
+        dto.questionTypeId ?? question.questionTypeId,
+        dto.options !== undefined ? dto.options : (question.options as Record<string, unknown> | null),
+      );
+    }
     return this.prisma.question.update({
       where: { id },
       data: {
@@ -180,6 +190,34 @@ export class QuestionsService {
     if (roleCode === 'admin') return;
     if (question.createdBy !== userId) {
       throw new ForbiddenException('Bạn không phải người tạo câu hỏi này');
+    }
+  }
+
+  // A student mid-exam once hit a crash traced to a question whose `options`
+  // didn't match its own type (e.g. a single_choice with no options array) —
+  // CreateQuestionDto only checks "options is some object", never that its
+  // shape agrees with questionTypeId. This closes that gap at the one place
+  // both values are known together, for both create and type/options edits.
+  private async assertOptionsShapeMatchesType(questionTypeId: number, options: unknown) {
+    const type = await this.prisma.questionType.findUnique({ where: { id: questionTypeId } });
+    if (!type) throw new BadRequestException('Loại câu hỏi không hợp lệ');
+
+    const opts = options as Record<string, unknown> | null | undefined;
+
+    if (['single_choice', 'multiple_choice', 'true_false'].includes(type.code)) {
+      const rows = opts?.options;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        throw new BadRequestException(
+          `Câu hỏi loại "${type.name}" cần ít nhất 1 đáp án (options.options phải là mảng không rỗng)`,
+        );
+      }
+    }
+
+    if (type.code === 'grid_in') {
+      const cellCount = opts?.cellCount;
+      if (typeof cellCount !== 'number' || cellCount <= 0) {
+        throw new BadRequestException(`Câu hỏi loại "${type.name}" cần options.cellCount là số dương`);
+      }
     }
   }
 

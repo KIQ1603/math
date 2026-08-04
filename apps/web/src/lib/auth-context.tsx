@@ -1,6 +1,7 @@
 'use client';
 
 import type { AuthTokens, AuthUserSummary, RoleCode } from '@mathverse/shared-types';
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { apiClient } from './api-client';
 import { clearTokens, getRefreshToken, storeTokens } from './token-storage';
@@ -25,6 +26,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUserSummary | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const queryClient = useQueryClient();
 
   // Rehydrate the session on load using the persisted refresh token.
   useEffect(() => {
@@ -43,19 +45,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const login = useCallback(async (email: string, password: string, remember = true) => {
-    const tokens = await apiClient.post<AuthTokens>('/auth/login', { email, password });
-    storeTokens(tokens, remember);
-    setUser(tokens.user);
-    return tokens.user;
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string, remember = true) => {
+      const tokens = await apiClient.post<AuthTokens>('/auth/login', { email, password });
+      storeTokens(tokens, remember);
+      // Wipe anything cached from a previous session in this same tab (e.g.
+      // someone logged out and straight back in as a different account) —
+      // otherwise stale query data momentarily (or up to staleTime) leaks
+      // across accounts before each query gets around to refetching.
+      queryClient.clear();
+      setUser(tokens.user);
+      return tokens.user;
+    },
+    [queryClient],
+  );
 
-  const register = useCallback(async (input: RegisterInput) => {
-    const tokens = await apiClient.post<AuthTokens>('/auth/register', input);
-    storeTokens(tokens);
-    setUser(tokens.user);
-    return tokens.user;
-  }, []);
+  const register = useCallback(
+    async (input: RegisterInput) => {
+      const tokens = await apiClient.post<AuthTokens>('/auth/register', input);
+      storeTokens(tokens);
+      queryClient.clear();
+      setUser(tokens.user);
+      return tokens.user;
+    },
+    [queryClient],
+  );
 
   const logout = useCallback(async () => {
     const refreshToken = getRefreshToken();
@@ -63,8 +77,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await apiClient.post('/auth/logout', { refreshToken }).catch(() => undefined);
     }
     clearTokens();
+    queryClient.clear();
     setUser(null);
-  }, []);
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>

@@ -2,6 +2,8 @@ import {
   allLessonPartsComplete,
   blockPartKey,
   parseBlockPartKey,
+  parsePracticePartKey,
+  practicePartKey,
   requiredLessonParts,
 } from './lesson-parts.util';
 
@@ -18,14 +20,32 @@ describe('blockPartKey / parseBlockPartKey', () => {
   });
 });
 
+describe('practicePartKey / parsePracticePartKey', () => {
+  it('round-trips a practice set id through its part key', () => {
+    expect(practicePartKey(7)).toBe('practice-7');
+    expect(parsePracticePartKey('practice-7')).toBe(7);
+  });
+
+  it('returns null for a part string that is not a practice key', () => {
+    expect(parsePracticePartKey('block-7')).toBeNull();
+    expect(parsePracticePartKey('examples')).toBeNull();
+  });
+});
+
 describe('requiredLessonParts', () => {
   it('includes one entry per content block plus examples when present', () => {
     expect(requiredLessonParts([1, 2], false)).toEqual(['block-1', 'block-2']);
     expect(requiredLessonParts([1], true)).toEqual(['block-1', 'examples']);
   });
 
-  it('returns an empty list for a lesson with no blocks and no examples', () => {
+  it('includes one entry per practice set too, ordered blocks then practice then examples', () => {
+    expect(requiredLessonParts([1], false, [5, 6])).toEqual(['block-1', 'practice-5', 'practice-6']);
+    expect(requiredLessonParts([1], true, [5])).toEqual(['block-1', 'practice-5', 'examples']);
+  });
+
+  it('returns an empty list for a lesson with no blocks, practice sets, or examples', () => {
     expect(requiredLessonParts([], false)).toEqual([]);
+    expect(requiredLessonParts([], false, [])).toEqual([]);
   });
 });
 

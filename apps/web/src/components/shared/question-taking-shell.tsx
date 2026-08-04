@@ -15,6 +15,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { ErrorBoundary } from '@/components/shared/error-boundary';
 import { MathContent } from '@/components/shared/math-content';
 import {
   QuestionAnswerInput,
@@ -371,15 +372,24 @@ export function QuestionTakingShell({
                   </div>
                 </div>
                 <div className="p-4 md:p-6">
-                  <div className="mb-4 select-none text-sm leading-relaxed text-ink md:mb-6 md:text-base">
-                    <MathContent text={q.content} />
-                  </div>
-                  <QuestionAnswerInput
-                    question={q}
-                    value={answers[q.id]}
-                    onChange={(value) => onAnswerChange(q.id, value)}
-                    variant="exam"
-                  />
+                  <ErrorBoundary
+                    fallback={() => (
+                      <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                        Câu {i + 1} bị lỗi hiển thị. Các câu khác vẫn làm bình thường — vui lòng
+                        báo giáo viên/quản trị viên về câu hỏi #{q.id}.
+                      </p>
+                    )}
+                  >
+                    <div className="mb-4 select-none text-sm leading-relaxed text-ink md:mb-6 md:text-base">
+                      <MathContent text={q.content} />
+                    </div>
+                    <QuestionAnswerInput
+                      question={q}
+                      value={answers[q.id]}
+                      onChange={(value) => onAnswerChange(q.id, value)}
+                      variant="exam"
+                    />
+                  </ErrorBoundary>
                 </div>
               </div>
             ))}

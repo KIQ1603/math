@@ -108,10 +108,29 @@ export function QuestionAnswerInput({
   variant?: 'default' | 'exam';
 }) {
   const optionsData = question.options;
-  const options = optionsData && 'options' in optionsData ? optionsData.options : [];
-  const cellCount = optionsData && 'cellCount' in optionsData ? optionsData.cellCount : 0;
+  // Defensive: `options` is only trusted DB-side to be "some JSON object" for
+  // this question's row (see CreateQuestionDto), not that its shape actually
+  // matches `questionType.code` — a mismatched/corrupt row (e.g. `{}` or a
+  // stray `{cellCount}` shape on a choice question) must degrade to a clear
+  // inline error instead of crashing the whole exam via `.map()` on non-array.
+  const rawOptions = optionsData && 'options' in optionsData ? optionsData.options : [];
+  const options = Array.isArray(rawOptions) ? rawOptions : [];
+  const rawCellCount = optionsData && 'cellCount' in optionsData ? optionsData.cellCount : 0;
+  const cellCount = typeof rawCellCount === 'number' && rawCellCount > 0 ? rawCellCount : 0;
   const exam = variant === 'exam';
   const cellRefs = useRef<Array<HTMLInputElement | null>>([]);
+
+  const needsOptions = ['single_choice', 'multiple_choice', 'true_false'].includes(
+    question.questionType.code,
+  );
+  if (needsOptions && options.length === 0) {
+    return (
+      <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+        Câu hỏi này bị lỗi dữ liệu đáp án và không thể hiển thị. Vui lòng báo giáo viên/quản trị
+        viên để kiểm tra lại câu hỏi #{question.id}.
+      </p>
+    );
+  }
 
   if (question.questionType.code === 'single_choice') {
     const selected = (value as { selectedOption?: string } | undefined)?.selectedOption;
@@ -271,6 +290,14 @@ export function QuestionAnswerInput({
   }
 
   if (question.questionType.code === 'grid_in') {
+    if (cellCount === 0) {
+      return (
+        <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+          Câu hỏi này bị lỗi dữ liệu đáp án và không thể hiển thị. Vui lòng báo giáo viên/quản trị
+          viên để kiểm tra lại câu hỏi #{question.id}.
+        </p>
+      );
+    }
     const current = (value as { answer?: string } | undefined)?.answer ?? '';
     const cells = Array.from({ length: cellCount }, (_, i) => current[i] ?? '');
 

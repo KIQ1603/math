@@ -18,6 +18,20 @@ export class CreatePracticeSetDto {
   @IsOptional()
   @IsBoolean()
   isPremium?: boolean | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isRandom?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  randomQuestionCount?: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  durationMinutes?: number | null;
 }
 
 export class UpdatePracticeSetDto {
@@ -34,6 +48,20 @@ export class UpdatePracticeSetDto {
   @IsOptional()
   @IsBoolean()
   isPremium?: boolean | null;
+
+  @IsOptional()
+  @IsBoolean()
+  isRandom?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  randomQuestionCount?: number | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  durationMinutes?: number | null;
 }
 
 export class AttachQuestionDto {

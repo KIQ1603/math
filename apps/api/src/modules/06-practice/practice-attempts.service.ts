@@ -48,7 +48,14 @@ export class PracticeAttemptsService {
     });
     if (links.length === 0) throw new NotFoundException('Bài luyện tập chưa có câu hỏi');
 
-    const results = links.map(({ question }) => {
+    // For a random-N-of-M set, the student was only ever shown/answered a
+    // sampled subset (see listQuestionsSafe) — grade against that subset only,
+    // not every question in the whole attached pool.
+    const answeredIds = new Set(Object.keys(dto.answers).map(Number));
+    const relevantLinks = set.isRandom ? links.filter((l) => answeredIds.has(l.questionId)) : links;
+    if (relevantLinks.length === 0) throw new NotFoundException('Bài luyện tập chưa có câu hỏi');
+
+    const results = relevantLinks.map(({ question }) => {
       const studentAnswer = dto.answers[String(question.id)];
       const fraction = gradeAnswer(
         question.questionType.code,
@@ -84,7 +91,7 @@ export class PracticeAttemptsService {
       },
     });
 
-    await this.lessonsService.markCompletedFromPractice(studentId, set.lessonId);
+    await this.lessonsService.markCompletedFromPractice(studentId, set.lessonId, practiceSetId);
     if (isFirstAttempt) {
       await this.gamificationService.recordActivity(
         studentId,

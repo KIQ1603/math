@@ -2,13 +2,50 @@
 
 import type { LessonContentBlock, LessonExample, LessonSummary, PracticeSetSummary } from '@mathverse/shared-types';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, FileDown, FileText, Lock, MessageCircle, PenLine, PlayCircle, Sparkles } from 'lucide-react';
+import { CheckCircle2, FileDown, FileText, Lock, MessageCircle, PenLine, PlayCircle, Sparkles, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 
 const BLOCK_ICON = { video: PlayCircle, theory: FileText, pdf: FileDown } as const;
 const BLOCK_LABEL_FALLBACK = { video: 'Video', theory: 'Lý thuyết', pdf: 'Tài liệu PDF' } as const;
+
+interface PracticeAttemptRow {
+  score: number | string;
+}
+
+/** Right-side status for a practice-set row — auto-computed from the
+ * student's own real attempts (never manually marked), showing the best
+ * score so far instead of a plain done/not-done checkmark. */
+function PracticeStatus({ practiceSetId }: { practiceSetId: number }) {
+  const attempts = useQuery({
+    queryKey: ['practice-sets', practiceSetId, 'attempts', 'mine'],
+    queryFn: () => apiClient.get<PracticeAttemptRow[]>(`/practice-sets/${practiceSetId}/attempts/mine`),
+  });
+
+  if (!attempts.data) return null;
+  if (attempts.data.length === 0) {
+    return <span className="shrink-0 text-xs font-medium text-muted">Chưa làm</span>;
+  }
+  const best = Math.max(...attempts.data.map((a) => Number(a.score)));
+  return (
+    <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-emerald-600">
+      <Trophy className="h-3.5 w-3.5" /> {best.toFixed(1)}/10
+    </span>
+  );
+}
+
+/** Right-side status for a content block / "Ví dụ minh họa" row — these are
+ * the only parts a student explicitly marks done themselves. */
+function LearnedStatus({ completed }: { completed: boolean }) {
+  return completed ? (
+    <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-emerald-600">
+      <CheckCircle2 className="h-3.5 w-3.5" /> Đã học
+    </span>
+  ) : (
+    <span className="shrink-0 text-xs font-medium text-muted">Chưa học</span>
+  );
+}
 
 /** Menu of a lesson's parts, in order — any number of content blocks
  * (video/theory/pdf, admin-defined order) interleaved with practice sets, then
@@ -51,6 +88,7 @@ export function LessonPartsMenu({ gradeId, lessonId }: { gradeId: number; lesson
   // they interleave into a single sequence, e.g. Video 1, Practice 1, Theory, Video 2.
   const orderedItems = [
     ...(blocks.data ?? []).map((b) => ({
+      kind: 'block' as const,
       href: `${lessonBase}/block-${b.id}`,
       label: b.title || BLOCK_LABEL_FALLBACK[b.type],
       icon: BLOCK_ICON[b.type],
@@ -59,10 +97,11 @@ export function LessonPartsMenu({ gradeId, lessonId }: { gradeId: number; lesson
       orderIndex: b.orderIndex,
     })),
     ...(practiceSets.data?.map((set, i) => ({
+      kind: 'practice' as const,
       href: `/student/practice/${set.id}`,
       label: set.title ?? `Luyện tập ${i + 1}`,
       icon: PenLine,
-      partKey: null as string | null,
+      practiceSetId: set.id,
       locked: set.isLocked,
       orderIndex: set.orderIndex,
     })) ?? []),
@@ -73,6 +112,7 @@ export function LessonPartsMenu({ gradeId, lessonId }: { gradeId: number; lesson
     ...(examples.data && examples.data.length > 0
       ? [
           {
+            kind: 'block' as const,
             href: `${lessonBase}/examples`,
             label: 'Ví dụ minh họa',
             icon: Sparkles,
@@ -82,10 +122,10 @@ export function LessonPartsMenu({ gradeId, lessonId }: { gradeId: number; lesson
         ]
       : []),
     {
+      kind: 'other' as const,
       href: `${lessonBase}/discussion`,
       label: 'Đánh giá & bình luận',
       icon: MessageCircle,
-      partKey: null,
       locked: false,
     },
   ];
@@ -96,18 +136,18 @@ export function LessonPartsMenu({ gradeId, lessonId }: { gradeId: number; lesson
         <Link
           key={part.href}
           href={part.href}
-          className="flex items-center justify-between gap-2.5 rounded-xl bg-bg2 px-4 py-3 text-left text-sm font-medium text-muted transition-colors hover:bg-line/40 hover:text-ink"
+          className="flex items-center justify-between gap-2.5 rounded-xl border border-line bg-card px-4 py-3 text-left text-sm font-medium text-muted transition-colors hover:border-accent/40 hover:bg-line/10 hover:text-ink"
         >
-          <span className="flex items-center gap-2.5">
-            <part.icon className="h-4 w-4 shrink-0" /> {part.label}
+          <span className="flex min-w-0 items-center gap-2.5 truncate">
+            <part.icon className="h-4 w-4 shrink-0" /> <span className="truncate">{part.label}</span>
           </span>
           {part.locked ? (
             <Lock className="h-4 w-4 shrink-0 text-amber-500" />
-          ) : (
-            part.partKey && completed.has(part.partKey) && (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            )
-          )}
+          ) : part.kind === 'practice' ? (
+            <PracticeStatus practiceSetId={part.practiceSetId} />
+          ) : part.kind === 'block' ? (
+            <LearnedStatus completed={completed.has(part.partKey)} />
+          ) : null}
         </Link>
       ))}
     </div>

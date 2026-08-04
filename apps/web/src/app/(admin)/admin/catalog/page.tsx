@@ -3,7 +3,7 @@
 import type { Chapter, Grade, TextbookSet, Topic, TopicGroup } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { GripVertical, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AdminButton, AdminCard, AdminInput, PremiumTriToggle } from '@/components/shared/admin-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { apiClient } from '@/lib/api-client';
@@ -32,17 +32,22 @@ function SimpleNamePrompt({
 }) {
   const [value, setValue] = useState(initialValue ?? '');
   const [premium, setPremium] = useState<boolean | null>(initialPremium ?? null);
+
+  // This Dialog is opened purely via the external `open` prop (no
+  // DialogTrigger), so Radix never calls onOpenChange(true) itself — the
+  // old reset-on-open logic lived inside that callback and simply never
+  // ran, leaving `value`/`premium` frozen at whatever they were first
+  // mounted with. Resync directly off the props instead: fires both when
+  // the dialog opens fresh and if the target item changes while it's open.
+  useEffect(() => {
+    if (open) {
+      setValue(initialValue ?? '');
+      setPremium(initialPremium ?? null);
+    }
+  }, [open, initialValue, initialPremium]);
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        onOpenChange(o);
-        if (o) {
-          setValue(initialValue ?? '');
-          setPremium(initialPremium ?? null);
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={dialogCls}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -92,14 +97,15 @@ function PremiumOnlyDialog({
   onSubmit: (isPremiumDefault: boolean | null) => void;
 }) {
   const [premium, setPremium] = useState<boolean | null>(initialPremium);
+
+  // Same externally-controlled-Dialog issue as SimpleNamePrompt — resync
+  // directly off props rather than a Radix onOpenChange(true) that never fires.
+  useEffect(() => {
+    if (open) setPremium(initialPremium);
+  }, [open, initialPremium]);
+
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        onOpenChange(o);
-        if (o) setPremium(initialPremium);
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className={dialogCls}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -131,30 +137,71 @@ function ReorderableList<T extends { id: number; name: string | null; orderIndex
   onDelete,
 }: {
   items: T[];
-  onReorder: (orderedIds: number[]) => void;
+  onReorder: (orderedIds: number[]) => Promise<unknown>;
   onEdit: (item: T) => void;
   onDelete: (item: T) => void;
 }) {
   const [dragId, setDragId] = useState<number | null>(null);
-  const sorted = [...items].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+  // Optimistic order shown immediately on drop, instead of waiting for the
+  // PATCH round trip — without this the dropped item visibly snaps back to
+  // its old spot until the list refetches. Cleared once the server's own
+  // order (via `items`) catches up to what we already showed.
+  const [localOrder, setLocalOrder] = useState<number[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  function handleDrop(targetId: number) {
-    if (dragId === null || dragId === targetId) return;
-    const ids = sorted.map((s) => s.id);
-    const from = ids.indexOf(dragId);
-    const to = ids.indexOf(targetId);
-    ids.splice(to, 0, ids.splice(from, 1)[0]);
-    onReorder(ids);
+  // null sorts last, not first — a brand-new item's orderIndex is only ever
+  // null for the instant before the create response lands.
+  const serverSorted = [...items].sort(
+    (a, b) => (a.orderIndex ?? Number.MAX_SAFE_INTEGER) - (b.orderIndex ?? Number.MAX_SAFE_INTEGER),
+  );
+
+  useEffect(() => {
+    if (!localOrder) return;
+    const serverIds = serverSorted.map((i) => i.id);
+    if (serverIds.length === localOrder.length && serverIds.every((id, i) => id === localOrder[i])) {
+      setLocalOrder(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
+
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const sorted = localOrder
+    ? localOrder.map((id) => byId.get(id)).filter((x): x is T => !!x)
+    : serverSorted;
+
+  async function handleDrop(targetId: number) {
+    const draggedId = dragId;
     setDragId(null);
+    if (draggedId === null || draggedId === targetId) return;
+
+    // Filter the dragged item out, then reinsert it immediately before the
+    // drop target — always relative to the SAME (post-removal) array, so
+    // dragging up vs down behaves symmetrically instead of landing one slot
+    // off depending on direction.
+    const currentIds = sorted.map((s) => s.id);
+    const without = currentIds.filter((id) => id !== draggedId);
+    const targetIndex = without.indexOf(targetId);
+    without.splice(targetIndex, 0, draggedId);
+
+    setLocalOrder(without);
+    setError(null);
+    try {
+      await onReorder(without);
+    } catch {
+      setError('Không lưu được thứ tự mới, vui lòng thử lại.');
+      setLocalOrder(null);
+    }
   }
 
   return (
     <div className="flex flex-col gap-2">
+      {error && <p className="text-xs font-medium text-red-600">{error}</p>}
       {sorted.map((item) => (
         <div
           key={item.id}
           draggable
           onDragStart={() => setDragId(item.id)}
+          onDragEnd={() => setDragId(null)}
           onDragOver={(e) => e.preventDefault()}
           onDrop={() => handleDrop(item.id)}
           className={cn(
@@ -208,16 +255,19 @@ function SgkBranch() {
   const createGrade = useMutation({
     mutationFn: (name: string) => apiClient.post('/grades', { name }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'grades'] }),
+    meta: { successMessage: 'Đã thêm khối lớp' },
   });
   const createSet = useMutation({
     mutationFn: (vars: { name: string; isPremiumDefault?: boolean | null }) =>
       apiClient.post('/textbook-sets', { name: vars.name, gradeId, isPremiumDefault: vars.isPremiumDefault }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'textbook-sets', gradeId] }),
+    meta: { successMessage: 'Đã thêm bộ sách' },
   });
   const updateSetPremium = useMutation({
     mutationFn: (vars: { id: number; isPremiumDefault: boolean | null }) =>
       apiClient.patch(`/textbook-sets/${vars.id}`, { isPremiumDefault: vars.isPremiumDefault }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'textbook-sets', gradeId] }),
+    meta: { successMessage: 'Đã lưu gói mặc định' },
   });
   const saveChapter = useMutation({
     mutationFn: (vars: { id?: number; name: string; isPremiumDefault?: boolean | null }) =>
@@ -229,15 +279,18 @@ function SgkBranch() {
             isPremiumDefault: vars.isPremiumDefault,
           }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'chapters', setId] }),
+    meta: { successMessage: 'Đã lưu chương' },
   });
   const deleteChapter = useMutation({
     mutationFn: (id: number) => apiClient.delete(`/chapters/${id}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'chapters', setId] }),
+    meta: { successMessage: 'Đã xóa chương' },
   });
   const reorderChapters = useMutation({
     mutationFn: (orderedIds: number[]) =>
       Promise.all(orderedIds.map((id, i) => apiClient.patch(`/chapters/${id}`, { orderIndex: i }))),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'chapters', setId] }),
+    meta: { successMessage: 'Đã lưu thứ tự chương' },
   });
 
   return (
@@ -322,7 +375,7 @@ function SgkBranch() {
         {setId && chapters.data && (
           <ReorderableList
             items={chapters.data}
-            onReorder={(ids) => reorderChapters.mutate(ids)}
+            onReorder={(ids) => reorderChapters.mutateAsync(ids)}
             onEdit={(c) => setChapterDialog({ mode: 'edit', chapter: c })}
             onDelete={(c) => confirm(`Xóa chương "${c.name}"?`) && deleteChapter.mutate(c.id)}
           />
@@ -391,11 +444,13 @@ function ChuyenDeBranch() {
     mutationFn: (vars: { name: string; isPremiumDefault?: boolean | null }) =>
       apiClient.post('/topic-groups', vars),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'topic-groups'] }),
+    meta: { successMessage: 'Đã thêm nhóm chuyên đề' },
   });
   const updateGroupPremium = useMutation({
     mutationFn: (vars: { id: number; isPremiumDefault: boolean | null }) =>
       apiClient.patch(`/topic-groups/${vars.id}`, { isPremiumDefault: vars.isPremiumDefault }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'topic-groups'] }),
+    meta: { successMessage: 'Đã lưu gói mặc định' },
   });
   const saveTopic = useMutation({
     mutationFn: (vars: { id?: number; name: string; isPremiumDefault?: boolean | null }) =>
@@ -407,15 +462,18 @@ function ChuyenDeBranch() {
             isPremiumDefault: vars.isPremiumDefault,
           }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'topics', groupId] }),
+    meta: { successMessage: 'Đã lưu chủ đề' },
   });
   const deleteTopic = useMutation({
     mutationFn: (id: number) => apiClient.delete(`/topics/${id}`),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'topics', groupId] }),
+    meta: { successMessage: 'Đã xóa chủ đề' },
   });
   const reorderTopics = useMutation({
     mutationFn: (orderedIds: number[]) =>
       Promise.all(orderedIds.map((id, i) => apiClient.patch(`/topics/${id}`, { orderIndex: i }))),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'topics', groupId] }),
+    meta: { successMessage: 'Đã lưu thứ tự chủ đề' },
   });
 
   return (
@@ -469,7 +527,7 @@ function ChuyenDeBranch() {
         {groupId && topics.data && (
           <ReorderableList
             items={topics.data}
-            onReorder={(ids) => reorderTopics.mutate(ids)}
+            onReorder={(ids) => reorderTopics.mutateAsync(ids)}
             onEdit={(t) => setTopicDialog({ mode: 'edit', topic: t })}
             onDelete={(t) => confirm(`Xóa chủ đề "${t.name}"?`) && deleteTopic.mutate(t.id)}
           />

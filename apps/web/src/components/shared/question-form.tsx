@@ -339,8 +339,17 @@ export function QuestionForm({
   const typeBadge = selectedType ? TYPE_BADGE[selectedType] : undefined;
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 xl:grid-cols-12">
-      <div className="space-y-6 xl:col-span-7">
+    <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      {/* Below the lg breakpoint the preview stacks after this entire form,
+          which is long enough that it's easy to miss it's there at all — a
+          quick-jump link makes it findable without scrolling past everything. */}
+      <a
+        href="#question-preview"
+        className="flex items-center gap-2 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-bold text-indigo-700 lg:hidden dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-400"
+      >
+        <Eye className="h-4 w-4" /> Xem trước câu hỏi
+      </a>
+      <div className="space-y-6 lg:col-span-7">
         {/* Classification */}
         <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#1e293b]">
           <div className="mb-5 flex items-center gap-2">
@@ -673,8 +682,8 @@ export function QuestionForm({
       </div>
 
       {/* Live preview */}
-      <div className="xl:col-span-5">
-        <div className="sticky top-24">
+      <div id="question-preview" className="scroll-mt-20 lg:col-span-5">
+        <div className="lg:sticky lg:top-24">
           <div className="mb-4 flex items-center gap-2">
             <Eye className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
             <h3 className="text-sm font-black uppercase tracking-wider text-slate-800 dark:text-white">

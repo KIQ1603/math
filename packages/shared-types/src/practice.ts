@@ -10,6 +10,11 @@ export interface PracticeSetSummary {
   orderIndex: number;
   /** null defers to the parent lesson's premium chain. */
   isPremium: boolean | null;
+  /** When true, each attempt shows only `randomQuestionCount` questions sampled
+   * from the full attached pool instead of every attached question. */
+  isRandom: boolean;
+  randomQuestionCount: number | null;
+  durationMinutes: number | null;
   /** Computed for the requesting student only — always false for teacher/admin. */
   isLocked: boolean;
   createdAt: string;

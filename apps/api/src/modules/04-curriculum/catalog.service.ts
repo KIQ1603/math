@@ -86,8 +86,19 @@ export class CatalogService {
       orderBy: { orderIndex: 'asc' },
     });
   }
-  createChapter(dto: CreateChapterDto) {
-    return this.prisma.chapter.create({ data: { ...dto, tenantId: DEFAULT_TENANT_ID } });
+  async createChapter(dto: CreateChapterDto) {
+    // New chapters default to last in their textbook set — never sent by the
+    // admin UI, and the column has no DB default, so without this a fresh
+    // chapter would land at orderIndex=null (sorts first, not last).
+    let orderIndex = dto.orderIndex;
+    if (orderIndex == null) {
+      const max = await this.prisma.chapter.aggregate({
+        where: { textbookSetId: dto.textbookSetId },
+        _max: { orderIndex: true },
+      });
+      orderIndex = (max._max.orderIndex ?? -1) + 1;
+    }
+    return this.prisma.chapter.create({ data: { ...dto, orderIndex, tenantId: DEFAULT_TENANT_ID } });
   }
   async updateChapter(id: number, dto: UpdateChapterDto) {
     await this.findOrThrow(this.prisma.chapter, id, 'Không tìm thấy chương');
@@ -131,7 +142,18 @@ export class CatalogService {
     );
   }
   async createTopic(dto: CreateTopicDto) {
-    const row = await this.prisma.topic.create({ data: { ...dto, tenantId: DEFAULT_TENANT_ID } });
+    // Same "defaults to last" rule as createChapter.
+    let orderIndex = dto.orderIndex;
+    if (orderIndex == null) {
+      const max = await this.prisma.topic.aggregate({
+        where: { topicGroupId: dto.topicGroupId },
+        _max: { orderIndex: true },
+      });
+      orderIndex = (max._max.orderIndex ?? -1) + 1;
+    }
+    const row = await this.prisma.topic.create({
+      data: { ...dto, orderIndex, tenantId: DEFAULT_TENANT_ID },
+    });
     await this.cache.invalidatePrefix(`${CACHE_PREFIX}topics:`);
     return row;
   }

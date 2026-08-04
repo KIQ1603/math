@@ -6,6 +6,7 @@ import { MembershipAccessService } from '../09-memberships/membership-access.ser
 import { LessonsService } from '../04-curriculum/lessons.service';
 import { resolvePremium } from '../04-curriculum/lesson-premium.util';
 import { AttachQuestionDto, CreatePracticeSetDto, UpdatePracticeSetDto } from './dto/practice.dto';
+import { sample } from '../08-exams/shuffle.util';
 
 @Injectable()
 export class PracticeSetsService {
@@ -27,6 +28,9 @@ export class PracticeSetsService {
         createdBy: userId,
         orderIndex: dto.orderIndex ?? 0,
         isPremium: dto.isPremium,
+        isRandom: dto.isRandom ?? false,
+        randomQuestionCount: dto.randomQuestionCount,
+        durationMinutes: dto.durationMinutes,
       },
     });
   }
@@ -132,8 +136,17 @@ export class PracticeSetsService {
       orderBy: { orderIndex: 'asc' },
       include: { question: { select: SAFE_QUESTION_SELECT } },
     });
+
+    // Random-N-of-M only applies to a student actually taking the set —
+    // the admin/teacher management view always needs the full attached pool
+    // to attach/detach questions.
+    const selected =
+      roleCode === 'student' && set.isRandom && set.randomQuestionCount != null && set.randomQuestionCount < links.length
+        ? sample(links, set.randomQuestionCount)
+        : links;
+
     // linkId is the practice_set_questions row id, needed to DELETE .../questions/:linkId.
-    return links.map((l) => ({ linkId: l.id, ...l.question }));
+    return selected.map((l) => ({ linkId: l.id, ...l.question }));
   }
 
   async findSetOrThrow(id: number) {

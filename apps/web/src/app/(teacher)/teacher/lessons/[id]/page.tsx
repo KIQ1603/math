@@ -13,6 +13,7 @@ import { FileDown, FileText, PlayCircle, Star } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import { LessonComments } from '@/components/shared/lesson-comments';
 import { MathContent } from '@/components/shared/math-content';
+import { TheoryContent } from '@/components/shared/theory-content';
 import { Badge } from '@/components/ui/badge';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
@@ -53,11 +54,7 @@ function ContentBlocksViewer({ lessonId }: { lessonId: number }) {
                 {b.content}
               </a>
             )}
-            {b.type === 'theory' && b.content && (
-              <div className="text-sm">
-                <MathContent text={b.content} />
-              </div>
-            )}
+            {b.type === 'theory' && b.content && <TheoryContent text={b.content} />}
           </div>
         );
       })}

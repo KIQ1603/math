@@ -4,6 +4,8 @@ import type { NotificationItem, PaginatedResult } from '@mathverse/shared-types'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { io } from 'socket.io-client';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +16,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { apiClient } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { getAccessToken } from '@/lib/token-storage';
 import { cn } from '@/lib/utils';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 /** Where clicking a notification should take the reader. Every notify() call
  * site today only ever targets students, so non-student roles just mark read
@@ -70,6 +75,19 @@ export function NotificationBell() {
   });
 
   const unread = unreadCount.data?.meta.total ?? 0;
+
+  // Live push over the same Socket.IO server class-chat already uses — a new
+  // notification shows up instantly instead of waiting out the 30s poll
+  // above (which stays in place as a fallback for reconnects/missed events).
+  useEffect(() => {
+    const socket = io(`${API_URL}/notifications`, { auth: { token: getAccessToken() } });
+    socket.on('notification', () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    });
+    return () => {
+      socket.disconnect();
+    };
+  }, [queryClient]);
 
   function handleClick(n: NotificationItem) {
     if (!n.isRead) markReadMutation.mutate(n.id);
