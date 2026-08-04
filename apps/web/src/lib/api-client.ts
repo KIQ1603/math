@@ -50,7 +50,12 @@ async function request<T>(path: string, options: RequestInit = {}, allowRetry = 
 
   const res = await fetch(`${API_URL}${path}`, { ...options, headers });
 
-  if (res.status === 401 && allowRetry) {
+  // Only a request that actually carried an access token can mean "your
+  // session expired" — a 401 from an anonymous call (wrong login password,
+  // wrong OTP on forgot-password, etc.) is just that endpoint's normal
+  // business-logic error and must fall through to the plain ApiError below,
+  // not force a redirect away from whatever public page the user is on.
+  if (res.status === 401 && allowRetry && token) {
     const refreshed = await tryRefresh();
     if (refreshed) return request<T>(path, options, false);
     clearTokens();

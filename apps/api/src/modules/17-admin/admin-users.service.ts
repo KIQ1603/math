@@ -1,7 +1,8 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
+import { MailService } from '../../common/mail/mail.service';
 import { paginate, toSkipTake } from '../../common/pagination.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateUserByAdminDto, UpdateUserRoleDto, UpdateUserStatusDto } from './dto/admin.dto';
@@ -20,9 +21,10 @@ const USER_SELECT = {
 
 @Injectable()
 export class AdminUsersService {
-  private readonly logger = new Logger(AdminUsersService.name);
-
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mailService: MailService,
+  ) {}
 
   /** docs/define.md 9.3 — admin creates teacher/admin accounts with a temp password (no public signup for admin). */
   async createUser(dto: CreateUserByAdminDto) {
@@ -48,8 +50,7 @@ export class AdminUsersService {
       select: USER_SELECT,
     });
 
-    // TODO(Phase 4 queue): email this instead of logging once the mailer is wired up.
-    this.logger.warn(`Temp password for ${dto.email}: ${tempPassword}`);
+    await this.mailService.sendTempPassword(dto.email, tempPassword);
 
     return { user, tempPassword };
   }

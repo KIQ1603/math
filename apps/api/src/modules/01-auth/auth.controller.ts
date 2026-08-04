@@ -8,6 +8,7 @@ import { LoginDto } from './dto/login.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { VerifyResetOtpDto } from './dto/verify-reset-otp.dto';
 import { VerifyEmailOtpDto } from './dto/verify-email-otp.dto';
 
 @Controller('auth')
@@ -62,6 +63,13 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
     await this.authService.forgotPassword(dto);
+  }
+
+  @Public()
+  @Post('verify-reset-otp')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async verifyResetOtp(@Body() dto: VerifyResetOtpDto) {
+    await this.authService.verifyResetOtp(dto);
   }
 
   @Public()

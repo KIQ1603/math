@@ -12,4 +12,9 @@ export default () => ({
     refreshSecret: process.env.JWT_REFRESH_SECRET,
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
   },
+  mail: {
+    resendApiKey: process.env.RESEND_API_KEY,
+    fromEmail: process.env.MAIL_FROM_EMAIL ?? 'onboarding@resend.dev',
+    fromName: process.env.MAIL_FROM_NAME ?? 'SpeedUp',
+  },
 });

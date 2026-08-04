@@ -1,15 +1,10 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  Logger,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
+import { MailService } from '../../common/mail/mail.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -17,6 +12,7 @@ import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailOtpDto } from './dto/verify-email-otp.dto';
+import { VerifyResetOtpDto } from './dto/verify-reset-otp.dto';
 import { LoginThrottleService } from './login-throttle.service';
 import { generateOtpCode } from './otp.util';
 
@@ -39,13 +35,12 @@ export interface AuthTokens {
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly loginThrottle: LoginThrottleService,
+    private readonly mailService: MailService,
   ) {}
 
   async register(dto: RegisterDto, deviceInfo?: string, ipAddress?: string): Promise<AuthTokens> {
@@ -209,13 +204,17 @@ export class AuthService {
       },
     });
 
-    // TODO(Phase 4 queue): send this via the email BullMQ processor instead of logging.
-    this.logger.warn(`Password reset OTP for ${user.email}: ${code}`);
+    await this.mailService.sendOtp(user.email, 'password_reset', code);
   }
 
-  async resetPassword(dto: ResetPasswordDto): Promise<void> {
+  /** Shared by `verifyResetOtp` (checkpoint only, before the UI reveals the
+   * new-password step) and `resetPassword` (re-checks for real at submit
+   * time — never trust that the client only submits after a successful
+   * verify call). Leaves the OTP row untouched (still unused) on success, so
+   * the caller decides whether/when to consume it. */
+  private async assertValidResetOtp(email: string, code: string) {
     const user = await this.prisma.user.findUnique({
-      where: { tenantId_email: { tenantId: DEFAULT_TENANT_ID, email: dto.email } },
+      where: { tenantId_email: { tenantId: DEFAULT_TENANT_ID, email } },
     });
     // Same generic error whether the email doesn't exist or the code is wrong —
     // never reveal which one it was.
@@ -233,7 +232,7 @@ export class AuthService {
       throw new UnauthorizedException('Bạn đã nhập sai quá số lần cho phép, hãy yêu cầu mã mới');
     }
 
-    const matches = await bcrypt.compare(dto.code, otp.codeHash);
+    const matches = await bcrypt.compare(code, otp.codeHash);
     if (!matches) {
       await this.prisma.userOtp.update({
         where: { id: otp.id },
@@ -241,6 +240,19 @@ export class AuthService {
       });
       throw new UnauthorizedException('Mã OTP không đúng');
     }
+
+    return { user, otp };
+  }
+
+  /** Checkpoint the "Quên mật khẩu" UI calls right after the OTP digits are
+   * filled in, so the new-password step only ever appears once the code is
+   * confirmed correct — doesn't consume the code. */
+  async verifyResetOtp(dto: VerifyResetOtpDto): Promise<void> {
+    await this.assertValidResetOtp(dto.email, dto.code);
+  }
+
+  async resetPassword(dto: ResetPasswordDto): Promise<void> {
+    const { user, otp } = await this.assertValidResetOtp(dto.email, dto.code);
 
     const passwordHash = await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS);
     await this.prisma.$transaction(async (tx) => {
@@ -278,8 +290,7 @@ export class AuthService {
       },
     });
 
-    // TODO(Phase 4 queue): send this via the email BullMQ processor instead of logging.
-    this.logger.warn(`Email verification OTP for ${user.email}: ${code}`);
+    await this.mailService.sendOtp(user.email, 'email_verification', code);
   }
 
   async verifyEmailOtp(userId: number, dto: VerifyEmailOtpDto): Promise<void> {

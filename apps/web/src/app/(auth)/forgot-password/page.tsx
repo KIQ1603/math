@@ -13,7 +13,7 @@ import { ApiError, apiClient } from '@/lib/api-client';
 const CODE_LENGTH = 6;
 const RESEND_SECONDS = 60;
 
-type Step = 'email' | 'reset' | 'done';
+type Step = 'email' | 'otp' | 'newPassword' | 'done';
 
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>('email');
@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
   const mismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
 
   useEffect(() => {
-    if (step !== 'reset' || countdown <= 0) return;
+    if (step !== 'otp' || countdown <= 0) return;
     const timer = setInterval(() => setCountdown((c) => c - 1), 1000);
     return () => clearInterval(timer);
   }, [step, countdown]);
@@ -40,7 +40,7 @@ export default function ForgotPasswordPage() {
     setError(null);
     try {
       await apiClient.post('/auth/forgot-password', { email });
-      setStep('reset');
+      setStep('otp');
       setCountdown(RESEND_SECONDS);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Không gửi được yêu cầu');
@@ -52,6 +52,22 @@ export default function ForgotPasswordPage() {
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
     await sendOtp();
+  }
+
+  // Checkpoint before the new-password step even appears — a wrong/expired
+  // code never lets the student reach the password fields at all.
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      await apiClient.post('/auth/verify-reset-otp', { email, code: digits.join('') });
+      setStep('newPassword');
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Mã OTP không đúng hoặc đã hết hạn');
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   async function handleReset(e: React.FormEvent) {
@@ -90,23 +106,19 @@ export default function ForgotPasswordPage() {
     );
   }
 
-  if (step === 'reset') {
+  if (step === 'newPassword') {
     return (
       <AuthCard className="flex flex-col gap-6">
         <AuthBrandBadge />
         <div className="text-center">
-          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent-ink">
-            <KeyRound className="h-6 w-6" />
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+            <ShieldCheck className="h-6 w-6" />
           </span>
-          <h1 className="text-xl font-black tracking-tight text-ink">Nhập mã xác nhận</h1>
-          <p className="mt-1 text-sm text-muted">
-            Mã 6 số vừa được gửi tới <span className="font-bold text-ink">{email}</span>
-          </p>
+          <h1 className="text-xl font-black tracking-tight text-ink">Đặt mật khẩu mới</h1>
+          <p className="mt-1 text-sm text-muted">Mã xác nhận đã đúng — nhập mật khẩu mới cho tài khoản của bạn.</p>
         </div>
-        <form onSubmit={handleReset} className="flex flex-col items-center gap-4">
-          <OtpDigitInput digits={digits} onChange={setDigits} disabled={isSubmitting} />
-
-          <div className="flex w-full flex-col gap-1.5">
+        <form onSubmit={handleReset} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="newPassword" className="text-sm font-bold text-ink">
               Mật khẩu mới
             </label>
@@ -135,7 +147,7 @@ export default function ForgotPasswordPage() {
             <p className="text-xs text-muted">Gồm cả chữ và số.</p>
           </div>
 
-          <div className="flex w-full flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="confirmPassword" className="text-sm font-bold text-ink">
               Xác nhận mật khẩu
             </label>
@@ -151,9 +163,7 @@ export default function ForgotPasswordPage() {
                 className="pl-9"
               />
             </div>
-            {mismatch && (
-              <p className="text-xs text-red-600">Mật khẩu xác nhận không trùng khớp!</p>
-            )}
+            {mismatch && <p className="text-xs text-red-600">Mật khẩu xác nhận không trùng khớp!</p>}
           </div>
 
           {error && <p className="text-sm text-red-600">{error}</p>}
@@ -162,9 +172,40 @@ export default function ForgotPasswordPage() {
             type="submit"
             size="lg"
             className="w-full bg-ink text-white hover:bg-ink/85"
-            disabled={isSubmitting || mismatch || !newPassword || digits.some((d) => !d)}
+            disabled={isSubmitting || mismatch || !newPassword}
           >
             {isSubmitting ? 'Đang cập nhật...' : 'Đặt lại mật khẩu'}
+          </Button>
+        </form>
+      </AuthCard>
+    );
+  }
+
+  if (step === 'otp') {
+    return (
+      <AuthCard className="flex flex-col gap-6">
+        <AuthBrandBadge />
+        <div className="text-center">
+          <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent-ink">
+            <KeyRound className="h-6 w-6" />
+          </span>
+          <h1 className="text-xl font-black tracking-tight text-ink">Nhập mã xác nhận</h1>
+          <p className="mt-1 text-sm text-muted">
+            Mã 6 số vừa được gửi tới <span className="font-bold text-ink">{email}</span>
+          </p>
+        </div>
+        <form onSubmit={handleVerifyOtp} className="flex flex-col items-center gap-4">
+          <OtpDigitInput digits={digits} onChange={setDigits} disabled={isSubmitting} />
+
+          {error && <p className="text-sm text-red-600">{error}</p>}
+
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full bg-ink text-white hover:bg-ink/85"
+            disabled={isSubmitting || digits.some((d) => !d)}
+          >
+            {isSubmitting ? 'Đang kiểm tra...' : 'Xác nhận mã'}
           </Button>
 
           {countdown > 0 ? (

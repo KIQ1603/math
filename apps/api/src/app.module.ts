@@ -8,6 +8,7 @@ import configuration from './config/configuration';
 import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './prisma/prisma.module';
 import { CacheModule } from './common/cache/cache.module';
+import { MailModule } from './common/mail/mail.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
@@ -41,6 +42,7 @@ import { AnalyticsModule } from './modules/18-analytics/analytics.module';
     }),
     PrismaModule,
     CacheModule,
+    MailModule,
     CronModule.forRoot(),
     AuthModule,
     UsersModule,

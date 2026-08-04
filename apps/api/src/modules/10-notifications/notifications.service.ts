@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
+import { MailService } from '../../common/mail/mail.service';
 import { paginate, toSkipTake } from '../../common/pagination.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UpdateNotificationPreferenceDto } from './dto/notification.dto';
@@ -25,6 +26,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: NotificationsGateway,
+    private readonly mailService: MailService,
   ) {}
 
   async notify(input: NotifyInput) {
@@ -49,6 +51,20 @@ export class NotificationsService {
     // frontend stays as a fallback for reconnects/missed events, but this is
     // what makes a notification show up instantly instead of up to 30s late.
     this.gateway.pushToUser(input.userId, created);
+
+    // Same default-on semantics as the in-app gate above: no preference row
+    // yet means email is enabled (matches upsertPreference's own `email:
+    // dto.email ?? true` default), not silently skipped.
+    if (!pref || pref.email) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: input.userId },
+        select: { email: true },
+      });
+      if (user) {
+        void this.mailService.sendNotification(user.email, input.title, input.body, input.linkUrl);
+      }
+    }
+
     return created;
   }
 

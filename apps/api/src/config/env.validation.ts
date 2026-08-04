@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsIn, IsInt, IsString, MinLength, validateSync } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, MinLength, validateSync } from 'class-validator';
 
 class EnvironmentVariables {
   @IsIn(['development', 'staging', 'production', 'test'])
@@ -27,6 +27,21 @@ class EnvironmentVariables {
 
   @IsString()
   JWT_REFRESH_EXPIRES_IN: string;
+
+  // Optional — MailService no-ops (logs instead of sending) when this is
+  // absent, so envs without a Resend key (CI, fresh local checkouts) don't
+  // fail to boot.
+  @IsOptional()
+  @IsString()
+  RESEND_API_KEY?: string;
+
+  @IsOptional()
+  @IsString()
+  MAIL_FROM_EMAIL?: string;
+
+  @IsOptional()
+  @IsString()
+  MAIL_FROM_NAME?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>) {
