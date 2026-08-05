@@ -75,10 +75,10 @@ body {
     color 0.4s;
 }
 
-/* ---- Preserved as-is: hero wave canvas + WebGL sphere gallery ----
+/* ---- Preserved as-is: hero wave canvas + morphing wireframe polyhedron ----
    Positioning/sizing here is load-bearing for their animation math
-   (ResizeObserver reads clientWidth/clientHeight, the shader assumes the
-   canvas fills .dome-wrap, etc.) — do not restyle these selectors. */
+   (ResizeObserver reads clientWidth/clientHeight, the canvas assumes it
+   fills .dome-wrap, etc.) — do not restyle these selectors. */
 #bg {
   position: absolute;
   inset: 0;
@@ -88,8 +88,8 @@ body {
 }
 .dome-wrap {
   position: relative;
-  width: min(50vw, 620px);
-  height: min(76vh, 620px);
+  width: min(54vw, 700px);
+  height: min(80vh, 700px);
   pointer-events: auto;
 }
 #domeMenu {
@@ -104,67 +104,66 @@ body {
 #domeMenu:active {
   cursor: grabbing;
 }
-.dome-label {
-  position: absolute;
-  left: 50%;
-  bottom: 6%;
-  transform: translateX(-50%);
-  text-align: center;
-  pointer-events: none;
-  z-index: 5;
-  max-width: 90%;
-}
-.dome-label .t {
-  font-family: var(--font-ibm-plex-mono), monospace;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--accent-ink);
-  white-space: nowrap;
-}
-.dome-label .d {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 2px;
-}
-.dome-label.moving {
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-.dome-label.idle {
-  opacity: 1;
-  transition: opacity 0.5s ease 0.15s;
-}
-.dome-scrim {
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 14, 12, 0.55);
-  backdrop-filter: blur(3px);
-  z-index: 998;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s;
-}
-.dome-scrim.visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-.dome-enlarge {
-  position: fixed;
-  z-index: 999;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-  background: var(--bg2);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  overflow: hidden;
-}
-.dome-enlarge svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 @media (max-width: 1080px) {
   .hero-visual {
     display: none;
+  }
+}
+
+/* "LED chase" border — a bright point of light continuously travels around
+   the element's edge. Implemented via a conic-gradient pseudo-element clipped
+   down to just a thin ring (mask-composite: exclude), so it never paints over
+   the element's own (semi-transparent, blurred) background. The angle itself
+   is animated (not a `transform: rotate()` on the box) — rotating the whole
+   box would be fine for a circle, but this sits on a wide flat pill, where
+   spinning the DOM element makes its far corners sweep huge vertical arcs. */
+@property --led-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --led-hue {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.led-border {
+  position: relative;
+  isolation: isolate;
+}
+.led-border::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--led-angle),
+    transparent 0deg,
+    transparent 250deg,
+    var(--accent-ink) 288deg,
+    #fff 320deg,
+    var(--accent-ink) 340deg,
+    transparent 360deg
+  );
+  filter: hue-rotate(var(--led-hue));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation:
+    led-chase 3.2s linear infinite,
+    led-hue 7s linear infinite;
+  pointer-events: none;
+}
+@keyframes led-chase {
+  to {
+    --led-angle: 360deg;
+  }
+}
+@keyframes led-hue {
+  to {
+    --led-hue: 360deg;
   }
 }

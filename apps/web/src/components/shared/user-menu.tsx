@@ -3,7 +3,7 @@
 import { LogOut, User } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +25,12 @@ function initials(name: string | null, email: string) {
     .toUpperCase();
 }
 
+const PROFILE_HREF: Record<string, string> = {
+  student: '/student/profile',
+  teacher: '/teacher/profile',
+  admin: '/admin/profile',
+};
+
 export function UserMenu({ extraItems }: { extraItems?: NavItem[] }) {
   const { user, logout } = useAuth();
   const router = useRouter();
@@ -34,6 +40,7 @@ export function UserMenu({ extraItems }: { extraItems?: NavItem[] }) {
     <DropdownMenu>
       <DropdownMenuTrigger className="rounded-full outline-none ring-2 ring-line ring-offset-2 ring-offset-bg2 transition-shadow hover:ring-accent focus-visible:ring-accent">
         <Avatar>
+          {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.fullName ?? user.email} />}
           <AvatarFallback>{initials(user.fullName, user.email)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
@@ -43,8 +50,10 @@ export function UserMenu({ extraItems }: { extraItems?: NavItem[] }) {
           <div className="font-normal text-muted">{user.email}</div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
-          <User className="h-4 w-4" /> Hồ sơ
+        <DropdownMenuItem asChild>
+          <Link href={PROFILE_HREF[user.roleCode] ?? '/student/profile'}>
+            <User className="h-4 w-4" /> Hồ sơ
+          </Link>
         </DropdownMenuItem>
         {extraItems && extraItems.length > 0 && (
           <>

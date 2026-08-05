@@ -30,6 +30,7 @@ export interface AuthTokens {
     email: string;
     fullName: string | null;
     roleCode: string;
+    avatarUrl: string | null;
   };
 }
 
@@ -67,7 +68,15 @@ export class AuthService {
       },
     });
 
-    return this.issueTokens(user.id, user.email, role.code, user.fullName, deviceInfo, ipAddress);
+    return this.issueTokens(
+      user.id,
+      user.email,
+      role.code,
+      user.fullName,
+      user.avatarUrl,
+      deviceInfo,
+      ipAddress,
+    );
   }
 
   async login(dto: LoginDto, deviceInfo?: string, ipAddress?: string): Promise<AuthTokens> {
@@ -104,6 +113,7 @@ export class AuthService {
       user.email,
       user.role.code,
       user.fullName,
+      user.avatarUrl,
       deviceInfo,
       ipAddress,
     );
@@ -135,6 +145,7 @@ export class AuthService {
       session.user.email,
       session.user.role.code,
       session.user.fullName,
+      session.user.avatarUrl,
       session.deviceInfo ?? undefined,
       session.ipAddress ?? undefined,
     );
@@ -326,6 +337,7 @@ export class AuthService {
     email: string,
     roleCode: string,
     fullName: string | null,
+    avatarUrl: string | null,
     deviceInfo?: string,
     ipAddress?: string,
   ): Promise<AuthTokens> {
@@ -353,7 +365,7 @@ export class AuthService {
     return {
       accessToken,
       refreshToken: `${session.id}.${secret}`,
-      user: { id: userId, email, fullName, roleCode },
+      user: { id: userId, email, fullName, roleCode, avatarUrl },
     };
   }
 

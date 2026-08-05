@@ -19,6 +19,7 @@ interface AuthContextValue {
   login: (email: string, password: string, remember?: boolean) => Promise<AuthUserSummary>;
   register: (input: RegisterInput) => Promise<AuthUserSummary>;
   logout: () => Promise<void>;
+  updateUser: (patch: Partial<Pick<AuthUserSummary, 'fullName' | 'avatarUrl'>>) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -81,8 +82,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }, [queryClient]);
 
+  // Lets the profile page reflect a saved fullName/avatarUrl in the header
+  // immediately, without waiting for a token refresh to re-derive the summary.
+  const updateUser = useCallback((patch: Partial<Pick<AuthUserSummary, 'fullName' | 'avatarUrl'>>) => {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, register, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

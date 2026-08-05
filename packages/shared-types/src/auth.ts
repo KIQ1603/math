@@ -13,6 +13,7 @@ export interface AuthUserSummary {
   email: string;
   fullName: string | null;
   roleCode: RoleCode;
+  avatarUrl: string | null;
 }
 
 /** Mirrors apps/api/src/modules/01-auth/auth.service.ts AuthTokens. */

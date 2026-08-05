@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-/** Admin-portal form controls — raw Tailwind + `dark:` variants (same rationale as
- * AdminShell/TeacherShell: the shared ui/ primitives key off --accent/--bg2 CSS vars
- * that only flip via <html data-theme>, not this shell's own scoped dark toggle). */
+/** Admin-portal form controls — raw Tailwind + `dark:` variants, matching the
+ * slate/indigo palette used throughout the admin shell instead of the shared
+ * ui/ primitives' --accent/--bg2 CSS-var theme. */
 
 export const AdminInput = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (

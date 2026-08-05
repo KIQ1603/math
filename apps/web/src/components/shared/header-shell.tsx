@@ -1,9 +1,10 @@
 'use client';
 
-import { Calculator, Menu, X } from 'lucide-react';
+import { Calculator, Menu, Moon, Search, Sun, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useTheme } from 'next-themes';
 import { NotificationBell } from '@/components/shared/notification-bell';
 import { UserMenu } from '@/components/shared/user-menu';
 import type { NavItem } from '@/lib/nav-config';
@@ -23,75 +24,201 @@ export function HeaderShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  
+  // Logic ẩn hiện Header khi cuộn
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
+
+  // Xử lý Dark Mode
+  const { theme, setTheme, systemTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
+
+  const currentTheme = theme === 'system' ? systemTheme : theme;
+  const isDark = mounted && currentTheme === 'dark';
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      const isNearTop = currentY < 16;
+      const scrollingUp = currentY < lastScrollYRef.current;
+      setIsVisible(isNearTop || scrollingUp);
+      lastScrollYRef.current = currentY;
+    };
+    lastScrollYRef.current = window.scrollY;
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible) setMobileOpen(false);
+  }, [isVisible]);
+
+  const toggleTheme = () => setTheme(isDark ? 'light' : 'dark');
+
+  const navClass = (active: boolean) =>
+    cn(
+      'px-1 text-[15px] font-medium transition-colors relative',
+      active
+        ? 'font-bold text-indigo-600 dark:text-indigo-400'
+        : 'text-slate-700 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400'
+    );
+
+  const toolButtonClass = cn(
+    'flex h-9 w-9 items-center justify-center rounded-full border transition-colors',
+    isDark
+      ? 'border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700'
+      : 'border-slate-200 bg-white/70 text-slate-600 hover:bg-slate-100'
+  );
+
+  const searchButtonClass = cn(
+    'hidden lg:flex items-center gap-2 rounded-full border px-4 h-9 text-sm transition-colors w-52 xl:w-64',
+    isDark
+      ? 'border-slate-700 bg-slate-800/70 text-slate-400 hover:bg-slate-700'
+      : 'border-slate-200 bg-white/70 text-slate-500 hover:bg-slate-100'
+  );
 
   return (
-    <div className="theme-app bg-grid-app min-h-screen bg-bg">
-      <header className="sticky top-0 z-40 border-b border-line bg-bg2 shadow-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 md:gap-8">
-            <Link href="/student/dashboard" className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm shadow-accent/20">
-                <Calculator className="h-5 w-5" />
-              </span>
-              <span className="text-lg font-black tracking-tight text-ink">{title}</span>
-            </Link>
-            <nav className="hidden items-center gap-1 md:flex">
-              {navItems.map((item) => {
-                const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      'flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
-                      active
-                        ? 'bg-accent/10 font-bold text-accent-ink'
-                        : 'text-muted hover:bg-bg hover:text-ink',
-                    )}
-                  >
-                    <item.icon className="h-4 w-4" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+    <div className="theme-app bg-grid-app min-h-screen flex flex-col bg-slate-50 dark:bg-[#0a0a0a]">
+      
+      {/* Container giữ vị trí nổi cho Nav */}
+      <div className="fixed inset-x-0 top-0 z-50 flex justify-center p-3 sm:p-4 pointer-events-none">
+        
+        {/* WRAPPER: Khung chứa hiệu ứng viền LED */}
+        <div
+          className={cn(
+            'relative flex w-full max-w-7xl overflow-hidden rounded-full p-[2px] transition-all duration-500 pointer-events-auto',
+            'bg-slate-200/60 shadow-lg shadow-slate-200/50 dark:bg-slate-800/60 dark:shadow-black/50',
+            isVisible ? 'translate-y-0 opacity-100' : '-translate-y-24 opacity-0 pointer-events-none'
+          )}
+        >
+          {/* LED ANIMATION LAYER - Khắc phục giật: Ép GPU render và tách Flex Center */}
+          <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden rounded-full">
+            <div 
+              className="aspect-square w-[3000px] shrink-0 rounded-full"
+              style={{
+                // Dùng animation CSS thuần để không bị Tailwind ghi đè
+                animation: 'spin 6s linear infinite',
+                // Dải màu đuổi: Đổi từ Xanh ngọc -> Lam và Cam -> Hồng -> Tím
+                backgroundImage: 'conic-gradient(from 0deg, transparent 0%, transparent 25%, #10b981 35%, #06b6d4 45%, #3b82f6 50%, transparent 50%, transparent 75%, #f97316 85%, #ec4899 95%, #a855f7 100%)'
+              }}
+            />
           </div>
-          <div className="flex items-center gap-3">
-            <NotificationBell />
-            <span className="hidden h-6 w-px bg-line sm:block" aria-hidden="true" />
-            <UserMenu extraItems={menuExtraItems} />
-            <button
-              className="md:hidden"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Mở menu"
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
-        {mobileOpen && (
-          <nav className="flex flex-col gap-1 border-t border-line px-4 py-3 md:hidden">
-            {navItems.map((item) => {
-              const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium',
-                    active ? 'bg-accent/10 font-bold text-accent-ink' : 'text-ink hover:bg-bg',
-                  )}
+
+          {/* INNER NAV: Nội dung thực tế chặn giữa, chừa lại viền 2px */}
+          <nav className="relative z-10 flex w-full items-center justify-between gap-4 rounded-full bg-white/95 px-5 py-3 backdrop-blur-xl dark:bg-[#0f0f11]/98 md:gap-8 md:px-6">
+            
+            {/* Logo & Navigation */}
+            <div className="flex min-w-0 items-center gap-3 md:gap-8">
+              <button
+                className={cn(
+                  'shrink-0 rounded-full p-1.5 transition-colors md:hidden',
+                  isDark ? 'text-slate-300 hover:bg-slate-700' : 'text-slate-600 hover:bg-slate-100'
+                )}
+                onClick={() => setMobileOpen((v) => !v)}
+                aria-label="Mở menu"
+              >
+                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+
+              <Link
+                href="/student/dashboard"
+                aria-label={title}
+                className="flex shrink-0 items-center gap-2 transition-transform hover:scale-105"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-blue-500 text-white shadow-md">
+                  <Calculator className="h-4 w-4" />
+                </span>
+                <span className="hidden text-lg font-black tracking-tighter text-slate-900 dark:text-white sm:block">
+                  {title.replace('Up', '')}
+                  <span className="text-indigo-600 dark:text-indigo-400">Up</span>
+                </span>
+              </Link>
+
+              <nav className="hidden items-center gap-5 lg:flex xl:gap-7">
+                {navItems.map((item) => {
+                  const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+                  return (
+                    <Link key={item.href} href={item.href} className={navClass(active)}>
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Tools & Settings */}
+            <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+              <button type="button" className={searchButtonClass} aria-label="Tìm kiếm">
+                <Search className="h-4 w-4" />
+                <span className="truncate font-medium">Tìm bài học, đề thi...</span>
+              </button>
+
+              <button type="button" className={cn(toolButtonClass, 'lg:hidden')} aria-label="Tìm kiếm">
+                <Search className="h-4 w-4" />
+              </button>
+
+              {mounted && (
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className={toolButtonClass}
+                  aria-label={isDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
                 >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              );
-            })}
+                  {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
+              )}
+
+              <div className="flex items-center justify-center">
+                <NotificationBell />
+              </div>
+
+              <span className="hidden h-6 w-px bg-slate-300 dark:bg-slate-600 sm:block" aria-hidden="true" />
+
+              <UserMenu extraItems={menuExtraItems} />
+            </div>
           </nav>
-        )}
-      </header>
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:py-10 lg:px-8">{children}</main>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown Menu */}
+      {mobileOpen && (
+        <nav
+          className={cn(
+            'fixed inset-x-3 top-[4.5rem] z-40 flex flex-col gap-1 rounded-3xl border px-3 py-3 shadow-xl backdrop-blur-md transition-all sm:inset-x-4 lg:hidden',
+            isDark ? 'border-slate-800/50 bg-slate-900/90' : 'border-white/20 bg-white/90'
+          )}
+        >
+          {navItems.map((item) => {
+            const active = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  'flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors',
+                  active
+                    ? 'bg-indigo-100 font-bold text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+                    : isDark
+                    ? 'font-bold text-slate-100 hover:bg-slate-700'
+                    : 'font-bold text-slate-900 hover:bg-slate-100'
+                )}
+              >
+                <item.icon className="h-5 w-5" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-6 pt-24 sm:px-6 sm:pt-28 md:pb-10 lg:px-8">
+        {children}
+      </main>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Be_Vietnam_Pro, IBM_Plex_Mono } from 'next/font/google';
+import { ThemeProvider } from 'next-themes';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/lib/auth-context';
 import { QueryProvider } from '@/lib/query-provider';
@@ -30,14 +31,17 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} ${ibmPlexMono.variable}`}>
+    <html lang="vi" className={`${beVietnamPro.variable} ${ibmPlexMono.variable}`} suppressHydrationWarning>
       <body className="font-sans">
-        <QueryProvider>
-          <AuthProvider>{children}</AuthProvider>
-        </QueryProvider>
-        <RouteTracker />
-        <Toaster richColors position="top-right" closeButton />
+        <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false} storageKey="speedup-theme">
+          <QueryProvider>
+            <AuthProvider>{children}</AuthProvider>
+          </QueryProvider>
+          <RouteTracker />
+          <Toaster richColors position="top-right" closeButton />
+        </ThemeProvider>
       </body>
     </html>
+
   );
 }

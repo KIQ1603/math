@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronsLeft, ChevronsRight, Menu, Moon, ShieldCheck, Sun, X } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -11,15 +12,13 @@ import type { AdminNavGroup } from '@/lib/nav-config';
 import { cn } from '@/lib/utils';
 
 const COLLAPSE_KEY = 'admin-sidebar-collapsed';
-const THEME_KEY = 'admin-theme';
 
 /** Sidebar shell for the Admin portal — restyled to match templateUI/Manage/Admin's
- * indigo/cyan visual identity (Space Grotesk headings, IBM Plex Sans body) and its own
- * dark/light toggle, kept independent from the site-wide --accent tokens (same approach
- * as TeacherShell for templateUI/Manage/Teacher) so this never bleeds into student/teacher
- * styling. Dark mode here is a `dark` class scoped to this shell's own wrapper — it does
- * NOT touch <html data-theme> (the marketing/student/teacher theming mechanism), so the
- * two toggles never fight each other. */
+ * indigo/cyan visual identity (Space Grotesk headings, IBM Plex Sans body). Dark mode
+ * shares the same site-wide next-themes toggle as every other shell (<html data-theme>);
+ * this shell just never uses the --accent/--bg CSS-var primitives, so nothing here reads
+ * those tokens — it only relies on Tailwind's `dark:` variant, which follows <html> same
+ * as everywhere else. */
 export function AdminShell({
   navGroups,
   children,
@@ -31,12 +30,12 @@ export function AdminShell({
   const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [dark, setDark] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const dark = theme === 'dark';
 
   useEffect(() => {
     setCollapsed(localStorage.getItem(COLLAPSE_KEY) === 'true');
-    setDark(localStorage.getItem(THEME_KEY) === 'dark');
     setHydrated(true);
   }, []);
 
@@ -49,11 +48,7 @@ export function AdminShell({
   }
 
   function toggleTheme() {
-    setDark((prev) => {
-      const next = !prev;
-      localStorage.setItem(THEME_KEY, next ? 'dark' : 'light');
-      return next;
-    });
+    setTheme(dark ? 'light' : 'dark');
   }
 
   // Only the single most-specific match should light up — e.g. `/admin/questions/new`
@@ -121,7 +116,7 @@ export function AdminShell({
   );
 
   return (
-    <div data-theme={dark ? 'dark' : undefined}>
+    <div>
       <div className="min-h-screen bg-[#f8fafc] font-sans text-slate-800 transition-colors dark:bg-[#0f172a] dark:text-slate-200">
         {/* Desktop sidebar */}
         <aside

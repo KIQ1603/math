@@ -1,1039 +1,326 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MathLab — Nhìn thấy toán học chuyển động</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  /* Light is the default theme */
-  :root {
-    --bg:#f5f6f2; --bg2:#ffffff; --ink:#182420; --muted:#5f6b64;
-    --line:rgba(24,36,32,.12); --card:#ffffff;
-    --accent:#0d8a7e;          /* teal */
-    --accent-ink:#0a6f65;
-    --accent2:#e8663f;         /* warm coral */
-    --grid:rgba(24,36,32,.05);
-  }
-  :root[data-theme="dark"] {
-    --bg:#0d1512; --bg2:#111c18; --ink:#e9f0ec; --muted:#93a29a;
-    --line:rgba(180,200,190,.16); --card:rgba(255,255,255,.035);
-    --accent:#25b6a4;
-    --accent-ink:#3fd3c0;
-    --accent2:#ff7d55;
-    --grid:rgba(180,200,190,.06);
-  }
-
-  html { scroll-behavior: smooth; }
-  body {
-    font-family:'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg); color: var(--ink);
-    min-height: 100vh; transition: background .4s, color .4s;
-  }
-  a { color: var(--accent-ink); text-decoration: none; }
-  a:hover { color: var(--accent2); }
-
-  .mono { font-family:'IBM Plex Mono', monospace; }
-
-  /* ---- Nav ---- */
-  nav { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:18px 40px; max-width:1280px; margin:0 auto; }
-  .nav-links { display:flex; align-items:center; gap:26px; font-size:15px; }
-  .nav-links a.link { color:var(--muted); }
-  .nav-links a.link:hover { color:var(--ink); }
-
-  .btn { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; cursor:pointer; border-radius:10px; transition:transform .15s, background .2s, color .2s, border-color .2s; display:inline-flex; align-items:center; gap:8px; }
-  .btn:active { transform:translateY(1px); }
-  .btn-ghost { padding:9px 18px; border:1px solid var(--line); background:transparent; color:var(--ink); }
-  .btn-ghost:hover { border-color:var(--accent); color:var(--accent-ink); }
-  .btn-solid { padding:9px 20px; border:none; background:var(--accent); color:#fff; }
-  .btn-solid:hover { background:var(--accent-ink); }
-  .icon-btn { width:36px; height:36px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; font-size:15px; display:grid; place-items:center; }
-  .icon-btn:hover { border-color:var(--accent); }
-  .pill-btn { font-family:'IBM Plex Mono',monospace; font-size:13px; padding:7px 13px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; }
-
-  /* ---- Hero ---- */
-  header { position:relative; overflow:hidden; min-height:80vh; display:flex; align-items:center; }
-  #bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-  .hero-visual { position:absolute; inset:0; max-width:1280px; margin:0 auto; display:flex; align-items:center; justify-content:flex-end; pointer-events:none; padding-right:2%; }
-  .hero-inner { position:relative; max-width:1280px; margin:0 auto; padding:56px 40px 92px; width:100%; pointer-events:none; }
-  .hero-col { max-width:620px; display:flex; flex-direction:column; gap:22px; }
-  .hero-col > * { pointer-events:auto; }
-  .badge { align-self:flex-start; display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-ink); border:1px solid var(--line); border-radius:999px; padding:7px 14px; background:var(--card); }
-  h1 { font-size:clamp(42px,5.4vw,74px); line-height:1.05; letter-spacing:-.03em; font-weight:700; text-wrap:balance; }
-  .hl { color:var(--accent2); }
-  .lead { font-size:19px; line-height:1.6; color:var(--muted); max-width:520px; text-wrap:pretty; }
-  .cta-row { display:flex; gap:14px; margin-top:6px; flex-wrap:wrap; }
-  .btn-lg { padding:14px 26px; font-size:16px; border-radius:12px; }
-  .formula-row { display:flex; gap:26px; margin-top:12px; font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--muted); flex-wrap:wrap; }
-  .drag-hint { font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); opacity:.8; margin-top:4px; }
-
-  /* ---- Sections ---- */
-  section { max-width:1280px; margin:0 auto; padding:92px 40px; }
-  .sec-head { display:flex; flex-direction:column; gap:12px; margin-bottom:44px; }
-  .kicker { font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
-  h2 { font-size:clamp(30px,3.4vw,44px); letter-spacing:-.02em; font-weight:700; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
-  .card { border:1px solid var(--line); border-radius:16px; padding:28px; background:var(--card); display:flex; flex-direction:column; gap:14px; transition:transform .25s, border-color .25s; }
-  .card:hover { transform:translateY(-4px); border-color:var(--accent); }
-  .glyph { width:44px; height:44px; border-radius:10px; display:grid; place-items:center; font-family:'IBM Plex Mono',monospace; font-size:20px; color:var(--accent-ink); border:1px solid var(--line); background:var(--bg2); }
-  .card h3 { font-weight:600; font-size:18px; }
-  .card p { font-size:15px; line-height:1.6; color:var(--muted); text-wrap:pretty; }
-  .band { border-top:1px solid var(--line); background:var(--bg2); transition:background .4s; }
-  .step-num { font-family:'IBM Plex Mono',monospace; font-size:14px; color:var(--accent2); }
-
-  /* ---- Footer ---- */
-  footer { max-width:1280px; margin:0 auto; padding:92px 40px 60px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:20px; }
-  @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-  .float-sym { font-family:'IBM Plex Mono',monospace; font-size:22px; color:var(--accent); animation:floatY 4s ease-in-out infinite; }
-  .foot-bar { margin-top:32px; padding-top:24px; border-top:1px solid var(--line); width:100%; display:flex; justify-content:space-between; font-size:13.5px; color:var(--muted); }
-
-  /* ---- Infinite sphere menu (WebGL, in the hero): 42 evenly-spread discs of math SVGs ---- */
-  .dome-wrap { position:relative; width:min(50vw,620px); height:min(76vh,620px); pointer-events:auto; }
-  #domeMenu { position:absolute; inset:0; width:100%; height:100%; cursor:grab; outline:none; touch-action:none; }
-  #domeMenu:active { cursor:grabbing; }
-  .dome-label { position:absolute; left:50%; bottom:6%; transform:translateX(-50%); text-align:center; pointer-events:none; z-index:5; max-width:90%; }
-  .dome-label .t { font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:500; color:var(--accent-ink); white-space:nowrap; }
-  .dome-label .d { font-size:13px; color:var(--muted); margin-top:2px; }
-  .dome-label.moving { opacity:0; transition:opacity .12s ease; }
-  .dome-label.idle { opacity:1; transition:opacity .5s ease .15s; }
-  .dome-scrim { position:fixed; inset:0; background:rgba(10,14,12,.55); backdrop-filter:blur(3px); z-index:998; opacity:0; pointer-events:none; transition:opacity .3s; }
-  .dome-scrim.visible { opacity:1; pointer-events:auto; }
-  .dome-enlarge { position:fixed; z-index:999; box-shadow:0 12px 40px rgba(0,0,0,.25); background:var(--bg2); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
-  .dome-enlarge svg { width:100%; height:100%; display:block; }
-
-  @media (max-width:1080px){
-    .hero-visual { display:none; }
-  }
-  @media (max-width:720px){
-    nav { padding:14px 20px; }
-    .nav-links a.link, .hide-sm { display:none; }
-    .hero-inner, section, footer { padding-left:20px; padding-right:20px; }
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Endless Smooth Morphing Polyhedron</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #030712;
+            color: #fff;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+        }
+        canvas {
+            display: block;
+            cursor: grab;
+        }
+        canvas:active {
+            cursor: grabbing;
+        }
+        .instruction {
+            position: absolute;
+            top: 30px;
+            text-align: center;
+            font-size: 1.2rem;
+            pointer-events: none;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            z-index: 10;
+        }
+    </style>
 </head>
 <body>
 
-  <nav>
-    <!-- Logo: flat SVG wordmark with a formula feel, no glossy gradient -->
-    <a href="#" aria-label="MathLab" style="display:flex;align-items:center;">
-      <svg width="152" height="30" viewBox="0 0 152 30" role="img" aria-label="MathLab logo" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- function mark: ƒ(x) drawn flat -->
-        <text x="0" y="23" font-family="'IBM Plex Mono',monospace" font-size="26" font-style="italic" font-weight="500" fill="var(--accent)">ƒ</text>
-        <text x="17" y="23" font-family="'IBM Plex Mono',monospace" font-size="16" fill="var(--muted)">(x)</text>
-        <!-- wordmark -->
-        <text x="52" y="22" font-family="'Space Grotesk',sans-serif" font-size="21" font-weight="700" letter-spacing="-.5" fill="var(--ink)">MathLab</text>
-      </svg>
-    </a>
-
-    <div class="nav-links">
-      <a href="#features" class="link">Tính năng</a>
-      <a href="#how" class="link">Cách hoạt động</a>
-      <button class="pill-btn hide-sm" id="langBtn">VI</button>
-      <button class="icon-btn hide-sm" id="themeBtn" title="Sáng / Tối">☾</button>
-      <button class="btn btn-ghost" id="loginBtn">Đăng nhập</button>
-      <button class="btn btn-solid" id="signupBtn">Đăng ký</button>
+    <div class="instruction">
+        <strong>Vòng Biến Hình Liên Tiếp (Endless Flow)</strong><br>
+        <span style="font-size: 1rem; color: #fff; font-weight: bold; transition: color 0.5s;" id="shape-name">Đang tải...</span><br>
+        <span style="font-size: 0.8rem; opacity: 0.4;">Kéo chuột để xoay camera - Không bao giờ dừng lại</span>
     </div>
-  </nav>
-
-  <header>
-    <canvas id="bg"></canvas>
-    <div class="hero-visual">
-      <div class="dome-wrap" id="domeWrap">
-        <canvas id="domeMenu"></canvas>
-        <div class="dome-label idle" id="domeLabel">
-          <div class="t" id="domeLabelTitle"></div>
-          <div class="d" id="domeLabelDesc"></div>
-        </div>
-      </div>
-    </div>
-    <div class="hero-inner">
-      <div class="hero-col">
-        <div class="badge" data-i18n="badge">∑ Dành cho học sinh THCS &amp; THPT</div>
-        <h1 data-i18n="h1">Nhìn thấy toán học <span class="hl" data-i18n="h1b">chuyển động</span></h1>
-        <p class="lead" data-i18n="lead">Đồ thị tương tác, hình học 3D và lời giải từng bước — giúp bạn hiểu bản chất của toán thay vì học thuộc công thức.</p>
-        <div class="cta-row">
-          <button class="btn btn-solid btn-lg" id="startBtn" data-i18n="cta1">Bắt đầu miễn phí →</button>
-          <a href="#how" class="btn btn-ghost btn-lg" data-i18n="cta2">Cách hoạt động</a>
-        </div>
-        <div class="formula-row">
-          <span>y = sin(x)</span><span>x² + y² = r²</span><span>Δ = b² − 4ac</span>
-        </div>
-        <div class="drag-hint" data-i18n="drag">↻ Kéo quả cầu công thức bên phải để xoay</div>
-      </div>
-    </div>
-  </header>
-
-  <section id="features">
-    <div class="sec-head">
-      <div class="kicker">01 · <span data-i18n="k1">Tính năng</span></div>
-      <h2 data-i18n="h2a">Học bằng cách chạm vào toán</h2>
-    </div>
-    <div class="grid" id="featGrid"></div>
-  </section>
-
-  <div class="band">
-    <section id="how">
-      <div class="sec-head">
-        <div class="kicker">02 · <span data-i18n="k2">Cách hoạt động</span></div>
-        <h2 data-i18n="h2b">Ba bước để bắt đầu</h2>
-      </div>
-      <div class="grid" id="stepGrid"></div>
-    </section>
-  </div>
-
-  <footer>
-    <div class="float-sym">∫ ƒ(x) dx</div>
-    <h2 data-i18n="footH">Sẵn sàng nhìn toán theo cách khác?</h2>
-    <button class="btn btn-solid btn-lg" id="footBtn" data-i18n="footCta">Đăng ký ngay</button>
-    <div class="foot-bar">
-      <span>© 2026 MathLab</span>
-      <span class="mono">made for students</span>
-    </div>
-  </footer>
-
-  <div id="domeScrim" class="dome-scrim"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/gl-matrix@3.4.3/gl-matrix-min.js"></script>
-<script>
-(function () {
-  var root = document.documentElement;
-
-  /* ---------- Theme (default = light) ---------- */
-  var themeBtn = document.getElementById('themeBtn');
-  function applyTheme(t){
-    if (t === 'dark') root.setAttribute('data-theme','dark');
-    else root.removeAttribute('data-theme');
-    themeBtn.textContent = (t === 'dark') ? '☀' : '☾';
-  }
-  var theme = 'light';
-  applyTheme(theme);
-  themeBtn.addEventListener('click', function(){
-    theme = (theme === 'light') ? 'dark' : 'light';
-    applyTheme(theme);
-  });
-
-  /* ---------- Content + i18n ---------- */
-  var i18n = {
-    vi: {
-      badge:'∑ Dành cho học sinh THCS & THPT',
-      h1:'Nhìn thấy toán học ', h1b:'chuyển động',
-      lead:'Đồ thị tương tác, hình học 3D và lời giải từng bước — giúp bạn hiểu bản chất của toán thay vì học thuộc công thức.',
-      cta1:'Bắt đầu miễn phí →', cta2:'Cách hoạt động',
-      drag:'↻ Kéo quả cầu công thức bên phải để xoay',
-      k1:'Tính năng', h2a:'Học bằng cách chạm vào toán',
-      k2:'Cách hoạt động', h2b:'Ba bước để bắt đầu',
-      footH:'Sẵn sàng nhìn toán theo cách khác?', footCta:'Đăng ký ngay',
-      login:'Đăng nhập', signup:'Đăng ký'
-    },
-    en: {
-      badge:'∑ For middle & high school students',
-      h1:'See mathematics ', h1b:'in motion',
-      lead:'Interactive graphs, 3D geometry and step-by-step solutions — understand the ideas instead of memorising formulas.',
-      cta1:'Start free →', cta2:'How it works',
-      drag:'↻ Drag the formula sphere on the right to rotate it',
-      k1:'Features', h2a:'Learn by touching the math',
-      k2:'How it works', h2b:'Three steps to begin',
-      footH:'Ready to see math differently?', footCta:'Sign up now',
-      login:'Log in', signup:'Sign up'
-    }
-  };
-
-  var features = {
-    vi: [
-      { g:'ƒ(x)', t:'Đồ thị tương tác', d:'Kéo tham số và xem đường cong thay đổi theo thời gian thực — hàm số không còn là chữ trên giấy.' },
-      { g:'Δ', t:'Hình học 3D', d:'Xoay, phóng to và cắt lát các khối đa diện ngay trong trình duyệt.' },
-      { g:'∑', t:'Giải từng bước', d:'Mỗi bài toán được bóc tách theo từng phép biến đổi, kèm giải thích vì sao.' },
-      { g:'∞', t:'Luyện tập thích ứng', d:'Bài tập tự điều chỉnh độ khó theo trình độ, giúp bạn tiến bộ đều mỗi ngày.' }
-    ],
-    en: [
-      { g:'ƒ(x)', t:'Interactive graphs', d:'Drag parameters and watch the curve change in real time — functions stop being ink on paper.' },
-      { g:'Δ', t:'3D geometry', d:'Rotate, zoom and slice polyhedra right inside the browser.' },
-      { g:'∑', t:'Step-by-step solutions', d:'Every problem is unpacked transformation by transformation, with the reasoning behind each move.' },
-      { g:'∞', t:'Adaptive practice', d:'Exercises tune their difficulty to your level so you improve a little every day.' }
-    ]
-  };
-
-  var steps = {
-    vi: [
-      { n:'/01', t:'Chọn chủ đề', d:'Hàm số, hình học, xác suất… mỗi chủ đề là một bộ mô hình trực quan.' },
-      { n:'/02', t:'Tương tác với mô hình', d:'Kéo, xoay, thay số — quan sát toán học phản hồi ngay lập tức.' },
-      { n:'/03', t:'Luyện tập & theo dõi', d:'Làm bài với gợi ý từng bước và xem tiến độ của mình lớn dần.' }
-    ],
-    en: [
-      { n:'/01', t:'Pick a topic', d:'Functions, geometry, probability… each topic is a set of visual models.' },
-      { n:'/02', t:'Interact with the model', d:'Drag, rotate, change numbers — watch the math respond instantly.' },
-      { n:'/03', t:'Practise & track', d:'Solve with step-by-step hints and watch your progress grow.' }
-    ]
-  };
-
-  var lang = 'vi';
-  var featGrid = document.getElementById('featGrid');
-  var stepGrid = document.getElementById('stepGrid');
-
-  function render(){
-    var d = i18n[lang];
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (d[k] != null && k !== 'h1' && k !== 'h1b') el.textContent = d[k];
-    });
-    // h1 has a nested span — rebuild
-    document.querySelector('h1').innerHTML = d.h1 + '<span class="hl">' + d.h1b + '</span>';
-
-    document.getElementById('loginBtn').textContent = d.login;
-    document.getElementById('signupBtn').textContent = d.signup;
-
-    featGrid.innerHTML = features[lang].map(function(f){
-      return '<div class="card"><div class="glyph">'+f.g+'</div><h3>'+f.t+'</h3><p>'+f.d+'</p></div>';
-    }).join('');
-    stepGrid.innerHTML = steps[lang].map(function(s){
-      return '<div class="card"><div class="step-num">'+s.n+'</div><h3>'+s.t+'</h3><p>'+s.d+'</p></div>';
-    }).join('');
-  }
-  render();
-
-  document.getElementById('langBtn').addEventListener('click', function(){
-    lang = (lang === 'vi') ? 'en' : 'vi';
-    this.textContent = (lang === 'vi') ? 'VI' : 'EN';
-    render();
-  });
-
-  /* ---------- Auth buttons (placeholder targets) ---------- */
-  function goAuth(mode){
-    // Wire these to your real auth routes when ready
-    window.location.hash = mode; // #login / #signup
-  }
-  document.getElementById('loginBtn').addEventListener('click', function(){ goAuth('login'); });
-  document.getElementById('signupBtn').addEventListener('click', function(){ goAuth('signup'); });
-  document.getElementById('startBtn').addEventListener('click', function(){ goAuth('signup'); });
-  document.getElementById('footBtn').addEventListener('click', function(){ goAuth('signup'); });
-
-  /* ---------- Hero canvas: subtle flowing wave background (the sphere gallery now lives on top) ---------- */
-  var canvas = document.getElementById('bg');
-  var ctx = canvas.getContext('2d');
-
-  function hexRgb(hex){
-    var h = hex.trim().replace('#','');
-    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
-  }
-  function cssVar(name){ return getComputedStyle(root).getPropertyValue(name); }
-
-  function fit(){
-    var r = canvas.getBoundingClientRect();
-    canvas.width = r.width * devicePixelRatio;
-    canvas.height = r.height * devicePixelRatio;
-  }
-  fit();
-  new ResizeObserver(fit).observe(canvas);
-
-  var t = 0;
-  function draw(){
-    var w = canvas.width, h = canvas.height, dpr = devicePixelRatio;
-    var dark = root.getAttribute('data-theme') === 'dark';
-    t += 0.008;
-
-    ctx.clearRect(0,0,w,h);
-
-    var acc = hexRgb(cssVar('--accent'));
-    var acc2 = hexRgb(cssVar('--accent2'));
-    var baseA = dark ? 1 : 0.85;
-
-    // flowing wave curves
-    var rows = 7;
-    for (var r=0;r<rows;r++){
-      var yBase = h * (0.32 + 0.072*r);
-      var mix = r/(rows-1);
-      var col = acc.map(function(c,k){ return Math.round(c + (acc2[k]-c)*mix); });
-      ctx.beginPath();
-      for (var x=0;x<=w;x+=6*dpr){
-        var nx = x/w;
-        var y = yBase
-          + Math.sin(nx*6 + t*2 + r*0.7)*h*0.032
-          + Math.sin(nx*13 - t*1.3 + r)*h*0.013;
-        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-      }
-      ctx.strokeStyle = 'rgba('+col[0]+','+col[1]+','+col[2]+','+((0.10+0.05*Math.sin(t+r))*baseA+0.05)+')';
-      ctx.lineWidth = 1.2*dpr;
-      ctx.stroke();
-    }
-
-    // faint vertical grid
-    ctx.strokeStyle = cssVar('--grid');
-    ctx.lineWidth = 1;
-    var gap = 80*dpr, off = (t*20*dpr) % gap;
-    for (var gx=-off; gx<w; gx+=gap){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,h); ctx.stroke(); }
-
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
-/* ---------- Infinite sphere menu: WebGL2 port of the InfiniteMenu component ----------
-   42 discs sit on the vertices of a subdivided icosahedron — inherently uniform spacing
-   over the whole sphere (no pole/equator asymmetry). Arcball drag with inertia, snap-to-
-   front when released, active-item label, tap to enlarge the SVG. Math lib: gl-matrix. */
-(function () {
-  var canvas = document.getElementById('domeMenu');
-  var domeWrap = document.getElementById('domeWrap');
-  var domeScrim = document.getElementById('domeScrim');
-  var labelEl = document.getElementById('domeLabel');
-  var labelTitle = document.getElementById('domeLabelTitle');
-  var labelDesc = document.getElementById('domeLabelDesc');
-  if (!canvas || !domeWrap || !window.glMatrix) return;
-
-  var mat4 = glMatrix.mat4, quat = glMatrix.quat, vec2 = glMatrix.vec2, vec3 = glMatrix.vec3;
-
-  var C = { teal:'#0d8a7e', coral:'#e8663f', line:'#5f6b64' };
-
-  var items = [
-    { title:'y = sin x', desc:'Đồ thị hàm lượng giác', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="120" x2="220" y2="120" stroke="'+C.line+'" stroke-width="2"/><line x1="120" y1="20" x2="120" y2="220" stroke="'+C.line+'" stroke-width="2"/><path d="M20,120 C50,60 70,60 100,120 C130,180 150,180 180,120 C195,90 205,90 220,120" fill="none" stroke="'+C.teal+'" stroke-width="5"/><text x="132" y="46" font-family="monospace" font-size="22" fill="'+C.coral+'">sin x</text></svg>' },
-    { title:'y = x²', desc:'Parabol', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="200" x2="220" y2="200" stroke="'+C.line+'" stroke-width="2"/><line x1="120" y1="20" x2="120" y2="220" stroke="'+C.line+'" stroke-width="2"/><path d="M40,60 Q120,220 200,60" fill="none" stroke="'+C.coral+'" stroke-width="5"/><text x="30" y="45" font-family="monospace" font-size="24" fill="'+C.teal+'">y = x²</text></svg>' },
-    { title:'x² + y² = r²', desc:'Phương trình đường tròn', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="120" r="80" fill="none" stroke="'+C.teal+'" stroke-width="5"/><line x1="120" y1="120" x2="200" y2="120" stroke="'+C.coral+'" stroke-width="3"/><circle cx="120" cy="120" r="4" fill="'+C.line+'"/><text x="34" y="220" font-family="monospace" font-size="20" fill="'+C.coral+'">x²+y²=r²</text></svg>' },
-    { title:'x = (−b ± √Δ) / 2a', desc:'Công thức nghiệm bậc hai', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><text x="22" y="108" font-family="monospace" font-size="18" fill="'+C.teal+'">-b &#177; &#8730;(b&#178;-4ac)</text><line x1="20" y1="122" x2="212" y2="122" stroke="'+C.coral+'" stroke-width="3"/><text x="100" y="152" font-family="monospace" font-size="20" fill="'+C.coral+'">2a</text></svg>' },
-    { title:'a² + b² = c²', desc:'Định lý Pythagore', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><polygon points="50,190 50,70 180,190" fill="none" stroke="'+C.teal+'" stroke-width="5"/><text x="28" y="135" font-family="monospace" font-size="18" fill="'+C.coral+'">a</text><text x="108" y="212" font-family="monospace" font-size="18" fill="'+C.coral+'">b</text><text x="122" y="120" font-family="monospace" font-size="18" fill="'+C.coral+'">c</text><text x="42" y="42" font-family="monospace" font-size="18" fill="'+C.teal+'">a²+b²=c²</text></svg>' },
-    { title:'Hình lập phương', desc:'Khối đa diện đều', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><polygon points="60,85 160,85 160,185 60,185" fill="none" stroke="'+C.teal+'" stroke-width="4"/><polygon points="90,55 190,55 190,155 90,155" fill="none" stroke="'+C.coral+'" stroke-width="4"/><line x1="60" y1="85" x2="90" y2="55" stroke="'+C.line+'" stroke-width="3"/><line x1="160" y1="85" x2="190" y2="55" stroke="'+C.line+'" stroke-width="3"/><line x1="160" y1="185" x2="190" y2="155" stroke="'+C.line+'" stroke-width="3"/><line x1="60" y1="185" x2="90" y2="155" stroke="'+C.line+'" stroke-width="3"/></svg>' },
-    { title:'Mặt cầu', desc:'Hình học không gian', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><circle cx="120" cy="120" r="82" fill="none" stroke="'+C.teal+'" stroke-width="4"/><ellipse cx="120" cy="120" rx="82" ry="26" fill="none" stroke="'+C.coral+'" stroke-width="3"/><ellipse cx="120" cy="120" rx="26" ry="82" fill="none" stroke="'+C.coral+'" stroke-width="3"/></svg>' },
-    { title:'Hình chóp', desc:'V = ⅓·B·h', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><polygon points="120,45 195,185 45,185" fill="none" stroke="'+C.teal+'" stroke-width="4"/><line x1="120" y1="45" x2="120" y2="185" stroke="'+C.coral+'" stroke-width="3" stroke-dasharray="6,5"/><line x1="120" y1="45" x2="155" y2="150" stroke="'+C.line+'" stroke-width="3"/></svg>' },
-    { title:'Đường tròn đơn vị', desc:'Lượng giác', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="120" x2="220" y2="120" stroke="'+C.line+'" stroke-width="2"/><line x1="120" y1="20" x2="120" y2="220" stroke="'+C.line+'" stroke-width="2"/><circle cx="120" cy="120" r="72" fill="none" stroke="'+C.teal+'" stroke-width="4"/><line x1="120" y1="120" x2="176" y2="68" stroke="'+C.coral+'" stroke-width="4"/><path d="M146,120 A26,26 0 0 0 134,97" fill="none" stroke="'+C.coral+'" stroke-width="3"/><text x="152" y="116" font-family="monospace" font-size="18" fill="'+C.coral+'">&#952;</text></svg>' },
-    { title:'dy/dx', desc:'Đạo hàm và tiếp tuyến', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><path d="M30,190 C70,190 90,60 130,60 C170,60 190,140 210,140" fill="none" stroke="'+C.teal+'" stroke-width="4"/><line x1="60" y1="180" x2="180" y2="70" stroke="'+C.coral+'" stroke-width="4"/><text x="26" y="42" font-family="monospace" font-size="22" fill="'+C.coral+'">dy/dx</text></svg>' },
-    { title:'∫ f(x) dx', desc:'Tích phân và diện tích', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><path d="M40,180 C80,60 160,60 200,180 Z" fill="'+C.teal+'" opacity="0.18"/><path d="M40,180 C80,60 160,60 200,180" fill="none" stroke="'+C.teal+'" stroke-width="4"/><line x1="40" y1="180" x2="200" y2="180" stroke="'+C.line+'" stroke-width="3"/><text x="66" y="55" font-family="monospace" font-size="24" fill="'+C.coral+'">&#8747; f(x)dx</text></svg>' },
-    { title:'Vectơ', desc:'Hướng và độ lớn', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="200" x2="220" y2="200" stroke="'+C.line+'" stroke-width="2"/><line x1="30" y1="30" x2="30" y2="220" stroke="'+C.line+'" stroke-width="2"/><line x1="30" y1="200" x2="175" y2="72" stroke="'+C.teal+'" stroke-width="5"/><polygon points="180,66 158,76 170,92" fill="'+C.teal+'"/><text x="188" y="66" font-family="monospace" font-size="22" fill="'+C.coral+'">v</text></svg>' },
-    { title:'Ma trận', desc:'Bảng số chữ nhật', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><path d="M64,52 L48,52 L48,188 L64,188" fill="none" stroke="'+C.teal+'" stroke-width="4"/><path d="M176,52 L192,52 L192,188 L176,188" fill="none" stroke="'+C.teal+'" stroke-width="4"/><text x="82" y="105" font-family="monospace" font-size="26" fill="'+C.coral+'">a b</text><text x="82" y="155" font-family="monospace" font-size="26" fill="'+C.coral+'">c d</text></svg>' },
-    { title:'Biểu đồ cột', desc:'Thống kê và dữ liệu', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="200" x2="220" y2="200" stroke="'+C.line+'" stroke-width="3"/><rect x="50" y="140" width="28" height="60" fill="'+C.teal+'"/><rect x="95" y="100" width="28" height="100" fill="'+C.coral+'"/><rect x="140" y="60" width="28" height="140" fill="'+C.teal+'"/><rect x="185" y="120" width="28" height="80" fill="'+C.coral+'"/></svg>' },
-    { title:'y = eˣ', desc:'Hàm số mũ', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="200" x2="220" y2="200" stroke="'+C.line+'" stroke-width="2"/><line x1="20" y1="20" x2="20" y2="220" stroke="'+C.line+'" stroke-width="2"/><path d="M20,195 C60,195 90,180 120,140 C150,100 170,50 200,25" fill="none" stroke="'+C.teal+'" stroke-width="5"/><text x="128" y="52" font-family="monospace" font-size="24" fill="'+C.coral+'">e&#739;</text></svg>' },
-    { title:'y = mx + b', desc:'Hàm số bậc nhất', svg:'<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><line x1="20" y1="120" x2="220" y2="120" stroke="'+C.line+'" stroke-width="2"/><line x1="120" y1="20" x2="120" y2="220" stroke="'+C.line+'" stroke-width="2"/><line x1="30" y1="190" x2="210" y2="40" stroke="'+C.coral+'" stroke-width="5"/><circle cx="70" cy="157" r="6" fill="'+C.teal+'"/><circle cx="120" cy="115" r="6" fill="'+C.teal+'"/><circle cx="170" cy="73" r="6" fill="'+C.teal+'"/><text x="128" y="42" font-family="monospace" font-size="20" fill="'+C.teal+'">y=mx+b</text></svg>' }
-  ];
-
-  function svgToDataUrl(svg){
-    // width/height are required for canvas drawImage of an SVG in several browsers
-    var withSize = svg.replace('<svg ', '<svg width="480" height="480" ');
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(withSize);
-  }
-
-  var discVertShaderSource = '#version 300 es\n'
-    + 'uniform mat4 uWorldMatrix;\n'
-    + 'uniform mat4 uViewMatrix;\n'
-    + 'uniform mat4 uProjectionMatrix;\n'
-    + 'uniform vec4 uRotationAxisVelocity;\n'
-    + 'in vec3 aModelPosition;\n'
-    + 'in vec2 aModelUvs;\n'
-    + 'in mat4 aInstanceMatrix;\n'
-    + 'out vec2 vUvs;\n'
-    + 'out float vAlpha;\n'
-    + 'flat out int vInstanceId;\n'
-    + 'void main() {\n'
-    + '  vec4 worldPosition = uWorldMatrix * aInstanceMatrix * vec4(aModelPosition, 1.);\n'
-    + '  vec3 centerPos = (uWorldMatrix * aInstanceMatrix * vec4(0., 0., 0., 1.)).xyz;\n'
-    + '  float radius = length(centerPos.xyz);\n'
-    + '  if (gl_VertexID > 0) {\n'
-    + '    vec3 rotationAxis = uRotationAxisVelocity.xyz;\n'
-    + '    float rotationVelocity = min(.15, uRotationAxisVelocity.w * 15.);\n'
-    + '    vec3 stretchDir = normalize(cross(centerPos, rotationAxis));\n'
-    + '    vec3 relativeVertexPos = normalize(worldPosition.xyz - centerPos);\n'
-    + '    float strength = dot(stretchDir, relativeVertexPos);\n'
-    + '    float invAbsStrength = min(0., abs(strength) - 1.);\n'
-    + '    strength = rotationVelocity * sign(strength) * abs(invAbsStrength * invAbsStrength * invAbsStrength + 1.);\n'
-    + '    worldPosition.xyz += stretchDir * strength;\n'
-    + '  }\n'
-    + '  worldPosition.xyz = radius * normalize(worldPosition.xyz);\n'
-    + '  gl_Position = uProjectionMatrix * uViewMatrix * worldPosition;\n'
-    + '  vAlpha = smoothstep(0.5, 1., normalize(worldPosition.xyz).z) * .9 + .1;\n'
-    + '  vUvs = aModelUvs;\n'
-    + '  vInstanceId = gl_InstanceID;\n'
-    + '}';
-
-  var discFragShaderSource = '#version 300 es\n'
-    + 'precision highp float;\n'
-    + 'uniform sampler2D uTex;\n'
-    + 'uniform int uItemCount;\n'
-    + 'uniform int uAtlasSize;\n'
-    + 'out vec4 outColor;\n'
-    + 'in vec2 vUvs;\n'
-    + 'in float vAlpha;\n'
-    + 'flat in int vInstanceId;\n'
-    + 'void main() {\n'
-    + '  int itemIndex = vInstanceId % uItemCount;\n'
-    + '  int cellsPerRow = uAtlasSize;\n'
-    + '  int cellX = itemIndex % cellsPerRow;\n'
-    + '  int cellY = itemIndex / cellsPerRow;\n'
-    + '  vec2 cellSize = vec2(1.0) / vec2(float(cellsPerRow));\n'
-    + '  vec2 cellOffset = vec2(float(cellX), float(cellY)) * cellSize;\n'
-    + '  vec2 st = vec2(vUvs.x, 1.0 - vUvs.y);\n'
-    + '  st = clamp(st, 0.0, 1.0);\n'
-    + '  st = st * cellSize + cellOffset;\n'
-    + '  vec4 c = texture(uTex, st);\n'
-    // page canvas is composited premultiplied, so multiply rgb by the fade alpha too
-    + '  outColor = vec4(c.rgb * vAlpha, c.a * vAlpha);\n'
-    + '}';
-
-  /* ---- minimal geometry classes (straight port) ---- */
-  function Geometry(){ this.vertices = []; this.faces = []; }
-  Geometry.prototype.addVertex = function(){
-    for (var i=0; i<arguments.length; i+=3){
-      this.vertices.push({ position: vec3.fromValues(arguments[i], arguments[i+1], arguments[i+2]), normal: vec3.create(), uv: vec2.create() });
-    }
-    return this;
-  };
-  Geometry.prototype.addFace = function(){
-    for (var i=0; i<arguments.length; i+=3){
-      this.faces.push({ a: arguments[i], b: arguments[i+1], c: arguments[i+2] });
-    }
-    return this;
-  };
-  Geometry.prototype.getMidPoint = function(ndxA, ndxB, cache){
-    var key = ndxA < ndxB ? 'k_'+ndxB+'_'+ndxA : 'k_'+ndxA+'_'+ndxB;
-    if (Object.prototype.hasOwnProperty.call(cache, key)) return cache[key];
-    var a = this.vertices[ndxA].position, b = this.vertices[ndxB].position;
-    var ndx = this.vertices.length;
-    cache[key] = ndx;
-    this.addVertex((a[0]+b[0])*0.5, (a[1]+b[1])*0.5, (a[2]+b[2])*0.5);
-    return ndx;
-  };
-  Geometry.prototype.subdivide = function(divisions){
-    var cache = {}, f = this.faces, self = this;
-    for (var div=0; div<(divisions||1); ++div){
-      var newFaces = new Array(f.length*4);
-      f.forEach(function(face, ndx){
-        var mAB = self.getMidPoint(face.a, face.b, cache);
-        var mBC = self.getMidPoint(face.b, face.c, cache);
-        var mCA = self.getMidPoint(face.c, face.a, cache);
-        var i = ndx*4;
-        newFaces[i]   = { a: face.a, b: mAB, c: mCA };
-        newFaces[i+1] = { a: face.b, b: mBC, c: mAB };
-        newFaces[i+2] = { a: face.c, b: mCA, c: mBC };
-        newFaces[i+3] = { a: mAB, b: mBC, c: mCA };
-      });
-      f = newFaces;
-    }
-    this.faces = f;
-    return this;
-  };
-  Geometry.prototype.spherize = function(radius){
-    this.vertices.forEach(function(v){
-      vec3.normalize(v.normal, v.position);
-      vec3.scale(v.position, v.normal, radius);
-    });
-    return this;
-  };
-  Object.defineProperty(Geometry.prototype, 'data', { get: function(){
-    return {
-      vertices: new Float32Array(this.vertices.flatMap(function(v){ return Array.from(v.position); })),
-      indices: new Uint16Array(this.faces.flatMap(function(f){ return [f.a, f.b, f.c]; })),
-      uvs: new Float32Array(this.vertices.flatMap(function(v){ return Array.from(v.uv); }))
-    };
-  }});
-
-  function IcosahedronGeometry(){
-    Geometry.call(this);
-    var t = Math.sqrt(5)*0.5 + 0.5;
-    this.addVertex(
-      -1, t, 0,   1, t, 0,   -1, -t, 0,   1, -t, 0,
-       0, -1, t,  0, 1, t,    0, -1, -t,  0, 1, -t,
-       t, 0, -1,  t, 0, 1,   -t, 0, -1,  -t, 0, 1
-    ).addFace(
-      0,11,5,  0,5,1,   0,1,7,   0,7,10,  0,10,11,
-      1,5,9,   5,11,4,  11,10,2, 10,7,6,  7,1,8,
-      3,9,4,   3,4,2,   3,2,6,   3,6,8,   3,8,9,
-      4,9,5,   2,4,11,  6,2,10,  8,6,7,   9,8,1
-    );
-  }
-  IcosahedronGeometry.prototype = Object.create(Geometry.prototype);
-
-  function DiscGeometry(steps, radius){
-    Geometry.call(this);
-    steps = Math.max(4, steps || 4);
-    var alpha = (2*Math.PI)/steps;
-    this.addVertex(0, 0, 0);
-    this.vertices[this.vertices.length-1].uv[0] = 0.5;
-    this.vertices[this.vertices.length-1].uv[1] = 0.5;
-    for (var i=0; i<steps; ++i){
-      var x = Math.cos(alpha*i), y = Math.sin(alpha*i);
-      this.addVertex(radius*x, radius*y, 0);
-      this.vertices[this.vertices.length-1].uv[0] = x*0.5 + 0.5;
-      this.vertices[this.vertices.length-1].uv[1] = y*0.5 + 0.5;
-      if (i > 0) this.addFace(0, i, i+1);
-    }
-    this.addFace(0, steps, 1);
-  }
-  DiscGeometry.prototype = Object.create(Geometry.prototype);
-
-  /* ---- GL helpers ---- */
-  function createShader(gl, type, source){
-    var shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-    console.error(gl.getShaderInfoLog(shader));
-    gl.deleteShader(shader);
-    return null;
-  }
-  function createProgram(gl, shaderSources, attribLocations){
-    var program = gl.createProgram();
-    [gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].forEach(function(type, ndx){
-      var shader = createShader(gl, type, shaderSources[ndx]);
-      if (shader) gl.attachShader(program, shader);
-    });
-    if (attribLocations){
-      for (var attrib in attribLocations) gl.bindAttribLocation(program, attribLocations[attrib], attrib);
-    }
-    gl.linkProgram(program);
-    if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
-    console.error(gl.getProgramInfoLog(program));
-    gl.deleteProgram(program);
-    return null;
-  }
-  function makeVertexArray(gl, bufLocNumElmPairs, indices){
-    var va = gl.createVertexArray();
-    gl.bindVertexArray(va);
-    bufLocNumElmPairs.forEach(function(pair){
-      var buffer = pair[0], loc = pair[1], numElem = pair[2];
-      if (loc === -1) return;
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, numElem, gl.FLOAT, false, 0, 0);
-    });
-    if (indices){
-      var indexBuffer = gl.createBuffer();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
-    }
-    gl.bindVertexArray(null);
-    return va;
-  }
-  function makeBuffer(gl, sizeOrData, usage){
-    var buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, sizeOrData, usage);
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
-    return buf;
-  }
-  function resizeCanvasToDisplaySize(cv){
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var displayWidth = Math.round(cv.clientWidth * dpr);
-    var displayHeight = Math.round(cv.clientHeight * dpr);
-    var needResize = cv.width !== displayWidth || cv.height !== displayHeight;
-    if (needResize){ cv.width = displayWidth; cv.height = displayHeight; }
-    return needResize;
-  }
-
-  /* ---- Arcball control (straight port) ---- */
-  function ArcballControl(cv, updateCallback){
-    var self = this;
-    this.canvas = cv;
-    this.updateCallback = updateCallback || function(){};
-    this.isPointerDown = false;
-    this.orientation = quat.create();
-    this.pointerRotation = quat.create();
-    this.rotationVelocity = 0;
-    this.rotationAxis = vec3.fromValues(1, 0, 0);
-    this.snapDirection = vec3.fromValues(0, 0, -1);
-    this.snapTargetDirection = null;
-    this.EPSILON = 0.1;
-    this.IDENTITY_QUAT = quat.create();
-    this.pointerPos = vec2.create();
-    this.previousPointerPos = vec2.create();
-    this._rotationVelocity = 0;
-    this._combinedQuat = quat.create();
-
-    cv.addEventListener('pointerdown', function(e){
-      vec2.set(self.pointerPos, e.clientX, e.clientY);
-      vec2.copy(self.previousPointerPos, self.pointerPos);
-      self.isPointerDown = true;
-    });
-    cv.addEventListener('pointerup', function(){ self.isPointerDown = false; });
-    cv.addEventListener('pointerleave', function(){ self.isPointerDown = false; });
-    cv.addEventListener('pointermove', function(e){
-      if (self.isPointerDown) vec2.set(self.pointerPos, e.clientX, e.clientY);
-    });
-    cv.style.touchAction = 'none';
-  }
-  ArcballControl.prototype.update = function(deltaTime, targetFrameDuration){
-    targetFrameDuration = targetFrameDuration || 16;
-    var timeScale = deltaTime / targetFrameDuration + 0.00001;
-    var angleFactor = timeScale;
-    var snapRotation = quat.create();
-
-    if (this.isPointerDown){
-      var INTENSITY = 0.3 * timeScale;
-      var ANGLE_AMPLIFICATION = 5 / timeScale;
-      var midPointerPos = vec2.sub(vec2.create(), this.pointerPos, this.previousPointerPos);
-      vec2.scale(midPointerPos, midPointerPos, INTENSITY);
-      if (vec2.sqrLen(midPointerPos) > this.EPSILON){
-        vec2.add(midPointerPos, this.previousPointerPos, midPointerPos);
-        var p = this.project(midPointerPos);
-        var q = this.project(this.previousPointerPos);
-        var a = vec3.normalize(vec3.create(), p);
-        var b = vec3.normalize(vec3.create(), q);
-        vec2.copy(this.previousPointerPos, midPointerPos);
-        angleFactor *= ANGLE_AMPLIFICATION;
-        this.quatFromVectors(a, b, this.pointerRotation, angleFactor);
-      } else {
-        quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY_QUAT, INTENSITY);
-      }
-    } else {
-      var IDLE_INTENSITY = 0.1 * timeScale;
-      quat.slerp(this.pointerRotation, this.pointerRotation, this.IDENTITY_QUAT, IDLE_INTENSITY);
-      if (this.snapTargetDirection){
-        var SNAPPING_INTENSITY = 0.2;
-        var sa = this.snapTargetDirection, sb = this.snapDirection;
-        var sqrDist = vec3.squaredDistance(sa, sb);
-        var distanceFactor = Math.max(0.1, 1 - sqrDist * 10);
-        angleFactor *= SNAPPING_INTENSITY * distanceFactor;
-        this.quatFromVectors(sa, sb, snapRotation, angleFactor);
-      }
-    }
-
-    var combinedQuat = quat.multiply(quat.create(), snapRotation, this.pointerRotation);
-    this.orientation = quat.multiply(quat.create(), combinedQuat, this.orientation);
-    quat.normalize(this.orientation, this.orientation);
-
-    var RA_INTENSITY = 0.8 * timeScale;
-    quat.slerp(this._combinedQuat, this._combinedQuat, combinedQuat, RA_INTENSITY);
-    quat.normalize(this._combinedQuat, this._combinedQuat);
-
-    var rad = Math.acos(Math.min(1, Math.max(-1, this._combinedQuat[3]))) * 2.0;
-    var s = Math.sin(rad / 2.0);
-    var rv = 0;
-    if (s > 0.000001){
-      rv = rad / (2 * Math.PI);
-      this.rotationAxis[0] = this._combinedQuat[0] / s;
-      this.rotationAxis[1] = this._combinedQuat[1] / s;
-      this.rotationAxis[2] = this._combinedQuat[2] / s;
-    }
-
-    var RV_INTENSITY = 0.5 * timeScale;
-    this._rotationVelocity += (rv - this._rotationVelocity) * RV_INTENSITY;
-    this.rotationVelocity = this._rotationVelocity / timeScale;
-
-    this.updateCallback(deltaTime);
-  };
-  ArcballControl.prototype.quatFromVectors = function(a, b, out, angleFactor){
-    var axis = vec3.cross(vec3.create(), a, b);
-    vec3.normalize(axis, axis);
-    var d = Math.max(-1, Math.min(1, vec3.dot(a, b)));
-    var angle = Math.acos(d) * (angleFactor || 1);
-    quat.setAxisAngle(out, axis, angle);
-    return { q: out, axis: axis, angle: angle };
-  };
-  ArcballControl.prototype.project = function(pos){
-    var r = 2;
-    var w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    var s = Math.max(w, h) - 1;
-    var x = (2 * pos[0] - w - 1) / s;
-    var y = (2 * pos[1] - h - 1) / s;
-    var z = 0;
-    var xySq = x*x + y*y;
-    var rSq = r*r;
-    if (xySq <= rSq / 2.0) z = Math.sqrt(rSq - xySq);
-    else z = rSq / Math.sqrt(xySq);
-    return vec3.fromValues(-x, y, z);
-  };
-
-  /* ---- the sphere menu (straight port, plus theme-aware atlas) ---- */
-  var TARGET_FRAME_DURATION = 1000/60;
-  var SPHERE_RADIUS = 2;
-
-  var menu = {
-    time: 0, frames: 0,
-    camera: {
-      matrix: mat4.create(), near: 0.1, far: 40, fov: Math.PI/4, aspect: 1,
-      position: vec3.fromValues(0, 0, 3), up: vec3.fromValues(0, 1, 0),
-      matrices: { view: mat4.create(), projection: mat4.create() }
-    },
-    smoothRotationVelocity: 0,
-    movementActive: false,
-    activeIndex: -1
-  };
-
-  var gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
-  if (!gl) return;
-
-  var discProgram = createProgram(gl, [discVertShaderSource, discFragShaderSource], {
-    aModelPosition: 0, aModelUvs: 2, aInstanceMatrix: 3
-  });
-  var discLocations = {
-    aModelPosition: gl.getAttribLocation(discProgram, 'aModelPosition'),
-    aModelUvs: gl.getAttribLocation(discProgram, 'aModelUvs'),
-    aInstanceMatrix: gl.getAttribLocation(discProgram, 'aInstanceMatrix'),
-    uWorldMatrix: gl.getUniformLocation(discProgram, 'uWorldMatrix'),
-    uViewMatrix: gl.getUniformLocation(discProgram, 'uViewMatrix'),
-    uProjectionMatrix: gl.getUniformLocation(discProgram, 'uProjectionMatrix'),
-    uRotationAxisVelocity: gl.getUniformLocation(discProgram, 'uRotationAxisVelocity'),
-    uTex: gl.getUniformLocation(discProgram, 'uTex'),
-    uItemCount: gl.getUniformLocation(discProgram, 'uItemCount'),
-    uAtlasSize: gl.getUniformLocation(discProgram, 'uAtlasSize')
-  };
-
-  var discGeo = new DiscGeometry(56, 1);
-  var discBuffers = discGeo.data;
-  var discVAO = makeVertexArray(gl, [
-    [makeBuffer(gl, discBuffers.vertices, gl.STATIC_DRAW), discLocations.aModelPosition, 3],
-    [makeBuffer(gl, discBuffers.uvs, gl.STATIC_DRAW), discLocations.aModelUvs, 2]
-  ], discBuffers.indices);
-
-  var icoGeo = new IcosahedronGeometry();
-  icoGeo.subdivide(1).spherize(SPHERE_RADIUS);
-  var instancePositions = icoGeo.vertices.map(function(v){ return v.position; });
-  var DISC_INSTANCE_COUNT = icoGeo.vertices.length;
-
-  var discInstances = {
-    matricesArray: new Float32Array(DISC_INSTANCE_COUNT * 16),
-    matrices: [],
-    buffer: gl.createBuffer()
-  };
-  (function initInstances(){
-    for (var i=0; i<DISC_INSTANCE_COUNT; ++i){
-      var instanceMatrixArray = new Float32Array(discInstances.matricesArray.buffer, i*16*4, 16);
-      instanceMatrixArray.set(mat4.create());
-      discInstances.matrices.push(instanceMatrixArray);
-    }
-    gl.bindVertexArray(discVAO);
-    gl.bindBuffer(gl.ARRAY_BUFFER, discInstances.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, discInstances.matricesArray.byteLength, gl.DYNAMIC_DRAW);
-    var bytesPerMatrix = 16*4;
-    for (var j=0; j<4; ++j){
-      var loc = discLocations.aInstanceMatrix + j;
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, bytesPerMatrix, j*4*4);
-      gl.vertexAttribDivisor(loc, 1);
-    }
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
-    gl.bindVertexArray(null);
-  })();
-
-  var worldMatrix = mat4.create();
-
-  /* atlas texture: cells filled with the theme card color, rebuilt on theme change */
-  var tex = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
-  var atlasSize = Math.ceil(Math.sqrt(items.length));
-  var loadedImages = null;
-  function buildAtlas(){
-    if (!loadedImages) return;
-    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var cellBg = dark ? '#15221d' : '#ffffff';
-    var cellSize = 512;
-    var atlasCanvas = document.createElement('canvas');
-    atlasCanvas.width = atlasSize * cellSize;
-    atlasCanvas.height = atlasSize * cellSize;
-    var ctx = atlasCanvas.getContext('2d');
-    ctx.fillStyle = cellBg;
-    ctx.fillRect(0, 0, atlasCanvas.width, atlasCanvas.height);
-    loadedImages.forEach(function(img, i){
-      var x = (i % atlasSize) * cellSize;
-      var y = Math.floor(i / atlasSize) * cellSize;
-      var pad = 56; // keep strokes clear of the circular crop
-      ctx.drawImage(img, x + pad, y + pad, cellSize - pad*2, cellSize - pad*2);
-    });
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
-    gl.generateMipmap(gl.TEXTURE_2D);
-  }
-  Promise.all(items.map(function(item){
-    return new Promise(function(resolve){
-      var img = new Image();
-      img.onload = function(){ resolve(img); };
-      img.onerror = function(){ resolve(img); };
-      img.src = svgToDataUrl(item.svg);
-    });
-  })).then(function(images){
-    loadedImages = images;
-    buildAtlas();
-  });
-  new MutationObserver(buildAtlas).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-  function updateCameraMatrix(){
-    mat4.targetTo(menu.camera.matrix, menu.camera.position, [0,0,0], menu.camera.up);
-    mat4.invert(menu.camera.matrices.view, menu.camera.matrix);
-  }
-  function updateProjectionMatrix(){
-    menu.camera.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-    var height = SPHERE_RADIUS * 0.35;
-    var distance = menu.camera.position[2];
-    if (menu.camera.aspect > 1) menu.camera.fov = 2 * Math.atan(height / distance);
-    else menu.camera.fov = 2 * Math.atan(height / menu.camera.aspect / distance);
-    mat4.perspective(menu.camera.matrices.projection, menu.camera.fov, menu.camera.aspect, menu.camera.near, menu.camera.far);
-  }
-
-  function findNearestVertexIndex(){
-    var n = control.snapDirection;
-    var inversOrientation = quat.conjugate(quat.create(), control.orientation);
-    var nt = vec3.transformQuat(vec3.create(), n, inversOrientation);
-    var maxD = -1, nearest = 0;
-    for (var i=0; i<instancePositions.length; ++i){
-      var d = vec3.dot(nt, instancePositions[i]);
-      if (d > maxD){ maxD = d; nearest = i; }
-    }
-    return nearest;
-  }
-  function getVertexWorldPosition(index){
-    return vec3.transformQuat(vec3.create(), instancePositions[index], control.orientation);
-  }
-
-  function onActiveItemChange(itemIndex){
-    if (menu.activeIndex === itemIndex) return;
-    menu.activeIndex = itemIndex;
-    var item = items[itemIndex];
-    if (labelTitle) labelTitle.textContent = item.title;
-    if (labelDesc) labelDesc.textContent = item.desc;
-  }
-  function onMovementChange(isMoving){
-    if (labelEl){
-      labelEl.classList.toggle('moving', isMoving);
-      labelEl.classList.toggle('idle', !isMoving);
-    }
-  }
-
-  var control = new ArcballControl(canvas, function(deltaTime){
-    var timeScale = deltaTime / TARGET_FRAME_DURATION + 0.0001;
-    var damping = 5 / timeScale;
-    var cameraTargetZ = 3;
-
-    var isMoving = control.isPointerDown || Math.abs(menu.smoothRotationVelocity) > 0.01;
-    if (isMoving !== menu.movementActive){
-      menu.movementActive = isMoving;
-      onMovementChange(isMoving);
-    }
-
-    if (!control.isPointerDown){
-      var nearestVertexIndex = findNearestVertexIndex();
-      onActiveItemChange(nearestVertexIndex % items.length);
-      control.snapTargetDirection = vec3.normalize(vec3.create(), getVertexWorldPosition(nearestVertexIndex));
-    } else {
-      cameraTargetZ += control.rotationVelocity * 80 + 2.5;
-      damping = 7 / timeScale;
-    }
-
-    menu.camera.position[2] += (cameraTargetZ - menu.camera.position[2]) / damping;
-    updateCameraMatrix();
-  });
-
-  function animate(deltaTime){
-    control.update(deltaTime, TARGET_FRAME_DURATION);
-
-    var scale = 0.25;
-    var SCALE_INTENSITY = 0.6;
-    instancePositions.forEach(function(p0, ndx){
-      var p = vec3.transformQuat(vec3.create(), p0, control.orientation);
-      var s = (Math.abs(p[2]) / SPHERE_RADIUS) * SCALE_INTENSITY + (1 - SCALE_INTENSITY);
-      var finalScale = s * scale;
-      var matrix = mat4.create();
-      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), vec3.negate(vec3.create(), p)));
-      mat4.multiply(matrix, matrix, mat4.targetTo(mat4.create(), [0,0,0], p, [0,1,0]));
-      mat4.multiply(matrix, matrix, mat4.fromScaling(mat4.create(), [finalScale, finalScale, finalScale]));
-      mat4.multiply(matrix, matrix, mat4.fromTranslation(mat4.create(), [0, 0, -SPHERE_RADIUS]));
-      mat4.copy(discInstances.matrices[ndx], matrix);
-    });
-
-    gl.bindBuffer(gl.ARRAY_BUFFER, discInstances.buffer);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, discInstances.matricesArray);
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
-
-    menu.smoothRotationVelocity = control.rotationVelocity;
-  }
-
-  function render(){
-    gl.useProgram(discProgram);
-    gl.enable(gl.CULL_FACE);
-    gl.enable(gl.DEPTH_TEST);
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
-    gl.uniformMatrix4fv(discLocations.uWorldMatrix, false, worldMatrix);
-    gl.uniformMatrix4fv(discLocations.uViewMatrix, false, menu.camera.matrices.view);
-    gl.uniformMatrix4fv(discLocations.uProjectionMatrix, false, menu.camera.matrices.projection);
-    gl.uniform4f(discLocations.uRotationAxisVelocity,
-      control.rotationAxis[0], control.rotationAxis[1], control.rotationAxis[2],
-      menu.smoothRotationVelocity * 1.1);
-    gl.uniform1i(discLocations.uItemCount, items.length);
-    gl.uniform1i(discLocations.uAtlasSize, atlasSize);
-    gl.uniform1i(discLocations.uTex, 0);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-
-    gl.bindVertexArray(discVAO);
-    gl.drawElementsInstanced(gl.TRIANGLES, discBuffers.indices.length, gl.UNSIGNED_SHORT, 0, DISC_INSTANCE_COUNT);
-  }
-
-  function resize(){
-    var needsResize = resizeCanvasToDisplaySize(canvas);
-    if (needsResize) gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
-    updateProjectionMatrix();
-  }
-
-  function run(time){
-    var deltaTime = Math.min(32, time - menu.time);
-    menu.time = time;
-    menu.frames += deltaTime / TARGET_FRAME_DURATION;
-    animate(deltaTime);
-    render();
-    requestAnimationFrame(run);
-  }
-
-  updateCameraMatrix();
-  updateProjectionMatrix();
-  resize();
-  window.addEventListener('resize', resize);
-  new ResizeObserver(resize).observe(domeWrap);
-  requestAnimationFrame(run);
-
-  /* ---- tap (not drag) on the sphere: enlarge the active item's SVG ---- */
-  var tapStart = null, enlargeEl = null;
-  canvas.addEventListener('pointerdown', function(e){
-    tapStart = { x: e.clientX, y: e.clientY, t: performance.now() };
-  });
-  canvas.addEventListener('pointerup', function(e){
-    if (!tapStart) return;
-    var dx = e.clientX - tapStart.x, dy = e.clientY - tapStart.y;
-    var quick = performance.now() - tapStart.t < 350;
-    tapStart = null;
-    if (dx*dx + dy*dy > 36 || !quick || enlargeEl) return;
-    openEnlarge();
-  });
-  function openEnlarge(){
-    if (menu.activeIndex < 0 || !domeScrim) return;
-    var item = items[menu.activeIndex];
-    var size = Math.min(window.innerWidth*0.82, window.innerHeight*0.78, 520);
-    enlargeEl = document.createElement('div');
-    enlargeEl.className = 'dome-enlarge';
-    enlargeEl.innerHTML = item.svg;
-    enlargeEl.style.left = (window.innerWidth - size)/2 + 'px';
-    enlargeEl.style.top = (window.innerHeight - size)/2 + 'px';
-    enlargeEl.style.width = size + 'px';
-    enlargeEl.style.height = size + 'px';
-    enlargeEl.style.opacity = '0';
-    enlargeEl.style.transform = 'scale(.6)';
-    enlargeEl.style.transition = 'opacity .3s ease, transform .3s cubic-bezier(.2,.8,.2,1)';
-    document.body.appendChild(enlargeEl);
-    domeScrim.classList.add('visible');
-    document.body.style.overflow = 'hidden';
-    requestAnimationFrame(function(){
-      enlargeEl.style.opacity = '1';
-      enlargeEl.style.transform = 'scale(1)';
-    });
-  }
-  function closeEnlarge(){
-    if (!enlargeEl) return;
-    var el = enlargeEl;
-    enlargeEl = null;
-    el.style.opacity = '0';
-    el.style.transform = 'scale(.6)';
-    domeScrim.classList.remove('visible');
-    setTimeout(function(){
-      el.remove();
-      document.body.style.overflow = '';
-    }, 300);
-  }
-  if (domeScrim) domeScrim.addEventListener('click', closeEnlarge);
-  window.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeEnlarge(); });
-})();
-</script>
+
+    <canvas id="polyhedron"></canvas>
+
+    <script>
+        const canvas = document.getElementById('polyhedron');
+        const ctx = canvas.getContext('2d');
+        const shapeNameEl = document.getElementById('shape-name');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const TOTAL_SEGMENTS = 2500;
+
+        function createShapeSegments(vertices, edges, color, name) {
+            const lines = [];
+            const numBaseEdges = edges.length;
+            
+            const segmentsPerEdge = Math.floor(TOTAL_SEGMENTS / numBaseEdges);
+            let remainder = TOTAL_SEGMENTS % numBaseEdges;
+
+            for (let i = 0; i < numBaseEdges; i++) {
+                const p1 = vertices[edges[i][0]];
+                const p2 = vertices[edges[i][1]];
+                
+                const subs = segmentsPerEdge + (i < remainder ? 1 : 0);
+                
+                for (let j = 0; j < subs; j++) {
+                    const startRatio = j / subs;
+                    const endRatio = (j + 1) / subs;
+                    
+                    lines.push([
+                        [
+                            p1[0] + (p2[0] - p1[0]) * startRatio,
+                            p1[1] + (p2[1] - p1[1]) * startRatio,
+                            p1[2] + (p2[2] - p1[2]) * startRatio
+                        ],
+                        [
+                            p1[0] + (p2[0] - p1[0]) * endRatio,
+                            p1[1] + (p2[1] - p1[1]) * endRatio,
+                            p1[2] + (p2[2] - p1[2]) * endRatio
+                        ]
+                    ]);
+                }
+            }
+            return { lines, color, name };
+        }
+
+        const shapes = [];
+
+        // 1. Khối 20 mặt đều
+        const PHI = (1 + Math.sqrt(5)) / 2;
+        const iScale = 1.0;
+        const icoV = [
+            [-iScale, PHI*iScale, 0], [iScale, PHI*iScale, 0], [-iScale, -PHI*iScale, 0], [iScale, -PHI*iScale, 0],
+            [0, -iScale, PHI*iScale], [0, iScale, PHI*iScale], [0, -iScale, -PHI*iScale], [0, iScale, -PHI*iScale],
+            [PHI*iScale, 0, -iScale], [PHI*iScale, 0, iScale], [-PHI*iScale, 0, -iScale], [-PHI*iScale, 0, iScale]
+        ];
+        const icoE = [
+            [0,1], [0,5], [0,7], [0,10], [0,11], [1,5], [1,7], [1,8], [1,9],
+            [2,3], [2,4], [2,6], [2,10], [2,11], [3,4], [3,6], [3,8], [3,9],
+            [4,5], [4,9], [4,11], [5,9], [5,11], [6,7], [6,8], [6,10], [7,8], [7,10], [8,9], [10,11]
+        ];
+        shapes.push(createShapeSegments(icoV, icoE, [0, 255, 204], "Khối 20 Mặt"));
+
+        // 2. Hình Cầu Lưới
+        const sphereV = [];
+        const sphereE = [];
+        const sR = 1.4;
+        const lats = 12; 
+        const lons = 24; 
+        for(let i = 0; i <= lats; i++) {
+            let lat = Math.PI * i / lats - Math.PI/2;
+            for(let j = 0; j < lons; j++) {
+                let lon = 2 * Math.PI * j / lons;
+                sphereV.push([sR * Math.cos(lat) * Math.cos(lon), sR * Math.cos(lat) * Math.sin(lon), sR * Math.sin(lat)]);
+            }
+        }
+        for(let i = 0; i < lats; i++) {
+            for(let j = 0; j < lons; j++) {
+                let c = i * lons + j;
+                let n = i * lons + ((j + 1) % lons);
+                let b = (i + 1) * lons + j;
+                sphereE.push([c, n], [c, b]);
+            }
+        }
+        shapes.push(createShapeSegments(sphereV, sphereE, [0, 150, 255], "Hình Cầu Lưới"));
+
+        // 3. Chóp đáy 10 cạnh
+        const pyrV = [[0, -1.6, 0]]; 
+        const pyrE = [];
+        const pR = 1.4; 
+        for(let i = 0; i < 10; i++) {
+            let angle = (i / 10) * Math.PI * 2;
+            pyrV.push([pR * Math.cos(angle), 1.2, pR * Math.sin(angle)]); 
+        }
+        for(let i = 0; i < 10; i++) {
+            pyrE.push([0, i + 1]); 
+            pyrE.push([i + 1, (i + 1) % 10 + 1]); 
+        }
+        shapes.push(createShapeSegments(pyrV, pyrE, [255, 50, 100], "Chóp (Đáy 10 cạnh)"));
+
+        // 4. Chóp kép đáy 22 cạnh
+        const bpV = [[0, -1.8, 0], [0, 1.8, 0]]; 
+        const bpE = [];
+        const bpR = 1.5;
+        for(let i = 0; i < 22; i++) {
+            let angle = (i / 22) * Math.PI * 2;
+            bpV.push([bpR * Math.cos(angle), 0, bpR * Math.sin(angle)]); 
+        }
+        for(let i = 0; i < 22; i++) {
+            bpE.push([0, i + 2]); 
+            bpE.push([1, i + 2]); 
+            bpE.push([i + 2, (i + 1) % 22 + 2]); 
+        }
+        shapes.push(createShapeSegments(bpV, bpE, [255, 180, 0], "Chóp Kép (Đáy 22 cạnh)"));
+
+        // 5. Hình Xuyến Lưới (Torus)
+        const torV = [];
+        const torE = [];
+        const T_R = 1.1; 
+        const T_r = 0.4; 
+        const R_seg = 20; 
+        const r_seg = 10;
+        for(let i = 0; i < R_seg; i++) {
+            let theta = (i / R_seg) * Math.PI * 2;
+            let cosT = Math.cos(theta), sinT = Math.sin(theta);
+            for(let j = 0; j < r_seg; j++) {
+                let phi = (j / r_seg) * Math.PI * 2;
+                let cosP = Math.cos(phi), sinP = Math.sin(phi);
+                let x = (T_R + T_r * cosP) * cosT;
+                let z = (T_R + T_r * cosP) * sinT;
+                let y = T_r * sinP;
+                torV.push([x, y, z]);
+            }
+        }
+        for(let i = 0; i < R_seg; i++) {
+            for(let j = 0; j < r_seg; j++) {
+                let curr = i * r_seg + j;
+                let nextR = ((i + 1) % R_seg) * r_seg + j;
+                let nextr = i * r_seg + (j + 1) % r_seg;
+                torE.push([curr, nextR]);
+                torE.push([curr, nextr]);
+            }
+        }
+        shapes.push(createShapeSegments(torV, torE, [180, 0, 255], "Hình Xuyến (Torus)"));
+
+        // Xử lý kéo thả chuột
+        let angleX = 0.5, angleY = 0.5;
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        const baseSize = 140;
+
+        const startDrag = (e) => {
+            isDragging = true;
+            prevMouse = { x: e.touches ? e.touches[0].clientX : e.clientX, y: e.touches ? e.touches[0].clientY : e.clientY };
+        };
+        const drag = (e) => {
+            if (!isDragging) return;
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            angleY += (x - prevMouse.x) * 0.008;
+            angleX += (y - prevMouse.y) * 0.008;
+            prevMouse = { x, y };
+        };
+        const endDrag = () => { isDragging = false; };
+
+        canvas.addEventListener('mousedown', startDrag); window.addEventListener('mousemove', drag); window.addEventListener('mouseup', endDrag);
+        canvas.addEventListener('touchstart', startDrag); window.addEventListener('touchmove', drag, { passive: false }); window.addEventListener('touchend', endDrag);
+
+        function lerp(start, end, t) {
+            return start + (end - start) * t;
+        }
+
+        // Đồ thị gia tốc 5 bậc làm cho hoạt ảnh biến đổi cực kỳ tự nhiên
+        function easeInOutQuint(x) {
+            return x < 0.5 ? 16 * x * x * x * x * x : 1 - Math.pow(-2 * x + 2, 5) / 2;
+        }
+
+        let startTime = null;
+
+        function render(time) {
+            if (!time) time = 0; 
+            if (!startTime) startTime = time;
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (!isDragging) {
+                angleX += 0.002; 
+                angleY += 0.004;
+            }
+
+            let elapsed = time - startTime;
+            if (elapsed < 0) elapsed = 0; 
+
+            // CỐT LÕI MỚI: Chỉ có 1 mốc thời gian, không có đoạn "dừng lại" (Pause)
+            // Cứ mỗi 4 giây (4000ms) là hoàn thành xong 1 hình và bẻ tiếp luôn sang hình sau.
+            const transitionDuration = 4000; 
+            
+            const cycle = Math.floor(elapsed / transitionDuration);
+            const phase = elapsed % transitionDuration;
+            
+            const shape1Idx = cycle % shapes.length;
+            const shape2Idx = (cycle + 1) % shapes.length;
+            
+            const shape1 = shapes[shape1Idx];
+            const shape2 = shapes[shape2Idx];
+
+            // Hiển thị tiến trình đang chảy từ đâu sang đâu
+            shapeNameEl.innerHTML = `${shape1.name} <span style="color:#6b7280; font-size:0.8em; margin: 0 10px;">➔</span> ${shape2.name}`;
+            
+            // global_p luôn chạy liên tục từ 0 -> 1 không bao giờ dừng
+            let global_p = phase / transitionDuration;
+
+            // Tính màu liên tục dựa trên gia tốc
+            let color_p = easeInOutQuint(global_p);
+            const r = Math.round(lerp(shape1.color[0], shape2.color[0], color_p));
+            const g = Math.round(lerp(shape1.color[1], shape2.color[1], color_p));
+            const b = Math.round(lerp(shape1.color[2], shape2.color[2], color_p));
+
+            ctx.lineWidth = 1.5; 
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.shadowBlur = 12; 
+            ctx.shadowColor = `rgb(${r}, ${g}, ${b})`;
+            ctx.strokeStyle = `rgb(${r}, ${g}, ${b})`;
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+            const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+            const distance = 950;
+
+            ctx.beginPath();
+
+            for (let i = 0; i < TOTAL_SEGMENTS; i++) {
+                
+                // Độ trễ (delay) nhỏ hơn để luồng biến đổi khít nhau hơn, mượt hơn
+                let delay = (i / TOTAL_SEGMENTS) * 0.15; 
+                let local_p = 0;
+                
+                if (global_p > delay) {
+                    local_p = (global_p - delay) / 0.85; 
+                    if (local_p > 1) local_p = 1;
+                }
+                
+                // Áp dụng gia tốc triệt tiêu giật cục cho từng đoạn thẳng
+                local_p = easeInOutQuint(local_p);
+
+                let sx = lerp(shape1.lines[i][0][0], shape2.lines[i][0][0], local_p) * baseSize;
+                let sy = lerp(shape1.lines[i][0][1], shape2.lines[i][0][1], local_p) * baseSize;
+                let sz = lerp(shape1.lines[i][0][2], shape2.lines[i][0][2], local_p) * baseSize;
+
+                let ex = lerp(shape1.lines[i][1][0], shape2.lines[i][1][0], local_p) * baseSize;
+                let ey = lerp(shape1.lines[i][1][1], shape2.lines[i][1][1], local_p) * baseSize;
+                let ez = lerp(shape1.lines[i][1][2], shape2.lines[i][1][2], local_p) * baseSize;
+
+                let y1_s = sy * cosX - sz * sinX; let z1_s = sz * cosX + sy * sinX;
+                let x2_s = sx * cosY + z1_s * sinY; let z2_s = z1_s * cosY - sx * sinY;
+                let p_sx = x2_s * (distance / (distance - z2_s)) + centerX;
+                let p_sy = y1_s * (distance / (distance - z2_s)) + centerY;
+
+                let y1_e = ey * cosX - ez * sinX; let z1_e = ez * cosX + ey * sinX;
+                let x2_e = ex * cosY + z1_e * sinY; let z2_e = z1_e * cosY - ex * sinY;
+                let p_ex = x2_e * (distance / (distance - z2_e)) + centerX;
+                let p_ey = y1_e * (distance / (distance - z2_e)) + centerY;
+
+                ctx.moveTo(p_sx, p_sy);
+                ctx.lineTo(p_ex, p_ey);
+            }
+            
+            ctx.stroke();
+            requestAnimationFrame(render);
+        }
+
+        requestAnimationFrame(render);
+    </script>
 </body>
 </html>
