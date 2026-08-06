@@ -123,7 +123,7 @@ function SettingField({
   );
 }
 
-function PaymentTab() {
+function PaymentTab({ settingsByKey }: { settingsByKey: Map<string, SystemSetting> }) {
   const queryClient = useQueryClient();
   const methods = useQuery({
     queryKey: ['admin', 'payment-methods'],
@@ -137,35 +137,67 @@ function PaymentTab() {
   });
 
   return (
-    <div className="flex flex-col gap-3">
-      {methods.data?.map((m) => (
-        <div
-          key={m.id}
-          className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-700"
-        >
-          <div>
-            <p className="font-bold text-slate-800 dark:text-white">{m.name}</p>
-            <p className="font-mono text-xs text-slate-400">{m.code}</p>
-          </div>
-          <button
-            onClick={() => toggleMutation.mutate({ id: m.id, isActive: !m.isActive })}
-            className={cn(
-              'relative h-6 w-11 rounded-full transition-colors',
-              m.isActive ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600',
-            )}
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        {methods.data?.map((m) => (
+          <div
+            key={m.id}
+            className="flex items-center justify-between rounded-xl border border-slate-200 p-4 dark:border-slate-700"
           >
-            <span
+            <div>
+              <p className="font-bold text-slate-800 dark:text-white">{m.name}</p>
+              <p className="font-mono text-xs text-slate-400">{m.code}</p>
+            </div>
+            <button
+              onClick={() => toggleMutation.mutate({ id: m.id, isActive: !m.isActive })}
               className={cn(
-                'absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform',
-                m.isActive ? 'translate-x-[22px]' : 'translate-x-0.5',
+                'relative h-6 w-11 rounded-full transition-colors',
+                m.isActive ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-600',
               )}
-            />
-          </button>
+            >
+              <span
+                className={cn(
+                  'absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform',
+                  m.isActive ? 'translate-x-[22px]' : 'translate-x-0.5',
+                )}
+              />
+            </button>
+          </div>
+        ))}
+        {methods.data?.length === 0 && (
+          <p className="text-sm text-slate-400">Chưa có phương thức thanh toán nào.</p>
+        )}
+      </div>
+
+      <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
+        <p className="mb-3 text-sm font-bold text-slate-800 dark:text-white">
+          Cổng thanh toán PayOS
+        </p>
+        <div className="flex flex-col gap-4">
+          <SettingField
+            fieldKey="payos.client_id"
+            label="Client ID"
+            placeholder="Từ payos.vn > Kênh thanh toán"
+            settingsByKey={settingsByKey}
+          />
+          <SettingField
+            fieldKey="payos.api_key"
+            label="API Key"
+            settingsByKey={settingsByKey}
+            type="password"
+          />
+          <SettingField
+            fieldKey="payos.checksum_key"
+            label="Checksum Key"
+            settingsByKey={settingsByKey}
+            type="password"
+          />
         </div>
-      ))}
-      {methods.data?.length === 0 && (
-        <p className="text-sm text-slate-400">Chưa có phương thức thanh toán nào.</p>
-      )}
+        <p className="mt-3 rounded-lg bg-indigo-50 p-3 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400">
+          Thiếu bất kỳ key nào ở trên thì thanh toán sẽ chạy ở chế độ demo (không qua cổng thật). Đổi
+          key ở đây có hiệu lực ngay, không cần khởi động lại server.
+        </p>
+      </div>
     </div>
   );
 }
@@ -341,7 +373,7 @@ export default function AdminSettingsPage() {
 
       <AdminCard className="max-w-2xl p-5">
         {tab === 'payment' ? (
-          <PaymentTab />
+          <PaymentTab settingsByKey={settingsByKey} />
         ) : tab === 'ai' ? (
           <AiTab settingsByKey={settingsByKey} />
         ) : (

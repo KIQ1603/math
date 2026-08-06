@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AuthBrandBadge } from '@/components/shared/auth-brand-badge';
 import { AuthCard } from '@/components/shared/auth-card';
+import { GoogleAuthButton } from '@/components/shared/google-auth-button';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ApiError } from '@/lib/api-client';
@@ -171,12 +172,18 @@ export default function RegisterPage() {
           type="submit"
           size="lg"
           disabled={isSubmitting || !agreed}
-          className="mt-1 bg-ink text-white hover:bg-ink/85"
+          className="mt-1 bg-ink text-white hover:bg-ink/85 dark:text-bg"
         >
           {isSubmitting ? 'Đang tạo tài khoản...' : copy.submitLabel}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </form>
+      <div className="flex items-center gap-3">
+        <div className="h-px flex-1 bg-line" />
+        <span className="text-xs font-semibold uppercase text-muted">Hoặc</span>
+        <div className="h-px flex-1 bg-line" />
+      </div>
+      <GoogleAuthButton roleCode={roleCode} onError={setError} />
       <p className="text-center text-sm text-muted">
         Đã có tài khoản?{' '}
         <Link href="/login" className="font-bold text-accent-ink hover:underline">

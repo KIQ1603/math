@@ -1,23 +1,27 @@
 'use client';
 
 import type {
+  CouponPreview,
   CreatePaymentResult,
   MembershipPlan,
+  Payment,
   PaymentMethod,
   UserMembership,
 } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Banknote,
   CheckCircle2,
   CreditCard,
-  ExternalLink,
+  Loader2,
   ShieldCheck,
   Sparkles,
+  Tag,
   Wallet,
+  XCircle,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { apiClient } from '@/lib/api-client';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { ApiError, apiClient } from '@/lib/api-client';
 
 function formatPrice(price: string, currency: string) {
   const n = Number(price);
@@ -62,11 +66,95 @@ const PERKS = [
   },
 ];
 
-export default function StudentMembershipPage() {
+/** Shown instead of the plan picker right after returning from PayOS's
+ * checkout page — polls our own backend (never trusts the redirect's query
+ * params, which aren't signed) until the webhook has actually flipped the
+ * payment's status. */
+function ReturnFromCheckout({ paymentId, cancelled }: { paymentId: number; cancelled: boolean }) {
+  const router = useRouter();
   const queryClient = useQueryClient();
+
+  const payment = useQuery({
+    queryKey: ['payments', 'mine', paymentId],
+    queryFn: () => apiClient.get<Payment>(`/payments/mine/${paymentId}`),
+    enabled: !cancelled,
+    refetchInterval: (query) => (query.state.data?.status === 'pending' ? 2000 : false),
+  });
+
+  useEffect(() => {
+    if (payment.data?.status === 'completed') {
+      queryClient.invalidateQueries({ queryKey: ['memberships', 'mine'] });
+    }
+  }, [payment.data?.status, queryClient]);
+
+  function backToPlans() {
+    router.replace('/student/membership');
+  }
+
+  if (cancelled) {
+    return (
+      <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-3xl border border-line bg-card p-8 text-center shadow-sm">
+        <XCircle className="h-10 w-10 text-muted" />
+        <div>
+          <p className="font-bold text-ink">Bạn đã huỷ thanh toán</p>
+          <p className="mt-1 text-sm text-muted">Không có khoản nào bị trừ. Bạn có thể thử lại bất cứ lúc nào.</p>
+        </div>
+        <button
+          onClick={backToPlans}
+          className="rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white hover:bg-ink/85 dark:text-bg"
+        >
+          Chọn gói khác
+        </button>
+      </div>
+    );
+  }
+
+  const status = payment.data?.status;
+
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center gap-4 rounded-3xl border border-line bg-card p-8 text-center shadow-sm">
+      {status === 'completed' ? (
+        <>
+          <CheckCircle2 className="h-10 w-10 text-emerald-600" />
+          <div>
+            <p className="font-bold text-ink">Thanh toán thành công!</p>
+            <p className="mt-1 text-sm text-muted">Gói thành viên của bạn đã được kích hoạt.</p>
+          </div>
+        </>
+      ) : status === 'failed' || status === 'refunded' ? (
+        <>
+          <XCircle className="h-10 w-10 text-red-600" />
+          <div>
+            <p className="font-bold text-ink">Thanh toán không thành công</p>
+            <p className="mt-1 text-sm text-muted">Vui lòng thử lại hoặc liên hệ hỗ trợ nếu tiền đã bị trừ.</p>
+          </div>
+        </>
+      ) : (
+        <>
+          <Loader2 className="h-10 w-10 animate-spin text-accent" />
+          <div>
+            <p className="font-bold text-ink">Đang xác nhận thanh toán...</p>
+            <p className="mt-1 text-sm text-muted">Việc này thường mất vài giây sau khi bạn chuyển khoản xong.</p>
+          </div>
+        </>
+      )}
+      <button
+        onClick={backToPlans}
+        className="rounded-xl border border-line px-5 py-2.5 text-sm font-bold text-ink hover:bg-bg2"
+      >
+        Quay lại
+      </button>
+    </div>
+  );
+}
+
+function MembershipPageContent() {
+  const searchParams = useSearchParams();
+  const paymentIdParam = searchParams.get('paymentId');
+  const cancelled = searchParams.get('cancelled') === '1';
+
   const [selectedPlan, setSelectedPlan] = useState<MembershipPlan | null>(null);
   const [paymentMethodId, setPaymentMethodId] = useState('');
-  const [pendingPayment, setPendingPayment] = useState<CreatePaymentResult | null>(null);
 
   const membership = useQuery({
     queryKey: ['memberships', 'mine'],
@@ -95,24 +183,56 @@ export default function StudentMembershipPage() {
     }
   }, [methods.data, paymentMethodId]);
 
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponPreview | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+
+  // The discount was computed for the previously selected plan's price/
+  // eligibility — switching plans invalidates it, so the student re-applies.
+  useEffect(() => {
+    setAppliedCoupon(null);
+    setCouponError(null);
+  }, [selectedPlan?.id]);
+
+  const applyCouponMutation = useMutation({
+    mutationFn: () =>
+      apiClient.get<CouponPreview>(
+        `/coupons/preview?code=${encodeURIComponent(couponInput.trim())}&planId=${selectedPlan!.id}`,
+      ),
+    onSuccess: (result) => {
+      setAppliedCoupon(result);
+      setCouponError(null);
+    },
+    onError: (err) => {
+      setAppliedCoupon(null);
+      setCouponError(err instanceof ApiError ? err.message : 'Mã giảm giá không hợp lệ');
+    },
+    meta: { silentError: true },
+  });
+
   const createPaymentMutation = useMutation({
     mutationFn: () =>
       apiClient.post<CreatePaymentResult>('/payments', {
         planId: selectedPlan!.id,
         paymentMethodId: Number(paymentMethodId),
+        couponCode: appliedCoupon?.code,
       }),
-    onSuccess: (result) => setPendingPayment(result),
-  });
-
-  const mockCompleteMutation = useMutation({
-    mutationFn: () => apiClient.post(`/payments/${pendingPayment!.payment.id}/mock-complete`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['memberships', 'mine'] });
-      setPendingPayment(null);
+    onSuccess: (result) => {
+      // Leaves the app entirely — PayOS hosts the actual checkout page.
+      window.location.href = result.paymentUrl;
     },
+    meta: { errorMessage: 'Không tạo được thanh toán, vui lòng thử lại' },
   });
 
   const isActive = membership.data && new Date(membership.data.endAt) > new Date();
+
+  if (paymentIdParam) {
+    return (
+      <div className="flex max-w-6xl flex-col gap-8">
+        <ReturnFromCheckout paymentId={Number(paymentIdParam)} cancelled={cancelled} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex max-w-6xl flex-col gap-8">
@@ -136,6 +256,10 @@ export default function StudentMembershipPage() {
               <div className="text-sm text-muted">Hết hạn: {formatDate(membership.data.endAt)}</div>
             </div>
           </div>
+          <p className="mt-3 text-xs text-muted">
+            Mua thêm gói bất kỳ (kể cả gói giống hiện tại) sẽ cộng dồn thêm ngày vào hạn dùng ở trên,
+            không bị mất ngày còn lại.
+          </p>
         </div>
       )}
 
@@ -260,50 +384,86 @@ export default function StudentMembershipPage() {
                   ))}
                 </div>
 
-                <div className="flex items-end justify-between border-t border-line pt-4">
-                  <span className="text-sm font-bold text-ink">Tổng thanh toán:</span>
-                  <span className="bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-2xl font-black text-transparent">
-                    {formatPrice(selectedPlan.price, selectedPlan.currency)}
-                  </span>
+                <div className="flex flex-col gap-2 border-t border-line pt-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink">Mã giảm giá</span>
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 p-3 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+                      <span className="flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                        <Tag className="h-3.5 w-3.5" /> {appliedCoupon.code}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppliedCoupon(null);
+                          setCouponInput('');
+                        }}
+                        className="text-xs font-bold text-muted hover:text-ink"
+                      >
+                        Bỏ mã
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex gap-2">
+                      <input
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="Nhập mã giảm giá"
+                        className="h-10 flex-1 rounded-lg border border-line bg-bg2 px-3 text-sm font-bold uppercase text-ink placeholder:font-normal placeholder:normal-case placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => applyCouponMutation.mutate()}
+                        disabled={!couponInput.trim() || applyCouponMutation.isPending}
+                        className="rounded-lg border border-line px-4 text-sm font-bold text-ink hover:bg-bg2 disabled:opacity-60"
+                      >
+                        {applyCouponMutation.isPending ? '...' : 'Áp dụng'}
+                      </button>
+                    </div>
+                  )}
+                  {couponError && <p className="text-xs text-red-600">{couponError}</p>}
                 </div>
 
-                {!pendingPayment ? (
-                  <button
-                    onClick={() => createPaymentMutation.mutate()}
-                    disabled={!paymentMethodId || createPaymentMutation.isPending}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent to-purple-600 py-4 text-base font-bold text-white shadow-lg transition-all hover:shadow-accent/30 disabled:opacity-60"
-                  >
-                    <Wallet className="h-4 w-4" />
-                    {createPaymentMutation.isPending ? 'Đang xử lý...' : 'Thanh toán ngay'}
-                  </button>
-                ) : (
-                  <div className="flex flex-col gap-3 rounded-xl bg-bg2 p-4">
-                    <p className="text-xs text-muted">
-                      Đây là môi trường demo — chưa tích hợp cổng thanh toán thật. Nhấn nút bên dưới
-                      để giả lập việc thanh toán đã hoàn tất.
-                    </p>
-                    <a
-                      href={pendingPayment.paymentUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-1.5 text-xs font-bold text-accent-ink underline"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" /> Xem trang thanh toán (mock)
-                    </a>
-                    <button
-                      onClick={() => mockCompleteMutation.mutate()}
-                      disabled={mockCompleteMutation.isPending}
-                      className="flex items-center justify-center gap-2 rounded-xl bg-ink py-3 text-sm font-bold text-white transition-colors hover:bg-ink/85 disabled:opacity-60"
-                    >
-                      <Banknote className="h-4 w-4" />
-                      {mockCompleteMutation.isPending
-                        ? 'Đang xác nhận...'
-                        : 'Xác nhận đã thanh toán (demo)'}
-                    </button>
+                <div className="flex flex-col gap-1 border-t border-line pt-4">
+                  {appliedCoupon && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted">Giá gốc</span>
+                      <span className="text-muted line-through">
+                        {formatPrice(selectedPlan.price, selectedPlan.currency)}
+                      </span>
+                    </div>
+                  )}
+                  {appliedCoupon && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted">Giảm giá</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        -{appliedCoupon.discountAmount.toLocaleString('vi-VN')} {selectedPlan.currency}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-end justify-between">
+                    <span className="text-sm font-bold text-ink">Tổng thanh toán:</span>
+                    <span className="bg-gradient-to-r from-accent to-purple-600 bg-clip-text text-2xl font-black text-transparent">
+                      {appliedCoupon
+                        ? `${appliedCoupon.finalAmount.toLocaleString('vi-VN')} ${selectedPlan.currency}`
+                        : formatPrice(selectedPlan.price, selectedPlan.currency)}
+                    </span>
                   </div>
-                )}
+                </div>
+
+                <button
+                  onClick={() => createPaymentMutation.mutate()}
+                  disabled={!paymentMethodId || createPaymentMutation.isPending}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent to-purple-600 py-4 text-base font-bold text-white shadow-lg transition-all hover:shadow-accent/30 disabled:opacity-60"
+                >
+                  <Wallet className="h-4 w-4" />
+                  {createPaymentMutation.isPending
+                    ? 'Đang chuyển đến trang thanh toán...'
+                    : isActive
+                      ? `Gia hạn thêm ${selectedPlan.durationDays} ngày`
+                      : 'Thanh toán ngay'}
+                </button>
                 <p className="text-center text-[10px] text-muted">
-                  Giao dịch được mã hóa bảo mật SSL.
+                  Bạn sẽ được chuyển đến trang thanh toán của PayOS.
                 </p>
               </>
             )}
@@ -311,5 +471,13 @@ export default function StudentMembershipPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function StudentMembershipPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Đang tải...</p>}>
+      <MembershipPageContent />
+    </Suspense>
   );
 }

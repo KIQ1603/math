@@ -71,6 +71,20 @@ export function tempPasswordEmail(email: string, tempPassword: string) {
   return { subject: 'Tài khoản SpeedUp của bạn đã được tạo', html };
 }
 
+export function welcomeGoogleEmail(email: string) {
+  const html = renderShell(
+    'Tài khoản SpeedUp của bạn đã sẵn sàng',
+    `
+      <h1 style="font-size:18px;color:#111827;margin:0 0 12px;">Chào mừng bạn đến với SpeedUp 🎉</h1>
+      <p style="font-size:14px;color:#4b5563;line-height:1.6;margin:0 0 20px;">
+        Bạn vừa tạo tài khoản SpeedUp bằng Google với địa chỉ <b>${email}</b>.
+        Lần sau chỉ cần bấm "Đăng nhập bằng Google" là vào lại ngay, không cần nhớ mật khẩu.
+      </p>
+    `,
+  );
+  return { subject: 'Chào mừng bạn đến với SpeedUp!', html };
+}
+
 export function notificationEmail(title: string, body: string | undefined, linkUrl: string | undefined) {
   const html = renderShell(
     title,

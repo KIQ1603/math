@@ -3,11 +3,13 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { MailService } from '../../common/mail/mail.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { GoogleAuthDto } from './dto/google-auth.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
@@ -148,6 +150,79 @@ export class AuthService {
       session.user.avatarUrl,
       session.deviceInfo ?? undefined,
       session.ipAddress ?? undefined,
+    );
+  }
+
+  /** First-time Google sign-in creates a user with no usable password (a
+   * random hash — `passwordHash` is a required column) and `emailVerified:
+   * true` since Google already verified the address. If a password-based
+   * account with the same email already exists, this just logs into it —
+   * `dto.roleCode` is ignored in that case so a Google login can never
+   * silently change an existing account's role. */
+  async loginWithGoogle(
+    dto: GoogleAuthDto,
+    deviceInfo?: string,
+    ipAddress?: string,
+  ): Promise<AuthTokens> {
+    const clientId = this.configService.get<string>('google.clientId');
+    if (!clientId) {
+      throw new BadRequestException('Đăng nhập bằng Google chưa được cấu hình trên hệ thống');
+    }
+
+    const client = new OAuth2Client(clientId);
+    let payload: { email?: string; email_verified?: boolean; name?: string; picture?: string } | undefined;
+    try {
+      const ticket = await client.verifyIdToken({ idToken: dto.idToken, audience: clientId });
+      payload = ticket.getPayload();
+    } catch {
+      throw new UnauthorizedException('Token Google không hợp lệ hoặc đã hết hạn');
+    }
+
+    if (!payload?.email || !payload.email_verified) {
+      throw new UnauthorizedException('Tài khoản Google chưa xác minh email');
+    }
+
+    let user = await this.prisma.user.findUnique({
+      where: { tenantId_email: { tenantId: DEFAULT_TENANT_ID, email: payload.email } },
+      include: { role: true },
+    });
+
+    if (user && !user.isActive) {
+      throw new UnauthorizedException('Tài khoản đã bị khóa');
+    }
+
+    if (!user) {
+      const role = await this.prisma.role.findUnique({ where: { code: dto.roleCode ?? 'student' } });
+      if (!role) {
+        throw new ConflictException('Vai trò không hợp lệ');
+      }
+      const randomPassword = crypto.randomBytes(32).toString('hex');
+      const passwordHash = await bcrypt.hash(randomPassword, BCRYPT_ROUNDS);
+      user = await this.prisma.user.create({
+        data: {
+          tenantId: DEFAULT_TENANT_ID,
+          email: payload.email,
+          passwordHash,
+          fullName: payload.name ?? null,
+          avatarUrl: payload.picture ?? null,
+          roleId: role.id,
+          emailVerified: true,
+        },
+        include: { role: true },
+      });
+      void this.mailService.sendWelcomeGoogle(user.email);
+    }
+
+    await this.prisma.user.update({ where: { id: user.id }, data: { lastActiveAt: new Date() } });
+
+    return this.issueTokens(
+      user.id,
+      user.email,
+      user.role.code,
+      user.fullName,
+      user.avatarUrl,
+      deviceInfo,
+      ipAddress,
     );
   }
 

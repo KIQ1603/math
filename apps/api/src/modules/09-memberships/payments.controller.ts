@@ -1,5 +1,7 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import type { Webhook } from '@payos/node';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CreatePaymentDto, ReconcilePaymentDto } from './dto/membership.dto';
 import { PaymentsService } from './payments.service';
@@ -18,6 +20,11 @@ export class PaymentsController {
     return this.paymentsService.createPayment(userId, dto);
   }
 
+  @Get('coupons/preview')
+  previewCoupon(@Query('code') code: string, @Query('planId', ParseIntPipe) planId: number) {
+    return this.paymentsService.previewCoupon(code, planId);
+  }
+
   @Get('payments/mine')
   listMine(
     @CurrentUser('userId') userId: number,
@@ -25,6 +32,11 @@ export class PaymentsController {
     @Query('limit') limit?: string,
   ) {
     return this.paymentsService.listMine(userId, page ? Number(page) : undefined, limit ? Number(limit) : undefined);
+  }
+
+  @Get('payments/mine/:id')
+  getMineDetail(@CurrentUser('userId') userId: number, @Param('id', ParseIntPipe) id: number) {
+    return this.paymentsService.getMineDetail(userId, id);
   }
 
   @Get('payments')
@@ -52,12 +64,16 @@ export class PaymentsController {
   }
 
   @Post('payments/:id/mock-complete')
-  mockComplete(
-    @Param('id', ParseIntPipe) id: number,
-    @CurrentUser('userId') userId: number,
-    @CurrentUser('roleCode') roleCode: string,
-  ) {
-    return this.paymentsService.mockComplete(id, userId, roleCode);
+  mockComplete(@Param('id', ParseIntPipe) id: number, @CurrentUser('roleCode') roleCode: string) {
+    return this.paymentsService.mockComplete(id, roleCode);
+  }
+
+  // PayOS calls this directly (no user session) — auth happens via the
+  // request-body signature check inside handlePayosWebhook, not a JWT.
+  @Public()
+  @Post('payments/webhook/payos')
+  handlePayosWebhook(@Body() body: Webhook) {
+    return this.paymentsService.handlePayosWebhook(body);
   }
 
   @Get('memberships/mine')

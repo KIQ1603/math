@@ -1,5 +1,9 @@
+import { GoogleOAuthProvider } from '@react-oauth/google';
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return (
+  const body = (
     <div className="theme-app bg-grid-app relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-bg px-6 py-12">
       <span className="pointer-events-none absolute left-[8%] top-[15%] hidden -rotate-6 text-4xl font-bold text-accent/10 sm:block">
         ∫ƒ(x)dx
@@ -16,5 +20,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       {children}
     </div>
+  );
+
+  // Google's SDK script only loads when this wraps the tree, so skip it
+  // entirely (no unconfigured-network-request/console-noise) when there's no
+  // client ID — GoogleAuthButton already hides itself in that case too.
+  return GOOGLE_CLIENT_ID ? (
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>{body}</GoogleOAuthProvider>
+  ) : (
+    body
   );
 }

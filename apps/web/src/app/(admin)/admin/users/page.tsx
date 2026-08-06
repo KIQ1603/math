@@ -2,7 +2,7 @@
 
 import type { PaginatedResult, RoleCode, UserProfile } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Crown, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown, Plus, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { AdminBadge, AdminButton, AdminCard, AdminInput, AdminSelect, AdminTextarea } from '@/components/shared/admin-ui';
@@ -111,6 +111,8 @@ function UserRow({ user }: { user: UserProfile }) {
   const queryClient = useQueryClient();
   const [lockReason, setLockReason] = useState('');
   const [lockDialogOpen, setLockDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const statusMutation = useMutation({
     mutationFn: (isActive: boolean) => apiClient.patch(`/admin/users/${user.id}/status`, { isActive }),
@@ -119,6 +121,15 @@ function UserRow({ user }: { user: UserProfile }) {
   const roleMutation = useMutation({
     mutationFn: (newRole: RoleCode) => apiClient.patch(`/admin/users/${user.id}/role`, { roleCode: newRole }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin', 'users'] }),
+  });
+  const deleteMutation = useMutation({
+    mutationFn: () => apiClient.delete(`/admin/users/${user.id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+      setDeleteDialogOpen(false);
+    },
+    onError: (err) => setDeleteError(err instanceof ApiError ? err.message : 'Không xoá được tài khoản'),
+    meta: { silentError: true, successMessage: 'Đã xoá tài khoản' },
   });
 
   const online = isOnline(user.lastActiveAt);
@@ -205,6 +216,46 @@ function UserRow({ user }: { user: UserProfile }) {
               Mở khóa
             </button>
           )}
+          <Dialog
+            open={deleteDialogOpen}
+            onOpenChange={(v) => {
+              setDeleteDialogOpen(v);
+              if (!v) setDeleteError(null);
+            }}
+          >
+            <DialogTrigger asChild>
+              <button title="Xoá vĩnh viễn" className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400">
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </DialogTrigger>
+            <DialogContent className={dialogCls}>
+              <DialogHeader>
+                <DialogTitle>Xoá vĩnh viễn tài khoản</DialogTitle>
+                <DialogDescription>Hành động này không thể hoàn tác.</DialogDescription>
+              </DialogHeader>
+              <div className="flex flex-col gap-3">
+                <p className="text-sm text-slate-600 dark:text-slate-300">
+                  Xoá vĩnh viễn tài khoản <strong>{user.fullName ?? user.email}</strong>? Toàn bộ tiến độ,
+                  bài làm, phiên đăng nhập của tài khoản này sẽ mất hoàn toàn.
+                </p>
+                {deleteError && (
+                  <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
+                    {deleteError}
+                  </p>
+                )}
+                <AdminButton
+                  variant="destructive"
+                  disabled={deleteMutation.isPending}
+                  onClick={() => {
+                    setDeleteError(null);
+                    deleteMutation.mutate();
+                  }}
+                >
+                  Xác nhận xoá vĩnh viễn
+                </AdminButton>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
       </td>
     </tr>

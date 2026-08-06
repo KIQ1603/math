@@ -17,4 +17,7 @@ export default () => ({
     fromEmail: process.env.MAIL_FROM_EMAIL ?? 'onboarding@resend.dev',
     fromName: process.env.MAIL_FROM_NAME ?? 'SpeedUp',
   },
+  google: {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+  },
 });

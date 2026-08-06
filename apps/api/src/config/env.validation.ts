@@ -42,6 +42,13 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   MAIL_FROM_NAME?: string;
+
+  // Optional — /auth/google returns a clear "not configured" error when this
+  // is absent, so envs without a Google OAuth client (CI, fresh local
+  // checkouts) don't fail to boot.
+  @IsOptional()
+  @IsString()
+  GOOGLE_CLIENT_ID?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>) {

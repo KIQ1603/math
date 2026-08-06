@@ -61,6 +61,12 @@ export interface CreatePaymentResult {
   paymentUrl: string;
 }
 
+export interface CouponPreview {
+  code: string;
+  discountAmount: number;
+  finalAmount: number;
+}
+
 export type UserMembershipStatus = 'active' | 'expired' | 'cancelled';
 
 export interface UserMembership {

@@ -34,7 +34,6 @@ export function AssignmentSubmissionReviewPanel({ submissionId }: { submissionId
       apiClient.get<AssignmentSummary>(`/assignments/${review.data!.submission.assignmentId}`),
     enabled: !!review.data,
   });
-
   if (review.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
   if (!review.data) return null;
 

@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
@@ -86,6 +86,99 @@ export class AdminUsersService {
     const role = await this.prisma.role.findUnique({ where: { code: dto.roleCode } });
     if (!role) throw new NotFoundException('Không tìm thấy vai trò');
     return this.prisma.user.update({ where: { id }, data: { roleId: role.id }, select: USER_SELECT });
+  }
+
+  /** Hard-deletes a user, but only once every table that would otherwise leave
+   * dangling shared content is confirmed empty (classes taught, lessons/
+   * questions/exams authored, payments, admin audit log, blog posts...).
+   * Blocking on those instead of cascading them away means this only ever
+   * succeeds for accounts with nothing else depends on — real teacher/admin
+   * accounts with actual content should be deactivated (`updateStatus`)
+   * instead, never deleted. Everything else here is pure personal activity
+   * (own progress, own attempts, own sessions...) and is safe to remove
+   * alongside the user row itself. */
+  async deleteUser(id: number, currentAdminId: number) {
+    if (id === currentAdminId) {
+      throw new BadRequestException('Không thể tự xoá tài khoản của chính mình');
+    }
+    await this.findOrThrow(id);
+
+    const [
+      classesTaught,
+      classAnnouncements,
+      lessonsCreated,
+      questionsCreated,
+      practiceSetsCreated,
+      assignmentsCreated,
+      examsCreated,
+      scheduleEventsCreated,
+      classMessagesSent,
+      adminActionLogs,
+      blogPosts,
+      notificationBroadcasts,
+      payments,
+    ] = await Promise.all([
+      this.prisma.class.count({ where: { teacherId: id } }),
+      this.prisma.classAnnouncement.count({ where: { authorId: id } }),
+      this.prisma.lesson.count({ where: { createdBy: id } }),
+      this.prisma.question.count({ where: { createdBy: id } }),
+      this.prisma.practiceSet.count({ where: { createdBy: id } }),
+      this.prisma.assignment.count({ where: { createdBy: id } }),
+      this.prisma.exam.count({ where: { createdBy: id } }),
+      this.prisma.classScheduleEvent.count({ where: { createdBy: id } }),
+      this.prisma.classMessage.count({ where: { senderId: id } }),
+      this.prisma.adminActionLog.count({ where: { adminId: id } }),
+      this.prisma.blogPost.count({ where: { createdBy: id } }),
+      this.prisma.notificationBroadcast.count({ where: { createdBy: id } }),
+      this.prisma.payment.count({ where: { userId: id } }),
+    ]);
+
+    const blockers: string[] = [];
+    if (classesTaught > 0) blockers.push(`${classesTaught} lớp đang dạy`);
+    if (classAnnouncements > 0) blockers.push(`${classAnnouncements} thông báo lớp`);
+    if (lessonsCreated > 0) blockers.push(`${lessonsCreated} bài học đã tạo`);
+    if (questionsCreated > 0) blockers.push(`${questionsCreated} câu hỏi đã tạo`);
+    if (practiceSetsCreated > 0) blockers.push(`${practiceSetsCreated} bộ luyện tập đã tạo`);
+    if (assignmentsCreated > 0) blockers.push(`${assignmentsCreated} bài tập đã giao`);
+    if (examsCreated > 0) blockers.push(`${examsCreated} đề thi đã tạo`);
+    if (scheduleEventsCreated > 0) blockers.push(`${scheduleEventsCreated} lịch học đã tạo`);
+    if (classMessagesSent > 0) blockers.push(`${classMessagesSent} tin nhắn trong lớp`);
+    if (adminActionLogs > 0) blockers.push(`${adminActionLogs} nhật ký thao tác quản trị`);
+    if (blogPosts > 0) blockers.push(`${blogPosts} bài viết blog`);
+    if (notificationBroadcasts > 0) blockers.push(`${notificationBroadcasts} thông báo quảng bá`);
+    if (payments > 0) blockers.push(`${payments} giao dịch thanh toán`);
+
+    if (blockers.length > 0) {
+      throw new ConflictException(
+        `Không thể xoá vĩnh viễn vì tài khoản còn liên quan tới: ${blockers.join(', ')}. Hãy khoá tài khoản (vô hiệu hoá) thay vì xoá.`,
+      );
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.userOtp.deleteMany({ where: { userId: id } }),
+      this.prisma.session.deleteMany({ where: { userId: id } }),
+      this.prisma.classMember.deleteMany({ where: { studentId: id } }),
+      this.prisma.lessonProgress.deleteMany({ where: { studentId: id } }),
+      this.prisma.lessonPartProgress.deleteMany({ where: { studentId: id } }),
+      this.prisma.lessonBookmark.deleteMany({ where: { studentId: id } }),
+      this.prisma.questionBookmark.deleteMany({ where: { studentId: id } }),
+      this.prisma.lessonRating.deleteMany({ where: { studentId: id } }),
+      this.prisma.lessonComment.deleteMany({ where: { userId: id } }),
+      this.prisma.practiceAttempt.deleteMany({ where: { studentId: id } }),
+      this.prisma.assignmentSubmission.deleteMany({ where: { studentId: id } }),
+      this.prisma.examCode.deleteMany({ where: { studentId: id } }),
+      this.prisma.examSubmission.deleteMany({ where: { studentId: id } }),
+      this.prisma.examStudentStats.deleteMany({ where: { studentId: id } }),
+      this.prisma.userMembership.deleteMany({ where: { userId: id } }),
+      this.prisma.notification.deleteMany({ where: { userId: id } }),
+      this.prisma.notificationPreference.deleteMany({ where: { userId: id } }),
+      this.prisma.userBadge.deleteMany({ where: { userId: id } }),
+      this.prisma.userExpLog.deleteMany({ where: { userId: id } }),
+      this.prisma.userStreak.deleteMany({ where: { userId: id } }),
+      this.prisma.aiConversation.deleteMany({ where: { userId: id } }),
+      this.prisma.pageView.deleteMany({ where: { userId: id } }),
+      this.prisma.user.delete({ where: { id } }),
+    ]);
   }
 
   private async findOrThrow(id: number) {

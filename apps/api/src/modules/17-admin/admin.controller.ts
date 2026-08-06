@@ -74,6 +74,12 @@ export class AdminController {
     return this.adminUsersService.updateRole(id, dto);
   }
 
+  @Delete('users/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteUser(@Param('id', ParseIntPipe) id: number, @CurrentUser('userId') adminId: number) {
+    await this.adminUsersService.deleteUser(id, adminId);
+  }
+
   @Get('settings')
   listSettings() {
     return this.settingsService.list();

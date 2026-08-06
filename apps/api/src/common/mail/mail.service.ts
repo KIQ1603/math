@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
-import { notificationEmail, otpEmail, tempPasswordEmail } from './mail-templates';
+import { notificationEmail, otpEmail, tempPasswordEmail, welcomeGoogleEmail } from './mail-templates';
 
 /**
  * Thin wrapper around Resend — every send is best-effort: failures are
@@ -63,6 +63,11 @@ export class MailService {
       this.logger.debug(`[dev] Temp password for ${to}: ${tempPassword}`);
     }
     const { subject, html } = tempPasswordEmail(to, tempPassword);
+    await this.send(to, subject, html);
+  }
+
+  async sendWelcomeGoogle(to: string): Promise<void> {
+    const { subject, html } = welcomeGoogleEmail(to);
     await this.send(to, subject, html);
   }
 

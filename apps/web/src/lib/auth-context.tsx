@@ -18,6 +18,10 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (email: string, password: string, remember?: boolean) => Promise<AuthUserSummary>;
   register: (input: RegisterInput) => Promise<AuthUserSummary>;
+  loginWithGoogle: (
+    idToken: string,
+    roleCode?: Extract<RoleCode, 'student' | 'teacher'>,
+  ) => Promise<AuthUserSummary>;
   logout: () => Promise<void>;
   updateUser: (patch: Partial<Pick<AuthUserSummary, 'fullName' | 'avatarUrl'>>) => void;
 }
@@ -72,6 +76,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [queryClient],
   );
 
+  const loginWithGoogle = useCallback(
+    async (idToken: string, roleCode?: Extract<RoleCode, 'student' | 'teacher'>) => {
+      const tokens = await apiClient.post<AuthTokens>('/auth/google', { idToken, roleCode });
+      storeTokens(tokens);
+      queryClient.clear();
+      setUser(tokens.user);
+      return tokens.user;
+    },
+    [queryClient],
+  );
+
   const logout = useCallback(async () => {
     const refreshToken = getRefreshToken();
     if (refreshToken) {
@@ -89,7 +104,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, register, logout, updateUser }}>
+    <AuthContext.Provider
+      value={{ user, isLoading, login, register, loginWithGoogle, logout, updateUser }}
+    >
       {children}
     </AuthContext.Provider>
   );

@@ -89,6 +89,10 @@ export class CreatePaymentDto {
 
   @IsInt()
   paymentMethodId: number;
+
+  @IsOptional()
+  @IsString()
+  couponCode?: string;
 }
 
 export class ReconcilePaymentDto {
