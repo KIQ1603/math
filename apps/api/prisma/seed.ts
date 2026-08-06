@@ -1,7 +1,9 @@
 import { PrismaClient } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 const TENANT_ID = 1;
+const BCRYPT_ROUNDS = 12;
 
 async function main() {
   await prisma.tenant.upsert({
@@ -84,18 +86,52 @@ async function main() {
     });
   }
 
-  // docs/db.dbml note: payment_methods.code "bank_transfer, momo, zalopay, vnpay, stripe..."
+  // Only bank_transfer actually works today (routed through PayOS) — momo/
+  // zalopay/vnpay are labels with no real gateway integration behind them
+  // yet, seeded inactive so a fresh deploy doesn't show students payment
+  // options that silently don't work.
   for (const method of [
-    { code: 'bank_transfer', name: 'Chuyển khoản ngân hàng' },
-    { code: 'momo', name: 'Ví MoMo' },
-    { code: 'zalopay', name: 'ZaloPay' },
-    { code: 'vnpay', name: 'VNPay' },
+    { code: 'bank_transfer', name: 'Chuyển khoản ngân hàng (qua PayOS)', isActive: true },
+    { code: 'momo', name: 'Ví MoMo', isActive: false },
+    { code: 'zalopay', name: 'ZaloPay', isActive: false },
+    { code: 'vnpay', name: 'VNPay', isActive: false },
   ]) {
     await prisma.paymentMethod.upsert({
       where: { tenantId_code: { tenantId: TENANT_ID, code: method.code } },
       update: {},
       create: { ...method, tenantId: TENANT_ID },
     });
+  }
+
+  // Baseline production accounts — one per role, no other user/content data.
+  // Idempotent (upsert on email) so re-running the seed never duplicates or
+  // resets an already-changed password. Password comes from an env var, not
+  // a literal here, so it's never committed to git — set SEED_PASSWORD in
+  // Railway (or apps/api/.env for local seeding) before running this.
+  if (!process.env.SEED_PASSWORD) {
+    console.warn('SEED_PASSWORD not set — skipping baseline account creation.');
+  } else {
+    const passwordHash = await bcrypt.hash(process.env.SEED_PASSWORD, BCRYPT_ROUNDS);
+    for (const account of [
+      { email: 'admin@kiq.com', fullName: 'Quản trị viên', roleCode: 'admin' },
+      { email: 'teacher@kiq.com', fullName: 'Giáo viên', roleCode: 'teacher' },
+      { email: 'student@kiq.com', fullName: 'Học sinh', roleCode: 'student' },
+    ]) {
+      const role = await prisma.role.findUniqueOrThrow({ where: { code: account.roleCode } });
+      await prisma.user.upsert({
+        where: { tenantId_email: { tenantId: TENANT_ID, email: account.email } },
+        update: {},
+        create: {
+          tenantId: TENANT_ID,
+          email: account.email,
+          fullName: account.fullName,
+          passwordHash,
+          roleId: role.id,
+          isActive: true,
+          emailVerified: true,
+        },
+      });
+    }
   }
 
   console.log('Seed completed.');
