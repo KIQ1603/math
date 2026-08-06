@@ -6,6 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "postinstall": "pnpm --filter @mathverse/shared-types build",
     "dev": "turbo run dev",
     "dev:api": "turbo run dev --filter=@mathverse/api",
     "dev:web": "turbo run dev --filter=@mathverse/web",
