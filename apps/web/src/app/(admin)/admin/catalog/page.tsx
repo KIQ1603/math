@@ -2,15 +2,25 @@
 
 import type { Chapter, Grade, LessonSummary, TextbookSet, Topic, TopicGroup } from '@mathverse/shared-types';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, ExternalLink, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  ExternalLink,
+  GripVertical,
+  Pencil,
+  Plus,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import {
   AdminBadge,
   AdminButton,
   AdminCard,
   AdminInput,
   AdminSelect,
+  AdminTextarea,
   PremiumBadge,
   PremiumTriToggle,
 } from '@/components/shared/admin-ui';
@@ -252,6 +262,144 @@ function ReorderableList<T extends { id: number; name: string | null; orderIndex
         <p className="py-4 text-center text-sm text-slate-400">Chưa có mục nào.</p>
       )}
     </div>
+  );
+}
+
+interface ParsedChapter {
+  name: string;
+  lessons: string[];
+}
+
+const BULK_IMPORT_EXAMPLE = `Chương 1: Mệnh đề - Tập hợp
+  Bài 1: Mệnh đề
+  Bài 2: Tập hợp
+Chương 2: Bất phương trình
+  Bài 1: Bất phương trình bậc nhất
+  Bài 2: Hệ bất phương trình bậc nhất hai ẩn`;
+
+/** Dòng không thụt lề (và không mở đầu bằng gạch đầu dòng) = tên chương;
+ * dòng thụt lề (space/tab) hoặc mở đầu bằng "-"/"*"/"•"/"+" ngay bên dưới =
+ * tên bài học thuộc chương gần nhất phía trên. Dòng bài học xuất hiện trước
+ * khi có chương nào thì bị bỏ qua (không có chương cha để gắn vào). */
+function parseBulkOutline(text: string): ParsedChapter[] {
+  const chapters: ParsedChapter[] = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    if (!rawLine.trim()) continue;
+    const isLessonLine = /^[ \t]/.test(rawLine) || /^[-*•+]\s/.test(rawLine.trim());
+    const cleaned = rawLine.trim().replace(/^[-*•+]\s+/, '');
+    if (!cleaned) continue;
+    if (isLessonLine) {
+      chapters[chapters.length - 1]?.lessons.push(cleaned);
+    } else {
+      chapters.push({ name: cleaned, lessons: [] });
+    }
+  }
+  return chapters;
+}
+
+function BulkImportDialog({
+  open,
+  onOpenChange,
+  onImport,
+  isImporting,
+  progress,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onImport: (chapters: ParsedChapter[]) => void;
+  isImporting: boolean;
+  progress: { current: number; total: number } | null;
+}) {
+  const [text, setText] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (open) setText('');
+  }, [open]);
+
+  const parsed = parseBulkOutline(text);
+  const totalLessons = parsed.reduce((sum, c) => sum + c.lessons.length, 0);
+
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setText(String(reader.result ?? ''));
+    reader.readAsText(file);
+    e.target.value = ''; // cho phép chọn lại đúng file đó lần sau
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !isImporting && onOpenChange(o)}>
+      <DialogContent className={cn(dialogCls, 'max-w-2xl')}>
+        <DialogHeader>
+          <DialogTitle>Nhập hàng loạt chương &amp; bài học</DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col gap-3">
+          <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <p className="mb-1 font-bold">Định dạng:</p>
+            <p>
+              Dòng không thụt lề = tên chương. Dòng thụt lề (hoặc bắt đầu bằng &quot;-&quot;) ngay bên
+              dưới = bài học thuộc chương đó. Dán được nhiều chương liên tiếp, hoặc chỉ 1 chương cũng
+              được.
+            </p>
+            <pre className="mt-2 whitespace-pre-wrap rounded bg-white p-2 font-mono dark:bg-slate-900">
+              {BULK_IMPORT_EXAMPLE}
+            </pre>
+            <p className="mt-2">
+              Gói Premium/Free của chương và bài học tạo ra sẽ để &quot;Kế thừa&quot; — vào sửa lại
+              từng cái sau nếu cần.
+            </p>
+          </div>
+
+          <div>
+            <AdminButton
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isImporting}
+            >
+              <Upload className="h-3.5 w-3.5" /> Tải file .txt
+            </AdminButton>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".txt,text/plain"
+              onChange={handleFile}
+              className="hidden"
+            />
+          </div>
+
+          <AdminTextarea
+            rows={12}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Dán nội dung khung chương trình vào đây, hoặc bấm 'Tải file .txt' ở trên..."
+            className="font-mono text-xs"
+            disabled={isImporting}
+          />
+
+          {text.trim() && (
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              Sẽ tạo: <span className="font-bold text-indigo-600 dark:text-indigo-400">{parsed.length}</span>{' '}
+              chương, <span className="font-bold text-indigo-600 dark:text-indigo-400">{totalLessons}</span> bài
+              học.
+            </p>
+          )}
+
+          {isImporting && progress && (
+            <p className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              Đang tạo... {progress.current}/{progress.total}
+            </p>
+          )}
+
+          <AdminButton disabled={isImporting || parsed.length === 0} onClick={() => onImport(parsed)}>
+            {isImporting ? 'Đang nhập...' : `Nhập${parsed.length > 0 ? ` (${parsed.length} chương)` : ''}`}
+          </AdminButton>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -514,6 +662,8 @@ function SgkBranch() {
   const [chapterDialog, setChapterDialog] = useState<{ mode: 'new' } | { mode: 'edit'; chapter: Chapter } | null>(
     null,
   );
+  const [bulkDialogOpen, setBulkDialogOpen] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState<{ current: number; total: number } | null>(null);
 
   const grades = useQuery({ queryKey: ['lookups', 'grades'], queryFn: () => apiClient.get<Grade[]>('/grades') });
   const sets = useQuery({
@@ -586,6 +736,44 @@ function SgkBranch() {
       Promise.all(orderedIds.map((id, i) => apiClient.patch(`/chapters/${id}`, { orderIndex: i }))),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lookups', 'chapters', setId] }),
     meta: { successMessage: 'Đã lưu thứ tự chương' },
+  });
+  // Sequential, not Promise.all — createChapter/createLesson each compute
+  // "current max orderIndex + 1" server-side, so firing them in parallel
+  // would race and land several rows on the same orderIndex.
+  const bulkImport = useMutation({
+    mutationFn: async (parsedChapters: ParsedChapter[]) => {
+      const total = parsedChapters.reduce((sum, c) => sum + 1 + c.lessons.length, 0);
+      let done = 0;
+      setBulkProgress({ current: 0, total });
+      for (const ch of parsedChapters) {
+        const chapter = await apiClient.post<Chapter>('/chapters', {
+          name: ch.name,
+          textbookSetId: setId,
+          isPremiumDefault: null,
+        });
+        done += 1;
+        setBulkProgress({ current: done, total });
+        for (const lessonTitle of ch.lessons) {
+          await apiClient.post('/lessons', {
+            parentType: 'chapter',
+            parentId: chapter.id,
+            title: lessonTitle,
+            isPremiumDefault: null,
+          });
+          done += 1;
+          setBulkProgress({ current: done, total });
+        }
+      }
+    },
+    onSettled: () => {
+      setBulkProgress(null);
+      queryClient.invalidateQueries({ queryKey: ['lookups', 'chapters', setId] });
+    },
+    onSuccess: () => setBulkDialogOpen(false),
+    meta: {
+      successMessage: 'Đã nhập khung chương trình',
+      errorMessage: 'Có lỗi khi nhập — một số chương/bài có thể đã được tạo, kiểm tra danh sách rồi thử lại phần còn thiếu.',
+    },
   });
 
   return (
@@ -667,12 +855,22 @@ function SgkBranch() {
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-bold text-slate-800 dark:text-white">Chương</h3>
           {setId && (
-            <button
-              onClick={() => setChapterDialog({ mode: 'new' })}
-              className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setBulkDialogOpen(true)}
+                title="Nhập hàng loạt chương & bài học"
+                className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10"
+              >
+                <Upload className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setChapterDialog({ mode: 'new' })}
+                title="Thêm chương"
+                className="rounded-lg p-1.5 text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </div>
         {!setId && <p className="text-sm text-slate-400">Chọn bộ sách trước.</p>}
@@ -726,6 +924,13 @@ function SgkBranch() {
             isPremiumDefault,
           })
         }
+      />
+      <BulkImportDialog
+        open={bulkDialogOpen}
+        onOpenChange={setBulkDialogOpen}
+        onImport={(parsedChapters) => bulkImport.mutate(parsedChapters)}
+        isImporting={bulkImport.isPending}
+        progress={bulkProgress}
       />
     </div>
   );
