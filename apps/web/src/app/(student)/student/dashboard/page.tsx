@@ -208,8 +208,10 @@ export default function StudentDashboardPage() {
     <div className="flex flex-col gap-6 md:gap-8">
       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
-            Chào {timeOfDayGreeting()}, {user?.fullName ?? user?.email}! 👋
+          <h1 className="flex items-end gap-2 text-2xl font-black tracking-tight text-ink md:text-3xl">
+            Chào {timeOfDayGreeting()}, {user?.fullName ?? user?.email}!
+            {/* eslint-disable-next-line @next/next/no-img-element -- animated GIF; next/image would need unoptimized to keep it moving, plain <img> is simpler here */}
+            <img src="/hi.gif" alt="" className="h-11 w-11 shrink-0 md:h-12 md:w-12" />
           </h1>
           <p className="mt-1 text-muted">Hôm nay là một ngày tuyệt vời để chinh phục Toán học.</p>
         </div>
@@ -260,7 +262,7 @@ export default function StudentDashboardPage() {
                 <PlayCircle className="h-5 w-5 text-accent-ink" /> Đang học dở dang
               </h2>
               <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-accent to-indigo-800 p-1 shadow-lg md:rounded-3xl">
-                <div className="relative z-10 flex flex-col items-center gap-5 rounded-[14px] bg-card p-5 sm:flex-row md:gap-8 md:rounded-[26px] md:p-8">
+                <div className="relative z-10 flex flex-col items-center gap-5 rounded-[14px] bg-card p-5 dark:bg-slate-800 sm:flex-row md:gap-8 md:rounded-[26px] md:p-8">
                   <div className="relative h-20 w-20 shrink-0 md:h-28 md:w-28">
                     <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36">
                       <path
@@ -302,7 +304,7 @@ export default function StudentDashboardPage() {
                     <div className="mt-4 flex flex-col gap-2.5 sm:flex-row md:mt-6">
                       <Link
                         href={`/student/lessons/${continueLearning.data.gradeId}/l/${continueLearning.data.lessonId}/${continueLearning.data.part}`}
-                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3 text-xs font-bold text-white shadow-md transition-colors hover:bg-ink/85 sm:flex-none md:text-sm"
+                        className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3 text-xs font-bold text-white shadow-md transition-colors hover:bg-ink/85 dark:text-bg sm:flex-none md:text-sm"
                       >
                         <PlayCircle className="h-4 w-4" /> Học tiếp
                       </Link>
@@ -433,9 +435,9 @@ export default function StudentDashboardPage() {
                     className={cn(
                       'flex items-center justify-between rounded-xl p-2',
                       isMe
-                        ? 'relative z-10 scale-[1.02] bg-ink text-white shadow-md'
+                        ? 'relative z-10 scale-[1.02] bg-accent text-white shadow-md'
                         : i === 0
-                          ? 'border border-amber-100 bg-gradient-to-r from-amber-50 to-transparent'
+                          ? 'border border-amber-100 bg-gradient-to-r from-amber-50 to-transparent dark:border-amber-500/20 dark:from-amber-500/10'
                           : 'hover:bg-bg2',
                     )}
                   >
@@ -443,7 +445,7 @@ export default function StudentDashboardPage() {
                       <span
                         className={cn(
                           'w-5 text-center font-black',
-                          isMe ? 'text-accent-ink' : i === 0 ? 'text-amber-500' : 'text-muted',
+                          isMe ? 'text-white' : i === 0 ? 'text-amber-500' : 'text-muted',
                         )}
                       >
                         {i + 1}
@@ -466,7 +468,7 @@ export default function StudentDashboardPage() {
                     <span
                       className={cn(
                         'text-xs font-black',
-                        isMe ? 'text-accent-ink' : i === 0 ? 'text-amber-600' : 'text-muted',
+                        isMe ? 'text-white' : i === 0 ? 'text-amber-600' : 'text-muted',
                       )}
                     >
                       {entry.averageScore.toFixed(1)} pt

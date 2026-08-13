@@ -137,6 +137,39 @@ export function PremiumTriToggle({
   );
 }
 
+/** Read-only glance at a resolved isPremiumDefault/isPremium value — the
+ * counterpart to PremiumTriToggle's editor. `null`/`undefined` means this
+ * level doesn't override anything itself; the real answer is inherited from
+ * whatever's next up the chain, so it's labeled "Kế thừa" rather than
+ * guessed at. */
+export function PremiumBadge({
+  value,
+  className,
+}: {
+  value: boolean | null | undefined;
+  className?: string;
+}) {
+  if (value === true) {
+    return (
+      <AdminBadge variant="warning" className={className}>
+        Premium
+      </AdminBadge>
+    );
+  }
+  if (value === false) {
+    return (
+      <AdminBadge variant="success" className={className}>
+        Miễn phí
+      </AdminBadge>
+    );
+  }
+  return (
+    <AdminBadge variant="muted" className={className}>
+      Kế thừa
+    </AdminBadge>
+  );
+}
+
 export function AdminBadge({
   className,
   variant = 'muted',

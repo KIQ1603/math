@@ -23,6 +23,7 @@ import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 type TeacherClass = ClassSummary & {
@@ -297,9 +298,9 @@ function ClassCard({ c, index }: { c: TeacherClass; index: number }) {
 }
 
 export default function TeacherClassesPage() {
-  const [search, setSearch] = useState('');
-  const [programFilter, setProgramFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [search, setSearch] = useSessionState('mv:filters:teacher-classes:search', '');
+  const [programFilter, setProgramFilter] = useSessionState('mv:filters:teacher-classes:program', 'all');
+  const [statusFilter, setStatusFilter] = useSessionState('mv:filters:teacher-classes:status', 'all');
 
   const classesQuery = useQuery({
     queryKey: queryKeys.classes.mine(),

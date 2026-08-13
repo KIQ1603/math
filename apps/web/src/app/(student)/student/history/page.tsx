@@ -15,9 +15,10 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useMemo } from 'react';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 const TYPE_LABEL: Record<string, string> = {
@@ -163,9 +164,9 @@ function HistoryContent() {
     router.replace(query ? `/student/history?${query}` : '/student/history', { scroll: false });
   };
 
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all');
-  const [sort, setSort] = useState<SortMode>('newest');
+  const [search, setSearch] = useSessionState('mv:filters:history:search', '');
+  const [typeFilter, setTypeFilter] = useSessionState<TypeFilter>('mv:filters:history:type', 'all');
+  const [sort, setSort] = useSessionState<SortMode>('mv:filters:history:sort', 'newest');
 
   const history = stats.data?.history ?? EMPTY_HISTORY;
 

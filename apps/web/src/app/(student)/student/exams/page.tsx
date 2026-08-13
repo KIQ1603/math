@@ -67,7 +67,7 @@ function ExamCodeModal() {
       }}
     >
       <DialogTrigger asChild>
-        <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-black px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-gray-800 md:w-auto md:py-3">
+        <button className="flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white shadow-lg transition-colors hover:bg-ink/85 dark:text-bg md:w-auto md:py-3">
           <QrCode className="h-5 w-5" /> Nhập mã đề thi
         </button>
       </DialogTrigger>
@@ -140,11 +140,11 @@ function StatRow({
   danger?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between border-t border-gray-100 pt-2.5 text-[11px] md:pt-3 md:text-sm">
-      <span className="flex items-center gap-1.5 text-gray-500">
+    <div className="flex items-center justify-between border-t border-line pt-2.5 text-[11px] md:pt-3 md:text-sm">
+      <span className="flex items-center gap-1.5 text-muted">
         <Icon className="h-4 w-4" /> {label}
       </span>
-      <span className={cn('font-bold', danger ? 'text-red-600' : 'text-gray-900')}>{value}</span>
+      <span className={cn('font-bold', danger ? 'text-red-600' : 'text-ink')}>{value}</span>
     </div>
   );
 }
@@ -161,8 +161,8 @@ function AssignedCard({ task, attemptsUsed }: { task: AssignedTask; attemptsUsed
   return (
     <div
       className={cn(
-        'relative flex flex-col overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md md:rounded-3xl md:p-6',
-        task.dueSoon ? 'border-2 border-red-200' : 'border border-gray-200',
+        'relative flex flex-col overflow-hidden rounded-2xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md md:rounded-3xl md:p-6',
+        task.dueSoon ? 'border-2 border-red-200' : 'border border-line',
         task.isClosed && 'opacity-80',
       )}
     >
@@ -173,7 +173,7 @@ function AssignedCard({ task, attemptsUsed }: { task: AssignedTask; attemptsUsed
       )}
 
       <div className={cn('mb-3 flex items-center gap-2 md:mb-4', task.dueSoon && 'mt-3 md:mt-2')}>
-        <span className="rounded bg-gray-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-gray-600 md:text-[10px]">
+        <span className="rounded bg-bg2 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted md:text-[10px]">
           {task.className}
         </span>
         <span
@@ -186,10 +186,10 @@ function AssignedCard({ task, attemptsUsed }: { task: AssignedTask; attemptsUsed
         </span>
       </div>
 
-      <h3 className="mb-1.5 text-base font-bold leading-tight text-gray-900 md:mb-2 md:text-lg">
+      <h3 className="mb-1.5 text-base font-bold leading-tight text-ink md:mb-2 md:text-lg">
         {task.title}
       </h3>
-      <p className="mb-5 line-clamp-2 flex-1 text-xs text-gray-500 md:mb-6 md:text-sm">
+      <p className="mb-5 line-clamp-2 flex-1 text-xs text-muted md:mb-6 md:text-sm">
         {task.description || 'Hoàn thành đúng hạn để được ghi nhận điểm vào tiến độ học tập.'}
       </p>
 
@@ -220,7 +220,7 @@ function AssignedCard({ task, attemptsUsed }: { task: AssignedTask; attemptsUsed
       </div>
 
       {task.isClosed ? (
-        <span className="mt-5 w-full cursor-not-allowed rounded-xl bg-gray-100 py-2.5 text-center text-sm font-bold text-gray-400 md:mt-6 md:py-3">
+        <span className="mt-5 w-full cursor-not-allowed rounded-xl bg-bg2 py-2.5 text-center text-sm font-bold text-muted md:mt-6 md:py-3">
           Đã đóng
         </span>
       ) : (
@@ -231,7 +231,7 @@ function AssignedCard({ task, attemptsUsed }: { task: AssignedTask; attemptsUsed
             'mt-5 w-full rounded-xl py-2.5 text-center text-sm font-bold text-white shadow-md transition-colors md:mt-6 md:py-3',
             task.dueSoon
               ? 'bg-red-600 shadow-red-200 hover:bg-red-700'
-              : 'bg-black shadow-transparent hover:bg-gray-800',
+              : 'bg-ink shadow-transparent hover:bg-ink/85 dark:text-bg',
           )}
         >
           {task.kind === 'exam' ? 'Vào phòng thi' : 'Vào làm bài'}
@@ -256,7 +256,7 @@ function AssignedTaskList({ tasks }: { tasks: AssignedTask[] }) {
 
   if (tasks.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-gray-200 p-6 text-sm text-gray-500">
+      <p className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
         Chưa có đề thi hoặc bài tập nào được giao.
       </p>
     );
@@ -288,18 +288,18 @@ function LibraryTab({ exams }: { exams: ExamSummary[] }) {
     <div>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row md:gap-4">
         <div className="relative max-w-md flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm kiếm tên đề thi, mã đề..."
-            className="w-full rounded-xl border border-gray-200 py-2.5 pl-10 pr-4 text-sm outline-none transition-all focus:border-black focus:ring-1 focus:ring-black md:rounded-lg md:py-2"
+            className="w-full rounded-xl border border-line bg-card py-2.5 pl-10 pr-4 text-sm text-ink outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink md:rounded-lg md:py-2"
           />
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-gray-200 p-6 text-sm text-gray-500">
+        <p className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
           {exams.length === 0 ? 'Chưa có đề thi nào trong kho.' : 'Không tìm thấy đề phù hợp.'}
         </p>
       ) : (
@@ -309,7 +309,7 @@ function LibraryTab({ exams }: { exams: ExamSummary[] }) {
               type="button"
               key={e.id}
               onClick={() => openExam(e.id)}
-              className="group flex cursor-pointer flex-col rounded-2xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-all hover:border-blue-400 hover:shadow-md"
+              className="group flex cursor-pointer flex-col rounded-2xl border border-line bg-card p-5 text-left shadow-sm transition-all hover:border-blue-400 hover:shadow-md"
             >
               <div className="mb-3 flex items-start justify-between">
                 <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase text-blue-700 md:text-xs">
@@ -321,18 +321,18 @@ function LibraryTab({ exams }: { exams: ExamSummary[] }) {
                       Premium
                     </span>
                   )}
-                  <div className="flex items-center gap-1 rounded bg-gray-100 px-2 py-0.5 text-[10px] text-gray-600 md:text-xs">
+                  <div className="flex items-center gap-1 rounded bg-bg2 px-2 py-0.5 text-[10px] text-muted md:text-xs">
                     <Users className="h-3.5 w-3.5" /> Công khai
                   </div>
                 </div>
               </div>
-              <h4 className="mb-1.5 font-bold text-gray-900 transition-colors group-hover:text-blue-600 md:mb-2">
+              <h4 className="mb-1.5 font-bold text-ink transition-colors group-hover:text-blue-600 md:mb-2">
                 {e.title}
               </h4>
-              <p className="mb-4 line-clamp-2 flex-1 text-xs text-gray-500">
+              <p className="mb-4 line-clamp-2 flex-1 text-xs text-muted">
                 {e.description || 'Đề luyện tập trong kho chung, làm không giới hạn số lần.'}
               </p>
-              <div className="mt-auto flex items-center gap-3 border-t border-gray-100 pt-3 text-[11px] font-medium text-gray-500 md:gap-4 md:text-xs">
+              <div className="mt-auto flex items-center gap-3 border-t border-line pt-3 text-[11px] font-medium text-muted md:gap-4 md:text-xs">
                 <span className="flex items-center gap-1">
                   <Timer className="h-3.5 w-3.5" /> {e.durationMinutes}p
                 </span>
@@ -353,7 +353,7 @@ function LibraryTab({ exams }: { exams: ExamSummary[] }) {
 // ── Lịch sử điểm tab (table) ─────────────────────────────────────────────────
 
 function scoreColor(score: number | null) {
-  if (score === null) return 'text-gray-900';
+  if (score === null) return 'text-ink';
   if (score >= 8) return 'text-emerald-600';
   if (score >= 5) return 'text-blue-600';
   return 'text-red-600';
@@ -363,17 +363,17 @@ function ScoreHistoryTable({ items }: { items: HistoryItem[] }) {
   const { openAssignment } = useTakeFlow();
   if (items.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-gray-200 p-6 text-sm text-gray-500">
+      <p className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
         Chưa có điểm đề thi/bài tập nào.
       </p>
     );
   }
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm md:rounded-3xl">
+    <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm md:rounded-3xl">
       <div className="hide-scrollbar overflow-x-auto">
         <table className="w-full min-w-[560px] border-collapse text-left md:min-w-full">
           <thead>
-            <tr className="border-b border-gray-200 bg-gray-50 text-[10px] font-bold uppercase text-gray-500 md:text-xs">
+            <tr className="border-b border-line bg-bg2/80 text-[10px] font-bold uppercase text-muted md:text-xs">
               <th className="p-3 pl-4 md:p-4 md:pl-6">Tên bài</th>
               <th className="hidden p-3 sm:table-cell md:p-4">Loại</th>
               <th className="hidden p-3 lg:table-cell md:p-4">Ngày nộp</th>
@@ -382,22 +382,22 @@ function ScoreHistoryTable({ items }: { items: HistoryItem[] }) {
               <th className="p-3 pr-4 md:p-4 md:pr-6" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100 text-xs md:text-sm">
+          <tbody className="divide-y divide-line text-xs md:text-sm">
             {items.map((item) => {
               const pending = item.score === null;
               const href = item.type === 'exam' ? `/student/exams/review/${item.id}` : null;
               return (
-                <tr key={`${item.type}-${item.id}`} className="transition-colors hover:bg-gray-50">
+                <tr key={`${item.type}-${item.id}`} className="transition-colors hover:bg-bg2">
                   <td className="max-w-[160px] p-3 pl-4 md:max-w-none md:p-4 md:pl-6">
-                    <p className="truncate font-bold text-gray-900">{item.title}</p>
-                    <p className="mt-0.5 truncate text-[10px] text-gray-500 sm:hidden">
+                    <p className="truncate font-bold text-ink">{item.title}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-muted sm:hidden">
                       {item.type === 'exam' ? 'Đề thi' : 'Bài tập'}
                     </p>
                   </td>
-                  <td className="hidden p-3 text-gray-600 sm:table-cell md:p-4">
+                  <td className="hidden p-3 text-muted sm:table-cell md:p-4">
                     {item.type === 'exam' ? 'Đề thi' : 'Bài tập'}
                   </td>
-                  <td className="hidden p-3 text-gray-600 lg:table-cell md:p-4">
+                  <td className="hidden p-3 text-muted lg:table-cell md:p-4">
                     {item.date ? new Date(item.date).toLocaleDateString('vi-VN') : '--'}
                   </td>
                   <td className="p-3 md:p-4">
@@ -413,17 +413,17 @@ function ScoreHistoryTable({ items }: { items: HistoryItem[] }) {
                   </td>
                   <td className={cn('p-3 text-center font-black md:p-4', scoreColor(item.score))}>
                     {item.score ?? '--'}{' '}
-                    <span className="text-[10px] font-medium text-gray-400">/10</span>
+                    <span className="text-[10px] font-medium text-muted">/10</span>
                   </td>
                   <td className="p-3 pr-4 text-right md:p-4 md:pr-6">
                     {pending ? (
-                      <span className="cursor-not-allowed whitespace-nowrap rounded-lg border border-gray-200 px-2.5 py-1.5 text-[10px] font-medium text-gray-400 md:px-3 md:text-xs">
+                      <span className="cursor-not-allowed whitespace-nowrap rounded-lg border border-line px-2.5 py-1.5 text-[10px] font-medium text-muted md:px-3 md:text-xs">
                         Xem lại
                       </span>
                     ) : href ? (
                       <Link
                         href={href}
-                        className="whitespace-nowrap rounded-lg bg-black px-2.5 py-1.5 text-[10px] font-bold text-white shadow-sm transition-colors hover:bg-gray-800 md:px-3 md:text-xs"
+                        className="whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[10px] font-bold text-white shadow-sm transition-colors hover:bg-ink/85 dark:text-bg md:px-3 md:text-xs"
                       >
                         Chi tiết
                       </Link>
@@ -431,7 +431,7 @@ function ScoreHistoryTable({ items }: { items: HistoryItem[] }) {
                       <button
                         type="button"
                         onClick={() => openAssignment(item.parentId)}
-                        className="whitespace-nowrap rounded-lg bg-black px-2.5 py-1.5 text-[10px] font-bold text-white shadow-sm transition-colors hover:bg-gray-800 md:px-3 md:text-xs"
+                        className="whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[10px] font-bold text-white shadow-sm transition-colors hover:bg-ink/85 dark:text-bg md:px-3 md:text-xs"
                       >
                         Chi tiết
                       </button>
@@ -572,17 +572,17 @@ function ExamsContent() {
   return (
     <div className="flex flex-col gap-6 md:gap-8">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 md:text-3xl">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
           Kỳ thi & Đánh giá năng lực
         </h1>
-        <p className="mt-1 text-sm text-gray-500 md:mt-2 md:text-base">
+        <p className="mt-1 text-sm text-muted md:mt-2 md:text-base">
           Quản lý các bài kiểm tra được giao, làm đề tự luyện và xem lại lịch sử điểm.
         </p>
       </div>
 
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="hide-scrollbar w-full overflow-x-auto pb-1 md:w-auto md:pb-0">
-          <div className="flex w-max items-center gap-1 rounded-xl bg-gray-100 p-1 shadow-inner md:p-1.5">
+          <div className="flex w-max items-center gap-1 rounded-xl bg-bg2 p-1 shadow-inner md:p-1.5">
             {TABS.map((t) => {
               const active = tab === t.key;
               return (
@@ -592,8 +592,8 @@ function ExamsContent() {
                   className={cn(
                     'flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-xs transition-all md:gap-2 md:px-6 md:py-2.5 md:text-sm',
                     active
-                      ? 'bg-white font-bold text-gray-900 shadow-sm'
-                      : 'font-medium text-gray-500 hover:text-gray-900',
+                      ? 'bg-card font-bold text-ink shadow-sm'
+                      : 'font-medium text-muted hover:text-ink',
                   )}
                 >
                   <t.icon className="h-4 w-4 md:h-[18px] md:w-[18px]" /> {t.label}
@@ -601,7 +601,7 @@ function ExamsContent() {
                     <span
                       className={cn(
                         'ml-1 rounded-full px-1.5 py-0.5 text-[10px]',
-                        active ? 'bg-red-100 text-red-600' : 'bg-gray-200 text-gray-500',
+                        active ? 'bg-red-100 text-red-600' : 'bg-line text-muted',
                       )}
                     >
                       {activeCount}
@@ -618,19 +618,19 @@ function ExamsContent() {
 
       {tab === 'assigned' &&
         (loadingAssigned ? (
-          <p className="text-sm text-gray-500">Đang tải...</p>
+          <p className="text-sm text-muted">Đang tải...</p>
         ) : (
           <AssignedTaskList tasks={assignedTasks} />
         ))}
       {tab === 'library' &&
         (libraryExams.isLoading ? (
-          <p className="text-sm text-gray-500">Đang tải...</p>
+          <p className="text-sm text-muted">Đang tải...</p>
         ) : (
           <LibraryTab exams={libraryExams.data ?? []} />
         ))}
       {tab === 'score-history' &&
         (stats.isLoading ? (
-          <p className="text-sm text-gray-500">Đang tải...</p>
+          <p className="text-sm text-muted">Đang tải...</p>
         ) : (
           <ScoreHistoryTable items={scoreHistory} />
         ))}
@@ -640,7 +640,7 @@ function ExamsContent() {
 
 export default function StudentExamsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-gray-500">Đang tải...</p>}>
+    <Suspense fallback={<p className="text-sm text-muted">Đang tải...</p>}>
       <ExamsContent />
     </Suspense>
   );

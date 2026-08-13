@@ -9,6 +9,7 @@ import { AdminBadge, AdminButton, AdminCard, AdminInput, AdminSelect, AdminTexta
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 const dialogCls =
@@ -265,9 +266,9 @@ function UserRow({ user }: { user: UserProfile }) {
 const PAGE_SIZE = 10;
 
 export default function AdminUsersPage() {
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [sortDesc, setSortDesc] = useState(true);
+  const [search, setSearch] = useSessionState('mv:filters:admin-users:search', '');
+  const [page, setPage] = useSessionState('mv:filters:admin-users:page', 1);
+  const [sortDesc, setSortDesc] = useSessionState('mv:filters:admin-users:sortDesc', true);
 
   const users = useQuery({
     queryKey: queryKeys.admin.users({ search, page: 1, limit: 200 }),

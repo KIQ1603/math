@@ -92,7 +92,7 @@ function PracticeBriefing({ setId, questions }: { setId: number; questions: Safe
           ) : null}
         </div>
 
-        <div className="relative z-10 grid grid-cols-3 gap-3 pt-6 md:gap-4">
+        <div className="relative z-10 grid grid-cols-2 gap-3 pt-6 lg:grid-cols-3 md:gap-4">
           <div className="rounded-2xl border border-line bg-bg2 p-4 text-center">
             <span className="mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-blue-100 text-blue-600 shadow-sm">
               <ListChecks className="h-4 w-4 md:h-5 md:w-5" />

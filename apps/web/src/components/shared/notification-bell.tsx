@@ -97,15 +97,20 @@ export function NotificationBell() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="relative outline-none" aria-label="Thông báo">
-        <Bell className="h-5 w-5 text-ink" />
-        {unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent2 px-1 text-[10px] font-bold text-white">
-            {unread > 9 ? '9+' : unread}
-          </span>
-        )}
+      <DropdownMenuTrigger
+        className="flex h-9 w-9 items-center justify-center outline-none"
+        aria-label="Thông báo"
+      >
+        <span className="relative flex h-5 w-5 items-center justify-center">
+          <Bell className="h-5 w-5 text-ink" />
+          {unread > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent2 px-1 text-[10px] font-bold text-white">
+              {unread > 9 ? '9+' : unread}
+            </span>
+          )}
+        </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-[28rem] w-96 overflow-y-auto">
+      <DropdownMenuContent align="end" className="max-h-[28rem] w-[calc(100vw-2rem)] max-w-96 overflow-y-auto">
         <div className="flex items-center justify-between px-2 py-1">
           <DropdownMenuLabel className="p-0">Thông báo</DropdownMenuLabel>
           {unread > 0 && (

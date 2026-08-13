@@ -121,7 +121,8 @@ export default function TeacherStatisticsPage() {
           Tổng quan học sinh
         </h2>
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
+          <div className="hide-scrollbar overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-sm">
             <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
               <tr>
                 <th className="px-4 py-3 font-bold">Học sinh</th>
@@ -143,6 +144,7 @@ export default function TeacherStatisticsPage() {
               ))}
             </tbody>
           </table>
+          </div>
           {overview.data?.length === 0 && (
             <p className="p-4 text-sm text-slate-400">Chưa có học sinh nào.</p>
           )}

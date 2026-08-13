@@ -26,6 +26,7 @@ import { QuestionImportPanel } from '@/components/shared/question-import-panel';
 import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -249,7 +250,7 @@ function QuestionEditor({ assignment }: { assignment: AssignmentSummary }) {
               <button
                 onClick={() => q.linkId && detachMutation.mutate(q.linkId)}
                 aria-label="Gỡ câu hỏi"
-                className="shrink-0 text-slate-400 hover:text-red-500"
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-red-500"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -273,8 +274,11 @@ export default function TeacherAssignmentResultPage() {
   const params = useParams<{ id: string }>();
   const assignmentId = Number(params.id);
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [search, setSearch] = useSessionState(`mv:filters:assignment-submissions:${assignmentId}:search`, '');
+  const [statusFilter, setStatusFilter] = useSessionState(
+    `mv:filters:assignment-submissions:${assignmentId}:status`,
+    'all',
+  );
 
   const assignment = useQuery({
     queryKey: queryKeys.assignments.detail(assignmentId),

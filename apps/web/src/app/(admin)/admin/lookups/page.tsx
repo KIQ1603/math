@@ -71,10 +71,10 @@ function DifficultyLevelsTab() {
                 <span className="ml-2 font-mono text-xs text-slate-400">{lv.code}</span>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => openDialog({ mode: 'edit', item: lv })} className="text-slate-400 hover:text-indigo-600">
+                <button onClick={() => openDialog({ mode: 'edit', item: lv })} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-indigo-600 dark:hover:bg-slate-800">
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button onClick={() => confirm(`Xóa mức độ "${lv.name}"?`) && remove.mutate(lv.id)} className="text-slate-400 hover:text-red-500">
+                <button onClick={() => confirm(`Xóa mức độ "${lv.name}"?`) && remove.mutate(lv.id)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-red-500 dark:hover:bg-slate-800">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -190,10 +190,10 @@ function ExamCategoriesTab() {
                 <AdminBadge variant={c.scope === 'library' ? 'indigo' : 'muted'}>{c.scope}</AdminBadge>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => openDialog({ mode: 'edit', item: c })} className="text-slate-400 hover:text-indigo-600">
+                <button onClick={() => openDialog({ mode: 'edit', item: c })} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-indigo-600 dark:hover:bg-slate-800">
                   <Pencil className="h-4 w-4" />
                 </button>
-                <button onClick={() => confirm(`Xóa loại đề "${c.name}"?`) && remove.mutate(c.id)} className="text-slate-400 hover:text-red-500">
+                <button onClick={() => confirm(`Xóa loại đề "${c.name}"?`) && remove.mutate(c.id)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-red-500 dark:hover:bg-slate-800">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>

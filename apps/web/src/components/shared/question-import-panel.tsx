@@ -536,7 +536,7 @@ export function QuestionImportPanel({
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-5 flex gap-2">
+      <div className="mb-5 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => setMode('bank')}

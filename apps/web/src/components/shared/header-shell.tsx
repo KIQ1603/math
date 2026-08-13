@@ -1,6 +1,6 @@
 'use client';
 
-import { Calculator, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -81,7 +81,7 @@ export function HeaderShell({
   );
 
   return (
-    <div className="theme-app bg-grid-app min-h-screen flex flex-col bg-slate-50 dark:bg-[#0a0a0a]">
+    <div className="theme-app bg-grid-app min-h-screen flex flex-col bg-bg">
       
       {/* Container giữ vị trí nổi cho Nav */}
       <div className="fixed inset-x-0 top-0 z-50 flex justify-center p-3 sm:p-4 pointer-events-none">
@@ -90,25 +90,28 @@ export function HeaderShell({
         <div
           className={cn(
             'relative flex w-full max-w-7xl overflow-hidden rounded-full p-[2px] transition-all duration-500 pointer-events-auto',
-            'bg-slate-200/60 shadow-lg shadow-slate-200/50 dark:bg-slate-800/60 dark:shadow-black/50',
+            'bg-slate-200/60 shadow-lg shadow-slate-200/50 dark:bg-[#111827]/[0.6] dark:shadow-black/50',
             isVisible ? 'translate-y-0 opacity-100' : '-translate-y-24 opacity-0 pointer-events-none'
           )}
         >
           {/* LED ANIMATION LAYER - Khắc phục giật: Ép GPU render và tách Flex Center */}
           <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden rounded-full">
-            <div 
-              className="aspect-square w-[3000px] shrink-0 rounded-full"
+            <div
+              className={cn('aspect-square w-[3000px] shrink-0 rounded-full', isDark && 'opacity-40')}
               style={{
                 // Dùng animation CSS thuần để không bị Tailwind ghi đè
                 animation: 'spin 6s linear infinite',
                 // Dải màu đuổi: Đổi từ Xanh ngọc -> Lam và Cam -> Hồng -> Tím
+                // Cùng một dải màu cho cả 2 theme, nhưng ở dark mode giảm độ mờ
+                // (opacity-40 ở trên) — nền đen làm màu neon full-saturation
+                // nổi/loá hơn hẳn so với nền sáng dù cùng mã màu.
                 backgroundImage: 'conic-gradient(from 0deg, transparent 0%, transparent 25%, #10b981 35%, #06b6d4 45%, #3b82f6 50%, transparent 50%, transparent 75%, #f97316 85%, #ec4899 95%, #a855f7 100%)'
               }}
             />
           </div>
 
           {/* INNER NAV: Nội dung thực tế chặn giữa, chừa lại viền 2px */}
-          <nav className="relative z-10 flex w-full items-center justify-between gap-4 rounded-full bg-white/95 px-5 py-3 backdrop-blur-xl dark:bg-[#0f0f11]/98 md:gap-8 md:px-6">
+          <nav className="relative z-10 flex w-full items-center justify-between gap-4 rounded-full bg-white/95 px-5 py-3 backdrop-blur-xl dark:bg-[#111827]/[0.95] md:gap-8 md:px-6">
             
             {/* Logo & Navigation */}
             <div className="flex min-w-0 items-center gap-3 md:gap-8">
@@ -128,9 +131,8 @@ export function HeaderShell({
                 aria-label={title}
                 className="flex shrink-0 items-center gap-2 transition-transform hover:scale-105"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-blue-500 text-white shadow-md">
-                  <Calculator className="h-4 w-4" />
-                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element -- small static brand mark, not worth next/image's overhead here */}
+                <img src="/logo.png" alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover shadow-md" />
                 <span className="hidden text-lg font-black tracking-tighter text-slate-900 dark:text-white sm:block">
                   {title.replace('Up', '')}
                   <span className="text-indigo-600 dark:text-indigo-400">Up</span>

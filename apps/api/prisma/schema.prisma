@@ -274,6 +274,9 @@ model TextbookSet {
   tenantId Int      @default(1) @map("tenant_id")
   gradeId  Int      @map("grade_id")
   name     String?
+  // Same draft/published semantics as Lesson.status — a bộ sách left as
+  // "draft" shouldn't surface in student-facing catalog browsing yet.
+  status   String   @default("draft")
   // Fallback premium default for every lesson under this chương trình (SGK) when
   // neither the lesson, its part, nor its chapter set anything more specific.
   // null = defer further up the chain (ultimately: premium).

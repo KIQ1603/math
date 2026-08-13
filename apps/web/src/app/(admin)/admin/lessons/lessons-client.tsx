@@ -3,9 +3,9 @@
 import type { Chapter, Grade, LessonSummary, TextbookSet, Topic, TopicGroup } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, GripVertical, Plus, Trash2 } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { AdminBadge, AdminButton, AdminCard, AdminSelect } from '@/components/shared/admin-ui';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { AdminBadge, AdminButton, AdminCard, AdminSelect, PremiumBadge } from '@/components/shared/admin-ui';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -28,6 +28,7 @@ function LessonRow({
         <span className="min-w-0 flex-1 truncate text-sm font-bold text-slate-800 dark:text-white">
           {lesson.title}
         </span>
+        <PremiumBadge value={lesson.isPremiumDefault} />
         <AdminBadge variant={lesson.status === 'published' ? 'success' : 'muted'}>
           {lesson.status === 'published' ? 'Đã công bố' : 'Nháp'}
         </AdminBadge>
@@ -183,9 +184,31 @@ type ProgramTab =
   | { kind: 'textbookSet'; id: number; label: string }
   | { kind: 'topicGroup'; id: number; label: string };
 
-export function AdminLessonsPageClient() {
-  const [gradeId, setGradeId] = useState<number | null>(null);
-  const [activeProgram, setActiveProgram] = useState<ProgramTab | null>(null);
+function LessonsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // Selection lives in the URL (not local state) so that navigating into a
+  // lesson's editor and hitting back restores exactly what was picked,
+  // instead of resetting to a blank slate — same pattern as
+  // student/exams/page.tsx's tab param and admin/catalog's grade/set/chapter.
+  const gradeId = searchParams.get('grade') ? Number(searchParams.get('grade')) : null;
+  const programKind = searchParams.get('program');
+  const programId = searchParams.get('programId') ? Number(searchParams.get('programId')) : null;
+  const activeProgram: ProgramTab | null =
+    (programKind === 'textbookSet' || programKind === 'topicGroup') && programId !== null
+      ? { kind: programKind, id: programId, label: '' }
+      : null;
+
+  function updateParams(updates: Record<string, string | null>) {
+    const params = new URLSearchParams(searchParams.toString());
+    for (const [key, value] of Object.entries(updates)) {
+      if (value === null) params.delete(key);
+      else params.set(key, value);
+    }
+    const query = params.toString();
+    router.replace(query ? `/admin/lessons?${query}` : '/admin/lessons', { scroll: false });
+  }
 
   const grades = useQuery({ queryKey: ['lookups', 'grades'], queryFn: () => apiClient.get<Grade[]>('/grades') });
   const sets = useQuery({
@@ -235,10 +258,9 @@ export function AdminLessonsPageClient() {
       <AdminSelect
         className="max-w-xs"
         value={gradeId ?? ''}
-        onChange={(e) => {
-          setGradeId(e.target.value ? Number(e.target.value) : null);
-          setActiveProgram(null);
-        }}
+        onChange={(e) =>
+          updateParams({ grade: e.target.value || null, program: null, programId: null })
+        }
       >
         <option value="">Chọn khối lớp...</option>
         {grades.data?.map((g) => (
@@ -253,7 +275,7 @@ export function AdminLessonsPageClient() {
           {[...setTabs, ...groupTabs].map((t) => (
             <button
               key={`${t.kind}-${t.id}`}
-              onClick={() => setActiveProgram(t)}
+              onClick={() => updateParams({ program: t.kind, programId: String(t.id) })}
               className={cn(
                 'rounded-lg px-3 py-1.5 text-xs font-bold',
                 activeProgram?.kind === t.kind && activeProgram.id === t.id
@@ -288,5 +310,13 @@ export function AdminLessonsPageClient() {
         </div>
       )}
     </div>
+  );
+}
+
+export function AdminLessonsPageClient() {
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-400">Đang tải...</p>}>
+      <LessonsContent />
+    </Suspense>
   );
 }

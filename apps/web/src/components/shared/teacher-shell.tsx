@@ -1,6 +1,6 @@
 'use client';
 
-import { Calculator, ChevronsLeft, ChevronsRight, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Menu, Moon, Sun, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -84,9 +84,12 @@ export function TeacherShell({
       href="/teacher/dashboard"
       className={cn('flex items-center gap-2 px-2', isCollapsed && 'justify-center px-0')}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-md shadow-indigo-200 dark:shadow-none">
-        <Calculator className="h-[18px] w-[18px]" />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small static brand mark, not worth next/image's overhead here */}
+      <img
+        src="/logo.png"
+        alt=""
+        className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-md shadow-indigo-200 dark:shadow-none"
+      />
       {!isCollapsed && (
         <span className="text-lg font-black tracking-tighter text-slate-900 dark:text-white">
           Speed<span className="text-indigo-600 dark:text-indigo-400">Up</span>{' '}
@@ -151,7 +154,7 @@ export function TeacherShell({
       <div
         className={cn('transition-[padding] duration-200', collapsed ? 'md:pl-[72px]' : 'md:pl-64')}
       >
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 shadow-sm backdrop-blur-md dark:border-slate-700 dark:bg-[#1e293b]/90 sm:px-6 md:h-[72px] lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 shadow-sm backdrop-blur-md dark:border-slate-700 dark:bg-[#1e293b]/[0.9] sm:px-6 md:h-[72px] lg:px-8">
           <button
             className="p-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-300 md:hidden"
             onClick={() => setMobileOpen(true)}

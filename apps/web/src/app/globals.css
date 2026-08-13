@@ -39,6 +39,11 @@
 :root[data-theme='dark'] .theme-app {
   --bg: #0b1220;
   --bg2: #111827;
+  /* Card surfaces need to read as a distinct, slightly-raised layer above
+     --bg — the inherited root dark --card (3.5% white overlay) sits too
+     close to --bg to register as its own surface once actual content/
+     borders are on top of it. */
+  --card: rgba(255, 255, 255, 0.07);
   --accent: #3b82f6;
   --accent-ink: #60a5fa;
   --accent2: #a855f7;

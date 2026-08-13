@@ -1,6 +1,5 @@
 import {
   Bell,
-  Calculator,
   Flame,
   KeyRound,
   MessagesSquare,
@@ -206,9 +205,8 @@ export default function MarketingPage() {
       <div className="fixed inset-x-0 top-0 z-50 flex justify-center p-4">
         <nav className="flex w-full max-w-6xl items-center justify-between gap-5 rounded-full border border-white/20 bg-white/70 px-6 py-3 shadow-lg shadow-slate-200/50 backdrop-blur-md dark:border-slate-800/50 dark:bg-slate-900/70 dark:shadow-black/50">
           <Link href="/" aria-label="SpeedUp" className="flex items-center gap-2.5 transition-transform hover:scale-105">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 text-white shadow-md">
-              <Calculator className="h-[18px] w-[18px]" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element -- small static brand mark, not worth next/image's overhead here */}
+            <img src="/logo.png" alt="" className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-md" />
             <span className="text-xl font-black tracking-tighter">
               Speed<span className="text-indigo-600 dark:text-indigo-400">Up</span>
             </span>
@@ -439,7 +437,8 @@ export default function MarketingPage() {
 
           <div className="mt-12 flex w-full flex-col items-center justify-between gap-4 border-t border-slate-200 pt-8 text-sm font-medium text-slate-500 dark:border-slate-800 sm:flex-row">
             <div className="flex items-center gap-2">
-              <Calculator className="h-4 w-4" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- small static brand mark, not worth next/image's overhead here */}
+              <img src="/logo.png" alt="" className="h-4 w-4 shrink-0 rounded object-cover" />
               <span>© 2026 SpeedUp Math.</span>
             </div>
             <span className="font-mono text-xs uppercase tracking-widest text-slate-400">Made for Students</span>

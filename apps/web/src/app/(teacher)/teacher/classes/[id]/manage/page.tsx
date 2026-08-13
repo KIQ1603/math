@@ -34,6 +34,7 @@ import { CreateAssignmentDialog } from '@/components/shared/create-assignment-di
 import { Textarea } from '@/components/ui/textarea';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -419,7 +420,10 @@ function AssignmentRow({
 
 function AssignmentsTab({ classId, approvedCount }: { classId: number; approvedCount: number }) {
   const queryClient = useQueryClient();
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useSessionState(
+    `mv:filters:class-assignments:${classId}:status`,
+    'all',
+  );
   const assignments = useQuery({
     queryKey: queryKeys.assignments.list(classId),
     queryFn: () => apiClient.get<AssignmentSummary[]>(`/assignments?classId=${classId}`),
@@ -538,9 +542,9 @@ export default function TeacherClassManagePage() {
   const params = useParams<{ id: string }>();
   const classId = Number(params.id);
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<'stats' | 'students' | 'assignments' | 'announcements' | 'chat'>(
-    'stats',
-  );
+  const [tab, setTab] = useSessionState<
+    'stats' | 'students' | 'assignments' | 'announcements' | 'chat'
+  >(`mv:filters:class-manage:${classId}:tab`, 'stats');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 

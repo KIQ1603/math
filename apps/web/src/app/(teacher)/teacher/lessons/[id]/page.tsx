@@ -134,7 +134,7 @@ function LessonExamplesViewer({ lessonId }: { lessonId: number }) {
             </p>
           )}
           <p className="mt-2 text-sm text-muted">
-            Lời giải: <MathContent text={ex.solution} />
+            Lời giải: <MathContent text={ex.solution ?? ''} />
           </p>
         </div>
       ))}

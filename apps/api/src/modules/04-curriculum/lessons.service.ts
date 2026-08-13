@@ -3,6 +3,7 @@ import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { paginate, toSkipTake } from '../../common/pagination.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { EXP_RULES, GamificationService } from '../11-gamification/gamification.service';
+import { MembershipAccessService } from '../09-memberships/membership-access.service';
 import {
   CreateLessonDto,
   CreateLessonExampleDto,
@@ -16,6 +17,7 @@ import {
   practicePartKey,
   requiredLessonParts,
 } from './lesson-parts.util';
+import { resolvePremium } from './lesson-premium.util';
 
 const VIDEO_COMPLETE_THRESHOLD = 90;
 
@@ -31,6 +33,7 @@ export class LessonsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gamificationService: GamificationService,
+    private readonly membershipAccess: MembershipAccessService,
   ) {}
 
   async create(userId: number, dto: CreateLessonDto) {
@@ -154,10 +157,27 @@ export class LessonsService {
     ]);
   }
 
+  /** Gated the same way as listByLesson/findOneGated in
+   * LessonContentBlocksService — examples have no per-row isPremium
+   * override, they just inherit the lesson's own premium chain. A locked
+   * example keeps its `content` (problem statement, safe as a free teaser)
+   * but nulls out `solution` so the actual worked answer never reaches a
+   * client without access. */
   async listExamples(lessonId: number, userId: number, roleCode: string) {
     const lesson = await this.findLessonOrThrow(lessonId);
     this.assertCanView(lesson, userId, roleCode);
-    return this.prisma.lessonExample.findMany({ where: { lessonId }, orderBy: { id: 'asc' } });
+    const examples = await this.prisma.lessonExample.findMany({ where: { lessonId }, orderBy: { id: 'asc' } });
+
+    if (roleCode !== 'student' || examples.length === 0) {
+      return examples.map((ex) => ({ ...ex, locked: false }));
+    }
+
+    const { ancestor, grandAncestor } = await this.getPremiumAncestors(lesson);
+    const hasPremium = await this.membershipAccess.hasActivePremium(userId);
+    const locked =
+      !hasPremium && resolvePremium([lesson.isPremiumDefault, ancestor?.isPremiumDefault, grandAncestor?.isPremiumDefault]);
+
+    return examples.map((ex) => ({ ...ex, solution: locked ? null : ex.solution, locked }));
   }
 
   async addExample(lessonId: number, userId: number, roleCode: string, dto: CreateLessonExampleDto) {

@@ -3,10 +3,12 @@
 import type { AdminUserMembership } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
 import { AdminBadge, AdminButton, AdminCard, AdminInput, AdminSelect, AdminTextarea } from '@/components/shared/admin-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { apiClient } from '@/lib/api-client';
+import { useSessionState } from '@/lib/use-session-state';
 
 const dialogCls =
   'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-[#1e293b] dark:text-slate-100';
@@ -118,10 +120,19 @@ function CancelDialog({
   );
 }
 
-export default function AdminSubscriptionsPage() {
+function SubscriptionsContent() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('all');
+  const searchParams = useSearchParams();
+  // "Xem lịch sử gói" on admin/users deep-links here with ?search=<email> —
+  // that takes priority as the initial value, sessionStorage only takes over
+  // for plain back-navigation afterwards (see lib/use-session-state.ts).
+  const [search, setSearch] = useSessionState('mv:filters:admin-subscriptions:search', '');
+  useEffect(() => {
+    const fromUrl = searchParams.get('search');
+    if (fromUrl) setSearch(fromUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [status, setStatus] = useSessionState('mv:filters:admin-subscriptions:status', 'all');
   const [renewTarget, setRenewTarget] = useState<AdminUserMembership | null>(null);
   const [cancelTarget, setCancelTarget] = useState<AdminUserMembership | null>(null);
 
@@ -231,5 +242,13 @@ export default function AdminSubscriptionsPage() {
       <RenewDialog membership={renewTarget} onClose={() => setRenewTarget(null)} />
       <CancelDialog membership={cancelTarget} onClose={() => setCancelTarget(null)} />
     </div>
+  );
+}
+
+export default function AdminSubscriptionsPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-400">Đang tải...</p>}>
+      <SubscriptionsContent />
+    </Suspense>
   );
 }

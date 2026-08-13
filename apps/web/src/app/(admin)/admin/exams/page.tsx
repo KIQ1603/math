@@ -4,17 +4,17 @@ import type { ExamCategory, ExamSummary, Grade } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ClipboardPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 import { AdminBadge, AdminButton, AdminCard, AdminInput, AdminSelect } from '@/components/shared/admin-ui';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 
 export default function AdminExamsPage() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [categoryId, setCategoryId] = useState('all');
-  const [gradeId, setGradeId] = useState('all');
-  const [status, setStatus] = useState('all');
+  const [search, setSearch] = useSessionState('mv:filters:admin-exams:search', '');
+  const [categoryId, setCategoryId] = useSessionState('mv:filters:admin-exams:category', 'all');
+  const [gradeId, setGradeId] = useSessionState('mv:filters:admin-exams:grade', 'all');
+  const [status, setStatus] = useSessionState('mv:filters:admin-exams:status', 'all');
 
   const exams = useQuery({
     queryKey: queryKeys.exams.list({ scope: 'library' }),

@@ -670,7 +670,7 @@ export function QuestionForm({
 
         {/* Sticky so the submit action stays reachable without scrolling to
             the very bottom of what can be a long, multi-section form. */}
-        <div className="sticky bottom-4 z-10 flex items-center justify-end rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 shadow-lg shadow-slate-200/60 backdrop-blur-sm dark:border-slate-700 dark:bg-[#1e293b]/95 dark:shadow-black/30">
+        <div className="sticky bottom-4 z-10 flex items-center justify-end rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 shadow-lg shadow-slate-200/60 backdrop-blur-sm dark:border-slate-700 dark:bg-[#1e293b]/[0.95] dark:shadow-black/30">
           <button
             type="submit"
             disabled={isSubmitting}

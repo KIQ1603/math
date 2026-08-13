@@ -21,6 +21,7 @@ import { AnswerPreview } from '@/components/shared/question-answer-preview';
 import { DIFFICULTY_BADGE, TYPE_BADGE } from '@/components/shared/question-answer-input';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 function QuestionRow({
@@ -118,11 +119,16 @@ function QuestionRow({
 
 export default function AdminQuestionsPage() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [chapterId, setChapterId] = useState('all');
-  const [questionTypeId, setQuestionTypeId] = useState('all');
-  const [difficultyLevelId, setDifficultyLevelId] = useState('all');
-  const [page, setPage] = useState(1);
+  // Filter state survives navigating into a question's edit page and hitting
+  // back (sessionStorage-backed) — see lib/use-session-state.ts.
+  const [search, setSearch] = useSessionState('mv:filters:admin-questions:search', '');
+  const [chapterId, setChapterId] = useSessionState('mv:filters:admin-questions:chapter', 'all');
+  const [questionTypeId, setQuestionTypeId] = useSessionState('mv:filters:admin-questions:type', 'all');
+  const [difficultyLevelId, setDifficultyLevelId] = useSessionState(
+    'mv:filters:admin-questions:difficulty',
+    'all',
+  );
+  const [page, setPage] = useSessionState('mv:filters:admin-questions:page', 1);
 
   const questionTypes = useQuery({ queryKey: ['lookups', 'question-types'], queryFn: () => apiClient.get<QuestionType[]>('/question-types') });
   const difficultyLevels = useQuery({ queryKey: ['lookups', 'difficulty-levels'], queryFn: () => apiClient.get<DifficultyLevel[]>('/difficulty-levels') });

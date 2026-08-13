@@ -12,6 +12,40 @@ import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 
+/** Admins paste whatever URL YouTube gives them when they hit "Share"
+ * (youtu.be/<id>, youtube.com/watch?v=<id>, /shorts/<id>...) — none of those
+ * are embeddable, YouTube's X-Frame-Options blocks them inside an <iframe>
+ * and the video just renders blank. Only youtube.com/embed/<id> is allowed,
+ * so rewrite to that form; anything not recognized as YouTube (Vimeo, Google
+ * Drive, a school's own host, ...) passes through unchanged. */
+function toEmbeddableVideoUrl(url: string): string {
+  let host: string;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+    host = parsed.hostname.replace(/^www\./, '');
+  } catch {
+    return url;
+  }
+
+  if (host === 'youtu.be') {
+    const id = parsed.pathname.slice(1).split('/')[0];
+    if (id) return `https://www.youtube.com/embed/${id}`;
+  }
+
+  if (host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'm.youtube.com') {
+    if (parsed.pathname === '/watch') {
+      const id = parsed.searchParams.get('v');
+      if (id) return `https://www.youtube.com/embed/${id}`;
+    }
+    const shortsMatch = /^\/shorts\/([^/]+)/.exec(parsed.pathname);
+    if (shortsMatch) return `https://www.youtube.com/embed/${shortsMatch[1]}`;
+    // Already an /embed/<id> link (or some other youtube.com path) — leave as-is.
+  }
+
+  return url;
+}
+
 /** Shared "this needs a paid plan" screen — used by any premium-gated content
  * view (lesson parts, practice sets, exams), not just lessons. */
 export function PremiumLockCard() {
@@ -106,7 +140,10 @@ export function LessonPartContent({ lessonId, part }: { lessonId: number; part: 
   }
 
   const isPartCompleted = partsProgress.data?.includes(part) ?? false;
-  const isLocked = block.data?.locked ?? false;
+  // Every example in a lesson shares the same lock state (the gate is
+  // computed once per lesson, not per example) — the first row stands in
+  // for the whole list.
+  const isLocked = (block.data?.locked ?? false) || (part === 'examples' && (examples.data?.[0]?.locked ?? false));
 
   return (
     <div className="flex flex-col gap-4">
@@ -143,7 +180,7 @@ export function LessonPartContent({ lessonId, part }: { lessonId: number; part: 
       {!isLocked && block.data?.type === 'video' && block.data.content && (
         <div className="aspect-video overflow-hidden rounded-2xl border border-line">
           <iframe
-            src={block.data.content}
+            src={toEmbeddableVideoUrl(block.data.content)}
             className="h-full w-full"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -174,7 +211,7 @@ export function LessonPartContent({ lessonId, part }: { lessonId: number; part: 
         </div>
       )}
 
-      {part === 'examples' && (
+      {!isLocked && part === 'examples' && (
         <div className="flex flex-col gap-3">
           {examples.data?.map((ex, i) => (
             <div key={ex.id} className="rounded-2xl border border-line bg-card p-5">
@@ -185,7 +222,7 @@ export function LessonPartContent({ lessonId, part }: { lessonId: number; part: 
                 </p>
               )}
               <p className="mt-2 text-sm text-muted">
-                Lời giải: <MathContent text={ex.solution} />
+                Lời giải: <MathContent text={ex.solution ?? ''} />
               </p>
             </div>
           ))}

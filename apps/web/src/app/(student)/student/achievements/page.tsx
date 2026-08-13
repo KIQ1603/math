@@ -58,7 +58,7 @@ export default function StudentAchievementsPage() {
     <div className="flex max-w-4xl flex-col gap-8">
       <h1 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">Thành tích</h1>
 
-      <div className="grid grid-cols-3 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         <div className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-card p-5 shadow-sm">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
             <Sparkles className="h-5 w-5" />

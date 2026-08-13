@@ -31,6 +31,7 @@ import { DIFFICULTY_BADGE, TYPE_BADGE } from '@/components/shared/question-answe
 import { AnswerPreview } from '@/components/shared/question-answer-preview';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 const MULTIPLE_CHOICE_CODES = ['single_choice', 'multiple_choice', 'true_false'];
@@ -195,11 +196,16 @@ function QuestionCard({
 
 export default function TeacherQuestionsPage() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [chapterId, setChapterId] = useState('all');
-  const [questionTypeId, setQuestionTypeId] = useState('all');
-  const [difficultyLevelId, setDifficultyLevelId] = useState('all');
-  const [page, setPage] = useState(1);
+  // Filter state survives navigating into a question's edit page and hitting
+  // back (sessionStorage-backed) — see lib/use-session-state.ts.
+  const [search, setSearch] = useSessionState('mv:filters:teacher-questions:search', '');
+  const [chapterId, setChapterId] = useSessionState('mv:filters:teacher-questions:chapter', 'all');
+  const [questionTypeId, setQuestionTypeId] = useSessionState('mv:filters:teacher-questions:type', 'all');
+  const [difficultyLevelId, setDifficultyLevelId] = useSessionState(
+    'mv:filters:teacher-questions:difficulty',
+    'all',
+  );
+  const [page, setPage] = useSessionState('mv:filters:teacher-questions:page', 1);
 
   const questionTypes = useQuery({
     queryKey: ['lookups', 'question-types'],

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { MathContent } from '@/components/shared/math-content';
 import { apiClient } from '@/lib/api-client';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 type TabKey = 'questions' | 'lessons';
@@ -69,7 +70,7 @@ function QuestionBookmarkCard({
         <button
           onClick={onUnbookmark}
           disabled={unbookmarking}
-          className="shrink-0 text-amber-500 transition-transform hover:scale-110"
+          className="-m-2 shrink-0 p-2 text-amber-500 transition-transform hover:scale-110"
           title="Bỏ lưu câu hỏi"
         >
           <Bookmark className="h-6 w-6 fill-amber-500" />
@@ -105,9 +106,12 @@ function QuestionBookmarkCard({
 
 function QuestionBookmarksTab() {
   const queryClient = useQueryClient();
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
-  const [difficultyFilter, setDifficultyFilter] = useState('all');
+  const [search, setSearch] = useSessionState('mv:filters:bookmarks-questions:search', '');
+  const [typeFilter, setTypeFilter] = useSessionState('mv:filters:bookmarks-questions:type', 'all');
+  const [difficultyFilter, setDifficultyFilter] = useSessionState(
+    'mv:filters:bookmarks-questions:difficulty',
+    'all',
+  );
 
   const bookmarks = useQuery({
     queryKey: ['questions', 'bookmarks', 'mine'],
@@ -254,7 +258,7 @@ function LessonBookmarksTab() {
               <button
                 onClick={() => toggleMutation.mutate(lesson.id)}
                 disabled={toggleMutation.isPending}
-                className="text-red-500 transition-transform hover:scale-110"
+                className="-m-2 p-2 text-red-500 transition-transform hover:scale-110"
                 aria-label="Bỏ lưu"
               >
                 <Bookmark className="h-5 w-5 fill-red-500" />
@@ -275,7 +279,7 @@ function LessonBookmarksTab() {
 }
 
 export default function StudentBookmarksPage() {
-  const [tab, setTab] = useState<TabKey>('questions');
+  const [tab, setTab] = useSessionState<TabKey>('mv:filters:bookmarks:tab', 'questions');
 
   return (
     <div className="flex max-w-5xl flex-col gap-6">

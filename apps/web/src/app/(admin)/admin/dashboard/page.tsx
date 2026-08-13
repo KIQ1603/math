@@ -206,17 +206,19 @@ export default function AdminDashboardPage() {
 
           <AdminCard className="flex-1 p-5">
             <h3 className="mb-3 text-sm font-bold text-slate-800 dark:text-white">Top 5 trang xem nhiều nhất</h3>
-            <table className="w-full text-xs">
-              <tbody>
-                {topPages.data?.map((p, i) => (
-                  <tr key={p.path}>
-                    <td className="py-1.5 pr-2 font-mono text-slate-400">{i + 1}</td>
-                    <td className="py-1.5 pr-2 font-mono text-indigo-600 dark:text-indigo-400">{p.path}</td>
-                    <td className="py-1.5 text-right font-mono font-bold text-slate-800 dark:text-white">{p.views.toLocaleString('vi-VN')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[280px] text-xs">
+                <tbody>
+                  {topPages.data?.map((p, i) => (
+                    <tr key={p.path}>
+                      <td className="py-1.5 pr-2 font-mono text-slate-400">{i + 1}</td>
+                      <td className="max-w-[10rem] truncate py-1.5 pr-2 font-mono text-indigo-600 dark:text-indigo-400">{p.path}</td>
+                      <td className="py-1.5 text-right font-mono font-bold text-slate-800 dark:text-white">{p.views.toLocaleString('vi-VN')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </AdminCard>
         </div>
       </div>

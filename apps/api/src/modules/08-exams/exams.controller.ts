@@ -103,7 +103,11 @@ export class ExamsController {
     return this.examsService.updateShowResult(id, userId, roleCode, dto);
   }
 
+  // Question-pool authoring view (full question content, no answer key) —
+  // students never see this; they get delivered questions only through the
+  // gated attempt flow (POST :id/start), never straight from the pool.
   @Get(':id/pool')
+  @Roles('teacher', 'admin')
   listPool(@Param('id', ParseIntPipe) id: number) {
     return this.examsService.listPool(id);
   }

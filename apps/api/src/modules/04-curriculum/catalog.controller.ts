@@ -11,6 +11,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CatalogService } from './catalog.service';
 import {
@@ -54,8 +55,13 @@ export class CatalogController {
 
   // ---- textbook sets: admin-only write ----
   @Get('textbook-sets')
-  listTextbookSets(@Query('gradeId') gradeId?: string) {
-    return this.catalogService.listTextbookSets(gradeId ? Number(gradeId) : undefined);
+  listTextbookSets(@Query('gradeId') gradeId?: string, @CurrentUser('roleCode') roleCode?: string) {
+    // "Nháp" only hides a bộ sách from students — teachers/admin still need
+    // to see (and author content under) one while it's still being built out.
+    return this.catalogService.listTextbookSets(
+      gradeId ? Number(gradeId) : undefined,
+      roleCode === 'admin' || roleCode === 'teacher',
+    );
   }
   @Post('textbook-sets')
   @Roles('admin')

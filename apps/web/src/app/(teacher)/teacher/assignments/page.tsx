@@ -4,10 +4,10 @@ import type { AssignmentSummary, ClassSummary } from '@mathverse/shared-types';
 import { useQuery } from '@tanstack/react-query';
 import { ClipboardList } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 import { CreateAssignmentDialog } from '@/components/shared/create-assignment-dialog';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
 
 const STATUS_STYLE: Record<string, string> = {
@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default function TeacherAssignmentsPage() {
-  const [classId, setClassId] = useState<number | null>(null);
+  const [classId, setClassId] = useSessionState<number | null>('mv:filters:teacher-assignments:class', null);
 
   const classes = useQuery({
     queryKey: queryKeys.classes.mine(),

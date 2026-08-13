@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CacheService } from '../../common/cache/cache.service';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -54,12 +54,20 @@ export class CatalogService {
   }
 
   // ---- textbook sets ----
-  listTextbookSets(gradeId?: number) {
-    return this.cache.getOrSet(`${CACHE_PREFIX}textbook-sets:${gradeId ?? 'all'}`, () =>
-      this.prisma.textbookSet.findMany({
-        where: { tenantId: DEFAULT_TENANT_ID, ...(gradeId ? { gradeId } : {}) },
-        orderBy: { id: 'asc' },
-      }),
+  // Students never see "draft" sets — same visibility rule as
+  // Lesson.status. Teachers/admin (content authors) still see everything.
+  listTextbookSets(gradeId?: number, includeDrafts = false) {
+    return this.cache.getOrSet(
+      `${CACHE_PREFIX}textbook-sets:${gradeId ?? 'all'}:${includeDrafts ? 'all' : 'published'}`,
+      () =>
+        this.prisma.textbookSet.findMany({
+          where: {
+            tenantId: DEFAULT_TENANT_ID,
+            ...(gradeId ? { gradeId } : {}),
+            ...(includeDrafts ? {} : { status: 'published' }),
+          },
+          orderBy: { id: 'asc' },
+        }),
     );
   }
   async createTextbookSet(dto: CreateTextbookSetDto) {
@@ -75,6 +83,10 @@ export class CatalogService {
   }
   async deleteTextbookSet(id: number) {
     await this.findOrThrow(this.prisma.textbookSet, id, 'Không tìm thấy bộ sách');
+    const chapterCount = await this.prisma.chapter.count({ where: { textbookSetId: id } });
+    if (chapterCount > 0) {
+      throw new ConflictException('Không thể xóa bộ sách đang có chương bên trong — xóa hết chương trước.');
+    }
     await this.prisma.textbookSet.delete({ where: { id } });
     await this.cache.invalidatePrefix(`${CACHE_PREFIX}textbook-sets:`);
   }

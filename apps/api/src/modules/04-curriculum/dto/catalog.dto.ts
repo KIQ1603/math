@@ -1,4 +1,4 @@
-import { IsBoolean, IsInt, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class CreateGradeDto {
   @IsString()
@@ -23,6 +23,12 @@ export class CreateTextbookSetDto {
   @MaxLength(150)
   name: string;
 
+  // Same draft/published semantics as Lesson.status. Optional — service
+  // defaults to 'draft' when omitted.
+  @IsOptional()
+  @IsIn(['draft', 'published'])
+  status?: 'draft' | 'published';
+
   // Tri-state premium fallback for every lesson under this chương trình —
   // null/omitted means "no default set here, defer to the global default (premium)".
   @IsOptional()
@@ -39,6 +45,10 @@ export class UpdateTextbookSetDto {
   @MinLength(1)
   @MaxLength(150)
   name?: string;
+
+  @IsOptional()
+  @IsIn(['draft', 'published'])
+  status?: 'draft' | 'published';
 
   @IsOptional()
   @IsBoolean()

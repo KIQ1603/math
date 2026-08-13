@@ -12,7 +12,10 @@ import { useEffect, useState } from 'react';
  * avoid a hydration mismatch, then syncs from sessionStorage in an effect —
  * so restored state applies one tick after mount rather than in the initial HTML.
  */
-export function useSessionState<T>(key: string, initial: T): [T, (value: T) => void] {
+export function useSessionState<T>(
+  key: string,
+  initial: T,
+): [T, (value: T | ((prev: T) => T)) => void] {
   const [state, setState] = useState<T>(initial);
 
   useEffect(() => {
@@ -25,13 +28,16 @@ export function useSessionState<T>(key: string, initial: T): [T, (value: T) => v
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  function setAndPersist(value: T) {
-    setState(value);
-    try {
-      sessionStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // ignore — persistence is a nice-to-have, not required for correctness.
-    }
+  function setAndPersist(value: T | ((prev: T) => T)) {
+    setState((prev) => {
+      const next = value instanceof Function ? value(prev) : value;
+      try {
+        sessionStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        // ignore — persistence is a nice-to-have, not required for correctness.
+      }
+      return next;
+    });
   }
 
   return [state, setAndPersist];

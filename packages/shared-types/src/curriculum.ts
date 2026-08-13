@@ -15,6 +15,7 @@ export interface TextbookSet {
   id: number;
   gradeId: number;
   name: string | null;
+  status: LessonStatus;
   isPremiumDefault: boolean | null;
 }
 export interface Chapter {
@@ -100,5 +101,9 @@ export interface LessonExample {
   id: number;
   lessonId: number;
   content: string | null;
-  solution: string;
+  // Non-nullable at the DB layer, but the API nulls it out server-side (and
+  // sets `locked: true`) for students without an active premium membership —
+  // same redaction pattern as LessonContentBlock.content.
+  solution: string | null;
+  locked: boolean;
 }

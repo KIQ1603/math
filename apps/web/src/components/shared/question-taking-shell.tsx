@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
   Bookmark,
-  Calculator,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -283,7 +282,8 @@ export function QuestionTakingShell({
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-card px-3 shadow-sm md:h-16 md:px-6">
         <div className="flex min-w-0 items-center gap-3 truncate md:gap-6">
           <div className="flex shrink-0 items-center gap-1.5 text-base font-black tracking-tighter text-ink md:gap-2 md:text-lg">
-            <Calculator className="h-5 w-5" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- small static brand mark, not worth next/image's overhead here */}
+            <img src="/logo.png" alt="" className="h-5 w-5 shrink-0 rounded object-cover" />
             <span className="hidden sm:inline">SPEEDUP</span>
           </div>
           <div className="hidden h-4 w-px bg-line md:block" />
@@ -342,7 +342,7 @@ export function QuestionTakingShell({
                       onClick={() => toggleBookmark(q.id)}
                       title={bookmarkedIds.has(q.id) ? 'Bỏ lưu câu hỏi' : 'Lưu câu hỏi'}
                       className={cn(
-                        'flex items-center gap-1 text-[11px] font-medium transition-colors md:text-xs',
+                        '-my-2 flex items-center gap-1 py-2 text-[11px] font-medium transition-colors md:text-xs',
                         bookmarkedIds.has(q.id) ? 'text-amber-500' : 'text-muted hover:text-ink',
                       )}
                     >
@@ -357,7 +357,7 @@ export function QuestionTakingShell({
                       type="button"
                       onClick={() => onToggleFlag(q.id)}
                       className={cn(
-                        'flex items-center gap-1 text-[11px] font-medium transition-colors md:text-xs',
+                        '-my-2 flex items-center gap-1 py-2 text-[11px] font-medium transition-colors md:text-xs',
                         flagged.has(q.id) ? 'text-ink' : 'text-muted hover:text-ink',
                       )}
                     >

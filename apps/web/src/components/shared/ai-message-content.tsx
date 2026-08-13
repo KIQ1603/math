@@ -38,7 +38,9 @@ const markdownComponents = {
     <a className="underline" target="_blank" rel="noreferrer" {...p} />
   ),
   table: (p: React.ComponentPropsWithoutRef<'table'>) => (
-    <table className="mb-2 w-full border-collapse text-xs last:mb-0" {...p} />
+    <div className="mb-2 overflow-x-auto last:mb-0">
+      <table className="w-full min-w-[320px] border-collapse text-xs" {...p} />
+    </div>
   ),
   th: (p: React.ComponentPropsWithoutRef<'th'>) => (
     <th className="border border-current/20 px-2 py-1 text-left font-bold" {...p} />

@@ -39,7 +39,7 @@ export function PracticeAttemptReviewPanel({ attemptId }: { attemptId: number })
   const correctCount = results.filter((r) => r.isCorrect).length;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <div className="rounded-3xl border border-line bg-card p-6 shadow-sm md:p-8">
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
           <div>
