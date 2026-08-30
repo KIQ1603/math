@@ -35,7 +35,7 @@ export function PracticeAttemptReviewPanel({ attemptId }: { attemptId: number })
   if (review.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
   if (!review.data) return null;
 
-  const { attempt, results } = review.data;
+  const { attempt, results, useCustomPoints } = review.data;
   const correctCount = results.filter((r) => r.isCorrect).length;
 
   return (
@@ -81,7 +81,14 @@ export function PracticeAttemptReviewPanel({ attemptId }: { attemptId: number })
       </div>
 
       {results.map((r, i) => (
-        <QuestionReviewCard key={r.questionId} item={r} index={i} />
+        <div key={r.questionId} className="flex flex-col gap-1.5">
+          {useCustomPoints && r.points !== null && (
+            <span className="self-end rounded-full bg-indigo-50 px-3 py-1 text-xs font-black text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400">
+              {r.points.toFixed(2)} điểm{r.isCorrect ? '' : ' (chưa đạt)'}
+            </span>
+          )}
+          <QuestionReviewCard item={r} index={i} />
+        </div>
       ))}
     </div>
   );

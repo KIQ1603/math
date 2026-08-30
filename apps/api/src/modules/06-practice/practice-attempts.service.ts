@@ -55,7 +55,7 @@ export class PracticeAttemptsService {
     const relevantLinks = set.isRandom ? links.filter((l) => answeredIds.has(l.questionId)) : links;
     if (relevantLinks.length === 0) throw new NotFoundException('Bài luyện tập chưa có câu hỏi');
 
-    const results = relevantLinks.map(({ question }) => {
+    const results = relevantLinks.map(({ question, points }) => {
       const studentAnswer = dto.answers[String(question.id)];
       const fraction = gradeAnswer(
         question.questionType.code,
@@ -66,6 +66,7 @@ export class PracticeAttemptsService {
         questionId: question.id,
         isCorrect: fraction >= 1,
         fraction,
+        points: points !== null ? Number(points) : null,
         correctAnswer: question.correctAnswer,
         solution: question.solution,
       };
@@ -73,8 +74,15 @@ export class PracticeAttemptsService {
 
     const totalQuestions = results.length;
     const correctCount = results.filter((r) => r.isCorrect).length;
-    const scoreSum = results.reduce((sum, r) => sum + r.fraction, 0);
-    const score = Math.round((scoreSum / totalQuestions) * 10 * 100) / 100;
+    // Custom points (admin configured per-question weights, see
+    // PracticeSetsService.updateQuestionPoints/redistributePoints): score is
+    // the sum of fraction-correct * that question's own points, uncapped —
+    // if the configured points don't actually sum to 10 the score just won't
+    // be out of 10 either, same as the admin UI's thiếu/thừa warning implies.
+    // Otherwise (default): plain % correct * 10.
+    const score = set.useCustomPoints
+      ? Math.round(results.reduce((sum, r) => sum + r.fraction * (r.points ?? 0), 0) * 100) / 100
+      : Math.round((results.reduce((sum, r) => sum + r.fraction, 0) / totalQuestions) * 10 * 100) / 100;
 
     const now = new Date();
     const attempt = await this.prisma.practiceAttempt.create({
@@ -122,6 +130,7 @@ export class PracticeAttemptsService {
    * manual-grading state to account for. */
   async getReview(attemptId: number, userId: number, roleCode: string) {
     const attempt = await this.findOne(attemptId, userId, roleCode);
+    const set = await this.prisma.practiceSet.findFirst({ where: { id: attempt.practiceSetId } });
 
     const links = await this.prisma.practiceSetQuestion.findMany({
       where: { practiceSetId: attempt.practiceSetId },
@@ -130,7 +139,7 @@ export class PracticeAttemptsService {
     });
     const answers = (attempt.answers ?? {}) as Record<string, unknown>;
 
-    const results = links.map(({ question: q }) => {
+    const results = links.map(({ question: q, points }) => {
       const studentAnswer = answers[String(q.id)];
       const fraction = gradeAnswer(q.questionType.code, q.correctAnswer, studentAnswer);
       return {
@@ -142,10 +151,13 @@ export class PracticeAttemptsService {
         correctAnswer: q.correctAnswer,
         solution: q.solution,
         isCorrect: fraction >= 1,
+        // Only meaningful when useCustomPoints is true — the default (percent-
+        // of-correct) mode doesn't weight questions individually at all.
+        points: set?.useCustomPoints && points !== null ? Number(points) : null,
       };
     });
 
-    return { attempt, results };
+    return { attempt, useCustomPoints: set?.useCustomPoints ?? false, results };
   }
 
   async listMine(studentId: number, practiceSetId: number) {

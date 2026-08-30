@@ -82,7 +82,15 @@ export class ExamsService {
   async findMany(
     userId: number,
     roleCode: string,
-    filters: { classId?: number; scope?: string; mineOnly?: boolean },
+    filters: {
+      classId?: number;
+      scope?: string;
+      mineOnly?: boolean;
+      // Only meaningful for scope='library' exams — scope='class' ones are
+      // already scoped by classId instead, but harmless to accept either way.
+      gradeId?: number;
+      examCategoryId?: number;
+    },
   ) {
     // Students never see an exam more than a day past its endTime — same
     // cutoff as assignments, keeps the "Đề được giao" list from growing
@@ -96,11 +104,15 @@ export class ExamsService {
             OR: [{ endTime: null }, { endTime: { gte: cutoff } }],
             ...(filters.classId ? { classId: filters.classId } : {}),
             ...(filters.scope ? { scope: filters.scope } : {}),
+            ...(filters.gradeId ? { gradeId: filters.gradeId } : {}),
+            ...(filters.examCategoryId ? { examCategoryId: filters.examCategoryId } : {}),
           }
         : {
             tenantId: DEFAULT_TENANT_ID,
             ...(filters.classId ? { classId: filters.classId } : {}),
             ...(filters.scope ? { scope: filters.scope } : {}),
+            ...(filters.gradeId ? { gradeId: filters.gradeId } : {}),
+            ...(filters.examCategoryId ? { examCategoryId: filters.examCategoryId } : {}),
             // Teacher's own "Đề thi" workspace — each teacher only manages
             // exams they authored, not the whole tenant's exam library.
             ...(filters.mineOnly ? { createdBy: userId } : {}),

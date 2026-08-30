@@ -134,7 +134,7 @@ export default function StudentStatisticsPage() {
             >
               <span className="text-sm font-medium text-ink">{d.name}</span>
               <div className="flex items-center gap-3">
-                <div className="h-2 w-32 overflow-hidden rounded-full bg-bg2">
+                <div className="h-2 w-32 overflow-hidden rounded-full border border-line bg-bg2">
                   <div
                     className="h-full rounded-full bg-accent"
                     style={{ width: `${d.correctRate}%` }}

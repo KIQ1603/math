@@ -104,8 +104,12 @@ const adminBadgeVariants = {
 
 /** Tri-state premium override control shared by every level of the
  * premium-gating chain (lesson/part/practice set/chapter/topic/textbook
- * set/topic group): null = "kế thừa" (inherit from the next broader level),
- * true = pin Premium, false = pin Miễn phí. */
+ * set/topic group). This is NOT bottom-up inheritance (a child can no longer
+ * "override" its parent) — it's a top-down cascade: null = "không đặt ở cấp
+ * này", true = khoá (Premium) cấp này VÀ toàn bộ những gì bên dưới nó, false =
+ * miễn phí cấp này VÀ toàn bộ bên dưới. Nếu một cấp cao hơn (chương trình,
+ * chương...) đã chốt true/false thì lựa chọn ở cấp thấp hơn bị cấp cao hơn đè,
+ * không có tác dụng — xem resolvePremium() ở backend. */
 export function PremiumTriToggle({
   label,
   value,
@@ -129,9 +133,9 @@ export function PremiumTriToggle({
           onChange(v === 'inherit' ? null : v === 'premium');
         }}
       >
-        <option value="inherit">Kế thừa (mặc định)</option>
-        <option value="premium">Premium</option>
-        <option value="free">Miễn phí</option>
+        <option value="inherit">Không đặt riêng (mặc định)</option>
+        <option value="premium">Khoá Premium — áp dụng cho cả bên dưới</option>
+        <option value="free">Miễn phí — áp dụng cho cả bên dưới</option>
       </AdminSelect>
     </div>
   );
@@ -139,9 +143,10 @@ export function PremiumTriToggle({
 
 /** Read-only glance at a resolved isPremiumDefault/isPremium value — the
  * counterpart to PremiumTriToggle's editor. `null`/`undefined` means this
- * level doesn't override anything itself; the real answer is inherited from
- * whatever's next up the chain, so it's labeled "Kế thừa" rather than
- * guessed at. */
+ * level doesn't force anything itself; the real answer cascades down from
+ * whatever's above it in the chain (or, if nothing above set it either, up
+ * from this level's own children isn't possible — it falls through to the
+ * global default), so it's labeled "Không đặt riêng" rather than guessed at. */
 export function PremiumBadge({
   value,
   className,
@@ -165,7 +170,7 @@ export function PremiumBadge({
   }
   return (
     <AdminBadge variant="muted" className={className}>
-      Kế thừa
+      Không đặt riêng
     </AdminBadge>
   );
 }

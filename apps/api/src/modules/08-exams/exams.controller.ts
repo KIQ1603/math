@@ -47,11 +47,15 @@ export class ExamsController {
     @Query('classId') classId?: string,
     @Query('scope') scope?: string,
     @Query('mine') mine?: string,
+    @Query('gradeId') gradeId?: string,
+    @Query('examCategoryId') examCategoryId?: string,
   ) {
     return this.examsService.findMany(userId, roleCode, {
       classId: classId ? Number(classId) : undefined,
       scope,
       mineOnly: mine === 'true',
+      gradeId: gradeId ? Number(gradeId) : undefined,
+      examCategoryId: examCategoryId ? Number(examCategoryId) : undefined,
     });
   }
 

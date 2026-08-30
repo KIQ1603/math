@@ -277,9 +277,13 @@ model TextbookSet {
   // Same draft/published semantics as Lesson.status — a bộ sách left as
   // "draft" shouldn't surface in student-facing catalog browsing yet.
   status   String   @default("draft")
-  // Fallback premium default for every lesson under this chương trình (SGK) when
-  // neither the lesson, its part, nor its chapter set anything more specific.
-  // null = defer further up the chain (ultimately: premium).
+  // Top-of-chain premium switch for this chương trình (SGK). NOT an
+  // inheritable fallback that a chapter/lesson underneath can override — if
+  // this is set (true or false) it cascades down and forces every chapter,
+  // lesson, content block and practice set under it to that same status,
+  // regardless of what they set individually. null = this level stays out of
+  // it and the decision falls to the next level down (chapter, then lesson,
+  // ...); see resolvePremium() in lesson-premium.util.ts.
   isPremiumDefault Boolean? @map("is_premium_default")
 
   grade    Grade     @relation(fields: [gradeId], references: [id])
@@ -294,6 +298,9 @@ model Chapter {
   textbookSetId Int      @map("textbook_set_id")
   name          String?
   orderIndex    Int?     @map("order_index")
+  // Cascades down to every lesson/content block/practice set under this
+  // chapter, overriding their own settings, unless the textbook_set above it
+  // already decided (see resolvePremium()). null = no opinion at this level.
   isPremiumDefault Boolean? @map("is_premium_default")
 
   textbookSet TextbookSet @relation(fields: [textbookSetId], references: [id])
@@ -306,6 +313,7 @@ model TopicGroup {
   id       Int      @id @default(autoincrement())
   tenantId Int      @default(1) @map("tenant_id")
   name     String?
+  // Same top-down cascade as TextbookSet.isPremiumDefault, for the Chuyên đề branch.
   isPremiumDefault Boolean? @map("is_premium_default")
 
   topics Topic[]
@@ -319,6 +327,7 @@ model Topic {
   topicGroupId Int      @map("topic_group_id")
   name         String?
   orderIndex   Int?     @map("order_index")
+  // Same top-down cascade as Chapter.isPremiumDefault, for the Chuyên đề branch.
   isPremiumDefault Boolean? @map("is_premium_default")
 
   topicGroup TopicGroup @relation(fields: [topicGroupId], references: [id])
@@ -336,9 +345,9 @@ model Lesson {
   title      String
   status     String   @default("draft")
   orderIndex Int?     @map("order_index")
-  // Whole-lesson premium fallback used by any content block/practice set that
-  // doesn't set its own override; null defers to chapter/topic, then
-  // textbook_set/topic_group, then the hardcoded global default (premium).
+  // Cascades down to every content block/practice set in this lesson,
+  // overriding their own settings, unless chapter/topic or textbook_set/topic_group
+  // above it already decided (top-down chain, see resolvePremium()).
   isPremiumDefault Boolean? @map("is_premium_default")
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
@@ -367,7 +376,8 @@ model LessonContentBlock {
   title      String?
   content    String   @db.Text
   orderIndex Int      @default(0) @map("order_index")
-  // null defers to the parent lesson's premium chain.
+  // Only takes effect if nothing above it in the chain (lesson, chapter/topic,
+  // textbook_set/topic_group) has already decided — see resolvePremium().
   isPremium Boolean? @map("is_premium")
   createdAt DateTime @default(now()) @map("created_at")
 
@@ -498,14 +508,21 @@ model PracticeSet {
   // Shares one ordering space with the lesson's content blocks so the two can
   // be interleaved into a single ordered list (e.g. Video, Theory, Practice, Video 2).
   orderIndex Int @default(0) @map("order_index")
-  // null defers to the parent lesson's premium chain (isPremiumDefault -> chapter/topic -> textbook_set/topic_group -> premium).
+  // Only takes effect if nothing above it in the chain (lesson.isPremiumDefault,
+  // then chapter/topic, then textbook_set/topic_group) has already decided —
+  // top-down cascade, see resolvePremium().
   isPremium Boolean? @map("is_premium")
   // When true, each attempt shows only `randomQuestionCount` questions sampled
   // from the full attached pool instead of every attached question.
   isRandom            Boolean  @default(false) @map("is_random")
   randomQuestionCount Int?     @map("random_question_count")
   durationMinutes     Int?     @map("duration_minutes")
-  createdAt DateTime @default(now()) @map("created_at")
+  // false (default) = every question is worth an equal share of 10 — score is
+  // just % correct * 10, nothing stored per question. true = each
+  // PracticeSetQuestion.points is used instead, so questions can carry
+  // different weights; see practice-attempts.service.ts submit().
+  useCustomPoints Boolean  @default(false) @map("use_custom_points")
+  createdAt       DateTime @default(now()) @map("created_at")
 
   lesson    Lesson                @relation(fields: [lessonId], references: [id])
   creator   User                  @relation(fields: [createdBy], references: [id])
@@ -520,6 +537,10 @@ model PracticeSetQuestion {
   practiceSetId Int  @map("practice_set_id")
   questionId    Int  @map("question_id")
   orderIndex    Int? @map("order_index")
+  // Only read/shown when the parent PracticeSet.useCustomPoints is true.
+  // Defaulted (evenly split so the set sums to 10) at attach time by
+  // PracticeSetsService, then freely editable by the teacher/admin afterwards.
+  points Decimal? @db.Decimal(4, 2)
 
   practiceSet PracticeSet @relation(fields: [practiceSetId], references: [id])
   question    Question    @relation(fields: [questionId], references: [id])

@@ -14,6 +14,10 @@ export interface HistoryItem {
   durationMinutes: number | null;
 }
 
+/** `completed`/`total` count PARTS (content blocks + examples + practice
+ * sets) across every lesson under this chapter/topic, not whole lessons — a
+ * lesson only contributes once ALL of its parts are done would give 0 credit
+ * for partial progress, so this sums at the finer-grained part level instead. */
 export interface LessonProgressByParent {
   parentType: string;
   parentId: number;
@@ -24,8 +28,9 @@ export interface LessonProgressByParent {
 
 export interface LessonProgressSummary {
   overallPercent: number;
-  completedLessons: number;
-  totalLessons: number;
+  /** Part counts (see LessonProgressByParent), not lesson counts. */
+  completedParts: number;
+  totalParts: number;
   byParent: LessonProgressByParent[];
 }
 

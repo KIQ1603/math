@@ -14,6 +14,7 @@ import {
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
 import {
+  BulkUpdateLessonStatusDto,
   CreateLessonDto,
   CreateLessonExampleDto,
   UpdateLessonDto,
@@ -76,6 +77,14 @@ export class LessonsController {
       page: page ? Number(page) : undefined,
       limit: limit ? Number(limit) : undefined,
     });
+  }
+
+  // Registered ahead of the `:id` routes below so "bulk-status" is never
+  // swallowed as an `:id` param value.
+  @Patch('bulk-status')
+  @Roles('admin')
+  bulkUpdateStatus(@Body() dto: BulkUpdateLessonStatusDto) {
+    return this.lessonsService.bulkUpdateStatus(dto);
   }
 
   @Get(':id')

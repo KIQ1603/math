@@ -9,7 +9,7 @@ import type {
   QuestionType,
 } from '@mathverse/shared-types';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { CheckSquare, Library, ListPlus, PenLine, Search, Square, Upload } from 'lucide-react';
+import { CheckSquare, Library, ListPlus, PenLine, Search, Sparkles, Square, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { MathContent } from '@/components/shared/math-content';
 import { DIFFICULTY_BADGE, TYPE_BADGE } from '@/components/shared/question-answer-input';
@@ -17,6 +17,7 @@ import { AnswerPreview } from '@/components/shared/question-answer-preview';
 import { QuestionForm, type QuestionFormPayload } from '@/components/shared/question-form';
 import { parseBulkQuestions, type BulkParseResult } from '@/lib/bulk-question-parser';
 import { ApiError, apiClient } from '@/lib/api-client';
+import { useAuth } from '@/lib/auth-context';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +34,14 @@ function BankPicker({
   ownerScope?: 'system' | 'teacher';
 }) {
   const [search, setSearch] = useState('');
+  // '' means "any" for both — kept as string state since <select> values are
+  // always strings; parsed to a number (or dropped) when building the query.
+  const [typeFilter, setTypeFilter] = useState('');
+  const [difficultyFilter, setDifficultyFilter] = useState('');
+  // Only meaningful when the caller doesn't already force one ownerScope —
+  // e.g. admin's exam pool always passes ownerScope="system" and this filter
+  // stays hidden for it, since picking anything else would be a no-op.
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'system' | 'mine'>('all');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [checkedIds, setCheckedIds] = useState<Set<number>>(new Set());
   const [isAttaching, setIsAttaching] = useState(false);
@@ -50,16 +59,34 @@ function BankPicker({
   const typeById = new Map((questionTypes.data ?? []).map((t) => [t.id, t]));
   const difficultyById = new Map((difficultyLevels.data ?? []).map((d) => [d.id, d]));
 
-  // Not mine=true — a teacher can pick from the admin-authored system bank
-  // too, not just their own questions (the backend already scopes this to
-  // system OR this teacher's own, never another teacher's private ones).
+  const hasActiveFilter = !!search || !!typeFilter || !!difficultyFilter || sourceFilter !== 'all';
+  function clearFilters() {
+    setSearch('');
+    setTypeFilter('');
+    setDifficultyFilter('');
+    setSourceFilter('all');
+  }
+
+  // Not mine=true by default — a teacher can pick from the admin-authored
+  // system bank too, not just their own questions (the backend already
+  // scopes this to system OR this teacher's own, never another teacher's
+  // private ones). sourceFilter narrows that further when the caller leaves
+  // ownerScope unset.
   const questions = useQuery({
-    queryKey: ['questions', 'import-picker', search, ownerScope],
+    queryKey: ['questions', 'import-picker', search, ownerScope, typeFilter, difficultyFilter, sourceFilter],
     queryFn: () => {
       const qs = new URLSearchParams();
       qs.set('limit', '100');
       if (search) qs.set('search', search);
-      if (ownerScope) qs.set('ownerScope', ownerScope);
+      if (typeFilter) qs.set('questionTypeId', typeFilter);
+      if (difficultyFilter) qs.set('difficultyLevelId', difficultyFilter);
+      if (ownerScope) {
+        qs.set('ownerScope', ownerScope);
+      } else if (sourceFilter === 'system') {
+        qs.set('ownerScope', 'system');
+      } else if (sourceFilter === 'mine') {
+        qs.set('mine', 'true');
+      }
       return apiClient.get<PaginatedResult<QuestionListItem>>(`/questions?${qs.toString()}`);
     },
   });
@@ -124,8 +151,8 @@ function BankPicker({
   return (
     <div className="flex flex-col gap-4">
       {checkedIds.size > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5">
-          <span className="text-xs font-bold text-indigo-700">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 dark:border-indigo-500/30 dark:bg-indigo-500/10">
+          <span className="text-xs font-bold text-indigo-700 dark:text-indigo-400">
             Đã chọn {checkedIds.size} câu hỏi
           </span>
           <button
@@ -149,14 +176,62 @@ function BankPicker({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm trong ngân hàng câu hỏi (của bạn + hệ thống)..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm font-medium outline-none focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-800 outline-none focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
             />
+          </div>
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-600 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <option value="">Mọi loại câu hỏi</option>
+              {questionTypes.data?.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {TYPE_BADGE[t.code]?.label ?? t.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={difficultyFilter}
+              onChange={(e) => setDifficultyFilter(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-600 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            >
+              <option value="">Mọi mức độ</option>
+              {difficultyLevels.data?.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            {!ownerScope && (
+              <select
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value as 'all' | 'system' | 'mine')}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-600 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              >
+                <option value="all">Hệ thống + của tôi</option>
+                <option value="system">Chỉ hệ thống</option>
+                <option value="mine">Chỉ của tôi</option>
+              </select>
+            )}
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-bold text-indigo-600 hover:underline dark:text-indigo-400"
+              >
+                Xoá lọc
+              </button>
+            )}
           </div>
           <div className="flex max-h-[480px] flex-col gap-2 overflow-y-auto pr-1">
             {questions.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
             {available.length === 0 && !questions.isLoading && (
-              <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400">
-                Không có câu hỏi phù hợp trong ngân hàng câu hỏi.
+              <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400 dark:border-slate-600">
+                {hasActiveFilter
+                  ? 'Không có câu hỏi phù hợp với bộ lọc hiện tại.'
+                  : 'Không có câu hỏi phù hợp trong ngân hàng câu hỏi.'}
               </p>
             )}
             {available.map((q) => {
@@ -170,18 +245,18 @@ function BankPicker({
                   className={cn(
                     'flex items-start gap-2 rounded-xl border p-3 transition-colors',
                     isSelected
-                      ? 'border-indigo-500 bg-indigo-50'
-                      : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50',
+                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10'
+                      : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-indigo-500/40 dark:hover:bg-slate-800',
                   )}
                 >
                   <button
                     type="button"
                     aria-label={isChecked ? 'Bỏ chọn' : 'Chọn'}
                     onClick={() => toggleChecked(q.id)}
-                    className="mt-0.5 shrink-0 text-slate-400 hover:text-indigo-600"
+                    className="mt-0.5 shrink-0 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400"
                   >
                     {isChecked ? (
-                      <CheckSquare className="h-[18px] w-[18px] text-indigo-600" />
+                      <CheckSquare className="h-[18px] w-[18px] text-indigo-600 dark:text-indigo-400" />
                     ) : (
                       <Square className="h-[18px] w-[18px]" />
                     )}
@@ -197,8 +272,8 @@ function BankPicker({
                         className={cn(
                           'rounded px-1.5 py-0.5 text-[9px] font-bold uppercase',
                           q.ownerScope === 'system'
-                            ? 'bg-purple-100 text-purple-700'
-                            : 'bg-indigo-50 text-indigo-600',
+                            ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/10 dark:text-purple-400'
+                            : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400',
                         )}
                       >
                         {q.ownerScope === 'system' ? 'Hệ thống' : 'Của tôi'}
@@ -207,7 +282,7 @@ function BankPicker({
                         <span
                           className={cn(
                             'rounded px-1.5 py-0.5 text-[9px] font-bold uppercase',
-                            TYPE_BADGE[type.code]?.className ?? 'bg-slate-100 text-slate-600',
+                            TYPE_BADGE[type.code]?.className ?? 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
                           )}
                         >
                           {TYPE_BADGE[type.code]?.label ?? type.name}
@@ -218,14 +293,14 @@ function BankPicker({
                           className={cn(
                             'rounded px-1.5 py-0.5 text-[9px] font-bold uppercase',
                             DIFFICULTY_BADGE[difficulty.code]?.className ??
-                              'bg-slate-100 text-slate-600',
+                              'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
                           )}
                         >
                           {difficulty.name}
                         </span>
                       )}
                     </div>
-                    <div className="line-clamp-2 text-sm text-slate-700">
+                    <div className="line-clamp-2 text-sm text-slate-700 dark:text-slate-200">
                       <MathContent text={q.content} />
                     </div>
                   </button>
@@ -237,16 +312,16 @@ function BankPicker({
 
         <div>
           {!selectedId && (
-            <div className="flex h-full min-h-[200px] items-center justify-center rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400">
+            <div className="flex h-full min-h-[200px] items-center justify-center rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400 dark:border-slate-600">
               Chọn một câu hỏi bên trái để xem trước, hoặc tick nhiều câu để thêm hàng loạt.
             </div>
           )}
           {selectedId && (
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
               {detail.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
               {detail.data && (
                 <>
-                  <div className="mb-3 text-sm font-medium text-slate-800">
+                  <div className="mb-3 text-sm font-medium text-slate-800 dark:text-slate-100">
                     <MathContent text={detail.data.content} />
                   </div>
                   {detail.data.questionTypeId && (
@@ -257,16 +332,16 @@ function BankPicker({
                     />
                   )}
                   {detail.data.solution && (
-                    <div className="mt-3 rounded-lg bg-emerald-50/50 p-3 text-sm text-emerald-800">
+                    <div className="mt-3 rounded-lg bg-emerald-50/50 p-3 text-sm text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400">
                       <span className="font-bold">Lời giải: </span>
                       <MathContent text={detail.data.solution} />
                     </div>
                   )}
-                  {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
+                  {error && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{error}</p>}
                   <button
                     onClick={handleAttach}
                     disabled={isAttaching}
-                    className="mt-4 w-full rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-60"
+                    className="mt-4 w-full rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:shadow-none"
                   >
                     {isAttaching ? 'Đang thêm...' : 'Thêm vào bài'}
                   </button>
@@ -311,16 +386,95 @@ function CreateAndAttach({
   return (
     <div>
       {justAdded && (
-        <p className="mb-3 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700">
+        <p className="mb-3 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
           Đã thêm câu hỏi vào bài! Bạn có thể soạn tiếp câu tiếp theo.
         </p>
       )}
-      {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mb-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
       <QuestionForm
         key={resetKey}
         onSubmit={(payload) => mutation.mutate(payload)}
         isSubmitting={mutation.isPending}
       />
+    </div>
+  );
+}
+
+/** Admin-only — calls the AI content-generation endpoint and hands the raw
+ * generated text off to whoever's rendering this (BulkPasteImporter's own
+ * textarea), which then goes through the exact same "Xem trước" parse step
+ * as manually-pasted text before anything is actually created. */
+function AiGenerateQuestionsBlock({ onGenerated }: { onGenerated: (text: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [prompt, setPrompt] = useState('');
+  const [count, setCount] = useState(5);
+
+  const generate = useMutation({
+    mutationFn: () =>
+      apiClient.post<{ text: string }>('/admin/ai-content/questions', { prompt, count }),
+    onSuccess: (data) => {
+      onGenerated(data.text);
+      setOpen(false);
+    },
+    meta: { errorMessage: 'Không tạo được câu hỏi bằng AI' },
+  });
+
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-2 self-start rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
+      >
+        <Sparkles className="h-3.5 w-3.5" /> Tạo bằng AI
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/5">
+      <div className="flex items-center gap-2 text-xs font-bold text-indigo-700 dark:text-indigo-400">
+        <Sparkles className="h-3.5 w-3.5" /> Tạo câu hỏi bằng AI
+      </div>
+      <textarea
+        value={prompt}
+        onChange={(e) => setPrompt(e.target.value)}
+        rows={3}
+        placeholder="Mô tả câu hỏi cần tạo, VD: Câu hỏi trắc nghiệm về định lý Pytago, lớp 8, mức độ thông hiểu..."
+        className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-800 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300">
+          Số câu:
+          <input
+            type="number"
+            min={1}
+            max={30}
+            value={count}
+            onChange={(e) => setCount(Math.max(1, Math.min(30, Number(e.target.value) || 1)))}
+            className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => generate.mutate()}
+          disabled={!prompt.trim() || generate.isPending}
+          className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-indigo-700 disabled:opacity-60"
+        >
+          {generate.isPending ? 'Đang tạo...' : 'Tạo'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+        >
+          Hủy
+        </button>
+      </div>
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+        AI sẽ điền kết quả vào ô dán bên dưới — vẫn cần bấm &quot;Xem trước&quot; rồi kiểm tra lại
+        trước khi thêm vào bài, không tự động lưu.
+      </p>
     </div>
   );
 }
@@ -354,6 +508,7 @@ function BulkPasteImporter({
   attachQuestion: (questionId: number) => Promise<unknown>;
   ownerScope?: 'system' | 'teacher';
 }) {
+  const { user } = useAuth();
   const [text, setText] = useState('');
   const [parsed, setParsed] = useState<BulkParseResult | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -422,13 +577,21 @@ function BulkPasteImporter({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-500">
-        <p className="font-bold text-slate-600">
+      {user?.roleCode === 'admin' && (
+        <AiGenerateQuestionsBlock
+          onGenerated={(generated) => {
+            setText(generated);
+            handlePreview(generated);
+          }}
+        />
+      )}
+      <div className="space-y-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-500 dark:border-slate-600 dark:bg-slate-800/50 dark:text-slate-400">
+        <p className="font-bold text-slate-600 dark:text-slate-300">
           Mỗi câu hỏi cách nhau bởi 1 dòng ba dấu gạch ngang{' '}
-          <code className="rounded bg-white px-1 py-0.5 text-slate-700">---</code>. Dán nhiều câu
+          <code className="rounded bg-white px-1 py-0.5 text-slate-700 dark:bg-slate-900 dark:text-slate-300">---</code>. Dán nhiều câu
           hoặc tải file .txt lên để thêm hàng loạt.
         </p>
-        <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-2 text-[11px] leading-relaxed text-slate-500">
+        <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-white p-2 text-[11px] leading-relaxed text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400">
           {BULK_TEMPLATE}
         </pre>
         <p>
@@ -441,14 +604,14 @@ function BulkPasteImporter({
             setText(BULK_TEMPLATE);
             handlePreview(BULK_TEMPLATE);
           }}
-          className="font-bold text-indigo-600 hover:underline"
+          className="font-bold text-indigo-600 hover:underline dark:text-indigo-400"
         >
           Dùng mẫu này để thử
         </button>
       </div>
 
       <div className="flex items-center gap-3">
-        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 shadow-sm hover:bg-slate-50">
+        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
           <Upload className="h-4 w-4" /> Tải file .txt lên
           <input type="file" accept=".txt" className="hidden" onChange={handleFile} />
         </label>
@@ -464,7 +627,7 @@ function BulkPasteImporter({
         }}
         rows={12}
         placeholder="Dán danh sách câu hỏi vào đây..."
-        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs outline-none focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500"
+        className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-xs text-slate-800 outline-none focus:border-indigo-500 focus:bg-white focus:ring-1 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:bg-slate-800"
       />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -472,22 +635,22 @@ function BulkPasteImporter({
           type="button"
           onClick={() => handlePreview()}
           disabled={!text.trim()}
-          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 shadow-sm hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
         >
           Xem trước
         </button>
         {parsed && (
-          <span className="text-xs font-bold text-slate-600">
-            Nhận diện được <span className="text-emerald-600">{parsed.questions.length} câu hợp lệ</span>
+          <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            Nhận diện được <span className="text-emerald-600 dark:text-emerald-400">{parsed.questions.length} câu hợp lệ</span>
             {parsed.errors.length > 0 && (
-              <span className="text-red-600"> · {parsed.errors.length} câu lỗi</span>
+              <span className="text-red-600 dark:text-red-400"> · {parsed.errors.length} câu lỗi</span>
             )}
           </span>
         )}
       </div>
 
       {parsed && parsed.errors.length > 0 && (
-        <div className="space-y-1 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-700">
+        <div className="space-y-1 rounded-xl border border-red-100 bg-red-50 p-3 text-xs text-red-700 dark:border-red-500/20 dark:bg-red-500/10 dark:text-red-400">
           {parsed.errors.map((e) => (
             <p key={e.block}>
               Câu #{e.block}: {e.message}
@@ -497,7 +660,12 @@ function BulkPasteImporter({
       )}
 
       {resultMsg && (
-        <p className={cn('text-sm font-bold', failCount > 0 ? 'text-amber-600' : 'text-emerald-600')}>
+        <p
+          className={cn(
+            'text-sm font-bold',
+            failCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400',
+          )}
+        >
           {resultMsg}
         </p>
       )}
@@ -507,7 +675,7 @@ function BulkPasteImporter({
           type="button"
           onClick={handleImport}
           disabled={!!progress}
-          className="w-fit rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-60"
+          className="w-fit rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:shadow-none"
         >
           {progress
             ? `Đang thêm... (${progress.done}/${progress.total})`
@@ -535,7 +703,7 @@ export function QuestionImportPanel({
   const [mode, setMode] = useState<'bank' | 'bulk' | 'create'>('bank');
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900/40">
       <div className="mb-5 flex flex-wrap gap-2">
         <button
           type="button"
@@ -543,8 +711,8 @@ export function QuestionImportPanel({
           className={cn(
             'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors',
             mode === 'bank'
-              ? 'bg-indigo-50 text-indigo-700'
-              : 'border border-slate-200 text-slate-600 hover:bg-slate-50',
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400'
+              : 'border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800',
           )}
         >
           <Library className="h-[18px] w-[18px]" /> Từ ngân hàng câu hỏi
@@ -555,8 +723,8 @@ export function QuestionImportPanel({
           className={cn(
             'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors',
             mode === 'bulk'
-              ? 'bg-indigo-50 text-indigo-700'
-              : 'border border-slate-200 text-slate-600 hover:bg-slate-50',
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400'
+              : 'border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800',
           )}
         >
           <Upload className="h-[18px] w-[18px]" /> Dán / tải nhiều câu
@@ -567,8 +735,8 @@ export function QuestionImportPanel({
           className={cn(
             'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors',
             mode === 'create'
-              ? 'bg-indigo-50 text-indigo-700'
-              : 'border border-slate-200 text-slate-600 hover:bg-slate-50',
+              ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400'
+              : 'border border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800',
           )}
         >
           <PenLine className="h-[18px] w-[18px]" /> Soạn câu hỏi mới

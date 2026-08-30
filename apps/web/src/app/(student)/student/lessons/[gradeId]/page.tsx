@@ -192,9 +192,9 @@ export default function StudentGradeCurriculumPage() {
                 </div>
                 <div>
                   <div className="text-xs font-bold uppercase tracking-wider text-muted">
-                    Tổng bài học
+                    Tổng nội dung
                   </div>
-                  <div className="text-xl font-black text-ink">{gradeStats.total} bài</div>
+                  <div className="text-xl font-black text-ink">{gradeStats.total} phần</div>
                 </div>
               </div>
             )}
@@ -208,7 +208,7 @@ export default function StudentGradeCurriculumPage() {
           >
             <div className="pointer-events-none absolute -right-6 -top-6 h-40 w-40 rounded-bl-full bg-accent/5" />
             <div className="relative flex items-center gap-4">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-white shadow-md">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-white shadow-md dark:text-bg">
                 <Route className="h-6 w-6" />
               </span>
               <div>
@@ -224,7 +224,7 @@ export default function StudentGradeCurriculumPage() {
                 </p>
                 {continueChapterProgress && continueChapterProgress.total > 0 && (
                   <div className="mt-2 flex max-w-xs items-center gap-3">
-                    <div className="h-1.5 flex-1 rounded-full bg-bg2">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full border border-line bg-bg2">
                       <div
                         className="h-1.5 rounded-full bg-accent"
                         style={{
@@ -312,20 +312,37 @@ export default function StudentGradeCurriculumPage() {
       <aside className="hidden w-80 shrink-0 flex-col gap-5 lg:sticky lg:top-28 lg:flex">
         {currentTab?.kind === 'textbook-set' && gradeStats && gradeStats.total > 0 && (
           <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-card p-6 text-center shadow-sm">
-            <div
-              className="relative flex h-24 w-24 items-center justify-center rounded-full"
-              style={{
-                background: `conic-gradient(var(--accent) ${gradePercent * 3.6}deg, var(--bg2) 0deg)`,
-              }}
-            >
-              <div className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-card">
+            <div className="relative h-24 w-24">
+              {/* SVG stroke ring, not a filled conic-gradient disc — same
+                  technique as the dashboard's "Đang học dở dang" ring, just
+                  with a thicker stroke. The middle stays empty (no fill),
+                  only the % text sits there. */}
+              <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36">
+                <path
+                  className="text-bg2"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                />
+                <path
+                  className="text-accent"
+                  strokeDasharray={`${gradePercent}, 100`}
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
                 <span className="text-xl font-black text-ink">{gradePercent}%</span>
               </div>
             </div>
             <div>
               <p className="text-sm font-bold text-ink">Tiến độ chương trình này</p>
               <p className="text-xs text-muted">
-                Đã hoàn thành {gradeStats.completed}/{gradeStats.total} bài học
+                Đã hoàn thành {gradeStats.completed}/{gradeStats.total} phần
               </p>
             </div>
           </div>
@@ -346,7 +363,7 @@ export default function StudentGradeCurriculumPage() {
                     </span>
                     <span className="font-bold text-muted">{Math.round(d.correctRate)}%</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-bg2">
+                  <div className="h-1.5 overflow-hidden rounded-full border border-line bg-bg2">
                     <div
                       className={cn(
                         'h-1.5 rounded-full',
@@ -441,7 +458,7 @@ export default function StudentGradeCurriculumPage() {
                 <span className="font-medium text-muted">Tổng EXP</span>
                 <span className="font-bold text-accent-ink">{gamification.data.expTotal}</span>
               </div>
-              <div className="h-1.5 rounded-full bg-bg2">
+              <div className="h-1.5 overflow-hidden rounded-full border border-line bg-bg2">
                 <div
                   className="h-1.5 rounded-full bg-gradient-to-r from-accent to-accent2"
                   style={{ width: `${Math.min(100, (gamification.data.expTotal % 500) / 5)}%` }}

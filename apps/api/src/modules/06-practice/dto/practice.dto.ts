@@ -1,4 +1,4 @@
-import { IsBoolean, IsInt, IsNotEmptyObject, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsInt, IsNumber, IsObject, IsOptional, IsString, Min, MinLength } from 'class-validator';
 
 export class CreatePracticeSetDto {
   @IsInt()
@@ -62,6 +62,15 @@ export class UpdatePracticeSetDto {
   @IsInt()
   @Min(1)
   durationMinutes?: number | null;
+
+  // When flipped true (from false/unset), PracticeSetsService seeds every
+  // currently-attached question's `points` with an even split of 10 —
+  // whatever's already there (from a previous custom-points session) is left
+  // alone. When flipped false, points are left in place but simply ignored by
+  // scoring (percent-of-correct takes back over).
+  @IsOptional()
+  @IsBoolean()
+  useCustomPoints?: boolean;
 }
 
 export class AttachQuestionDto {
@@ -74,8 +83,16 @@ export class AttachQuestionDto {
   orderIndex?: number;
 }
 
+export class UpdateQuestionPointsDto {
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  points: number;
+}
+
 export class SubmitAttemptDto {
-  /** Keyed by questionId (string) -> answer shape depends on the question type. */
-  @IsNotEmptyObject()
+  /** Keyed by questionId (string) -> answer shape depends on the question type.
+   * Plain @IsObject, not @IsNotEmptyObject — submitting having answered
+   * nothing at all (score 0) must still be allowed, not rejected. */
+  @IsObject()
   answers: Record<string, unknown>;
 }

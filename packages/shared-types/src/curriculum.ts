@@ -83,6 +83,9 @@ export interface ContinueLearningInfo {
   part: string;
 }
 
+/** `completed`/`total` count PARTS (content blocks + examples + practice
+ * sets) across every lesson in this grade, not whole lessons — see
+ * LessonProgressByParent in statistics.ts for why. */
 export interface GradeProgress {
   gradeId: number;
   completed: number;

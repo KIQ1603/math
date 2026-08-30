@@ -62,6 +62,9 @@ export interface SafeQuestion {
   /** practice_set_questions/assignment_questions/exam_question_pool row id — only present on
    * teacher-facing "manage attached questions" views, used to DELETE .../questions/:linkId. */
   linkId?: number;
+  /** This question's configured point weight within its practice set — only
+   * present (and only ever non-null) when the set's useCustomPoints is on. */
+  points?: number | null;
   content: string;
   options: { options: QuestionOption[] } | GridInOptions | null;
   questionType: { code: QuestionTypeCode; name: string };

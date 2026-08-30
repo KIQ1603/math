@@ -8,6 +8,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { AdminBadge, AdminButton, AdminCard, AdminSelect, PremiumBadge } from '@/components/shared/admin-ui';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useUrlStateFallback } from '@/lib/use-url-state-fallback';
 import { cn } from '@/lib/utils';
 import { dialogCls, LessonEditor, type Tab } from './lesson-editor';
 
@@ -100,6 +101,12 @@ function LessonsForParent({ parent }: { parent: Tab }) {
     onError: (err) => setReorderError(err instanceof ApiError ? err.message : 'Không xóa được bài học'),
     meta: { successMessage: 'Đã xóa bài học' },
   });
+  const bulkStatus = useMutation({
+    mutationFn: (status: 'draft' | 'published') =>
+      apiClient.patch('/lessons/bulk-status', { parentType: parent.kind, parentIds: [parent.id], status }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listKey }),
+    meta: { successMessage: 'Đã cập nhật trạng thái công bố cho cả chương' },
+  });
 
   const serverSorted = [...(lessons.data?.data ?? [])].sort(
     (a, b) => (a.orderIndex ?? Number.MAX_SAFE_INTEGER) - (b.orderIndex ?? Number.MAX_SAFE_INTEGER),
@@ -139,11 +146,39 @@ function LessonsForParent({ parent }: { parent: Tab }) {
 
   return (
     <AdminCard className="p-4">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-slate-800 dark:text-white">{parent.label}</h3>
-        <AdminButton size="sm" variant="outline" onClick={() => setEditing({ isNew: true })}>
-          <Plus className="h-4 w-4" /> Thêm bài học
-        </AdminButton>
+        <div className="flex flex-wrap items-center gap-2">
+          {sorted.length > 0 && (
+            <>
+              <button
+                onClick={() => {
+                  if (confirm(`Công bố tất cả ${sorted.length} bài học trong "${parent.label}"?`)) {
+                    bulkStatus.mutate('published');
+                  }
+                }}
+                disabled={bulkStatus.isPending}
+                className="text-xs font-bold text-emerald-600 hover:underline disabled:opacity-50 dark:text-emerald-400"
+              >
+                Công bố cả chương
+              </button>
+              <button
+                onClick={() => {
+                  if (confirm(`Chuyển tất cả ${sorted.length} bài học trong "${parent.label}" về nháp?`)) {
+                    bulkStatus.mutate('draft');
+                  }
+                }}
+                disabled={bulkStatus.isPending}
+                className="text-xs font-bold text-slate-500 hover:underline disabled:opacity-50 dark:text-slate-400"
+              >
+                Về nháp cả chương
+              </button>
+            </>
+          )}
+          <AdminButton size="sm" variant="outline" onClick={() => setEditing({ isNew: true })}>
+            <Plus className="h-4 w-4" /> Thêm bài học
+          </AdminButton>
+        </div>
       </div>
       {reorderError && <p className="mb-2 text-xs font-medium text-red-600">{reorderError}</p>}
       <div className="flex flex-col gap-2">
@@ -184,6 +219,60 @@ type ProgramTab =
   | { kind: 'textbookSet'; id: number; label: string }
   | { kind: 'topicGroup'; id: number; label: string };
 
+/** Bulk publish/draft across EVERY chapter/topic of the currently selected
+ * chương trình at once — one level up from the per-chapter buttons in
+ * LessonsForParent, for when the whole SGK/chuyên đề is ready (or needs
+ * pulling back) in one shot instead of chương by chương. */
+function BulkPublishProgramButton({
+  parentType,
+  parentIds,
+  programLabel,
+}: {
+  parentType: 'chapter' | 'topic';
+  parentIds: number[];
+  programLabel: string;
+}) {
+  const queryClient = useQueryClient();
+  const bulkStatus = useMutation({
+    mutationFn: (status: 'draft' | 'published') =>
+      apiClient.patch('/lessons/bulk-status', { parentType, parentIds, status }),
+    // Prefix-invalidates every chapter/topic's own lesson-list query at once
+    // (each is keyed ['lessons','by-parent', kind, id]) rather than one.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lessons', 'by-parent'] }),
+    meta: { successMessage: 'Đã cập nhật trạng thái công bố cho cả chương trình' },
+  });
+
+  if (parentIds.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2 dark:border-slate-600 dark:bg-slate-800/50">
+      <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Áp dụng cho cả chương trình:</span>
+      <button
+        onClick={() => {
+          if (confirm(`Công bố toàn bộ bài học trong "${programLabel}" (mọi chương/chủ đề)?`)) {
+            bulkStatus.mutate('published');
+          }
+        }}
+        disabled={bulkStatus.isPending}
+        className="text-xs font-bold text-emerald-600 hover:underline disabled:opacity-50 dark:text-emerald-400"
+      >
+        Công bố toàn bộ chương trình
+      </button>
+      <button
+        onClick={() => {
+          if (confirm(`Chuyển toàn bộ bài học trong "${programLabel}" (mọi chương/chủ đề) về nháp?`)) {
+            bulkStatus.mutate('draft');
+          }
+        }}
+        disabled={bulkStatus.isPending}
+        className="text-xs font-bold text-slate-500 hover:underline disabled:opacity-50 dark:text-slate-400"
+      >
+        Về nháp toàn bộ chương trình
+      </button>
+    </div>
+  );
+}
+
 function LessonsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -192,6 +281,12 @@ function LessonsContent() {
   // lesson's editor and hitting back restores exactly what was picked,
   // instead of resetting to a blank slate — same pattern as
   // student/exams/page.tsx's tab param and admin/catalog's grade/set/chapter.
+  // That alone only survives the browser's Back button though — clicking
+  // away to another admin page and back in via the sidebar nav link (a
+  // plain `/admin/lessons`, no query string) would still lose it, so this
+  // also backstops via sessionStorage.
+  useUrlStateFallback('admin-lessons-selection');
+
   const gradeId = searchParams.get('grade') ? Number(searchParams.get('grade')) : null;
   const programKind = searchParams.get('program');
   const programId = searchParams.get('programId') ? Number(searchParams.get('programId')) : null;
@@ -291,6 +386,13 @@ function LessonsContent() {
 
       {activeProgram?.kind === 'textbookSet' && (
         <div className="flex flex-col gap-4">
+          <BulkPublishProgramButton
+            parentType="chapter"
+            parentIds={(chaptersOfSet.data ?? []).map((c) => c.id)}
+            programLabel={
+              setTabs.find((t) => t.kind === 'textbookSet' && t.id === activeProgram.id)?.label ?? 'chương trình này'
+            }
+          />
           {chaptersOfSet.data
             ?.slice()
             .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
@@ -301,6 +403,13 @@ function LessonsContent() {
       )}
       {activeProgram?.kind === 'topicGroup' && (
         <div className="flex flex-col gap-4">
+          <BulkPublishProgramButton
+            parentType="topic"
+            parentIds={(topicsOfGroup.data ?? []).map((t) => t.id)}
+            programLabel={
+              groupTabs.find((t) => t.kind === 'topicGroup' && t.id === activeProgram.id)?.label ?? 'chương trình này'
+            }
+          />
           {topicsOfGroup.data
             ?.slice()
             .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))

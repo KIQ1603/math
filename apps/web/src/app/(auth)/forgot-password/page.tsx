@@ -100,7 +100,7 @@ export default function ForgotPasswordPage() {
           <p className="mt-1 text-sm text-muted">Bạn có thể đăng nhập lại với mật khẩu mới.</p>
         </div>
         <Link href="/login" className="w-full">
-          <Button className="w-full bg-ink text-white hover:bg-ink/85">Về trang đăng nhập</Button>
+          <Button className="w-full bg-ink text-white hover:bg-ink/85 dark:text-bg">Về trang đăng nhập</Button>
         </Link>
       </AuthCard>
     );
@@ -171,7 +171,7 @@ export default function ForgotPasswordPage() {
           <Button
             type="submit"
             size="lg"
-            className="w-full bg-ink text-white hover:bg-ink/85"
+            className="w-full bg-ink text-white hover:bg-ink/85 dark:text-bg"
             disabled={isSubmitting || mismatch || !newPassword}
           >
             {isSubmitting ? 'Đang cập nhật...' : 'Đặt lại mật khẩu'}
@@ -202,7 +202,7 @@ export default function ForgotPasswordPage() {
           <Button
             type="submit"
             size="lg"
-            className="w-full bg-ink text-white hover:bg-ink/85"
+            className="w-full bg-ink text-white hover:bg-ink/85 dark:text-bg"
             disabled={isSubmitting || digits.some((d) => !d)}
           >
             {isSubmitting ? 'Đang kiểm tra...' : 'Xác nhận mã'}
@@ -262,7 +262,7 @@ export default function ForgotPasswordPage() {
           type="submit"
           size="lg"
           disabled={isSending}
-          className="bg-ink text-white hover:bg-ink/85"
+          className="bg-ink text-white hover:bg-ink/85 dark:text-bg"
         >
           {isSending ? 'Đang gửi...' : 'Gửi mã xác nhận'}
         </Button>

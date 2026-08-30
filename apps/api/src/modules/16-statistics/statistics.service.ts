@@ -2,6 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { paginate, toSkipTake } from '../../common/pagination.util';
 import { PrismaService } from '../../prisma/prisma.service';
+import { requiredLessonParts } from '../04-curriculum/lesson-parts.util';
 import { gradeAnswer } from '../06-practice/grading.util';
 
 interface QuestionOutcome {
@@ -99,44 +100,83 @@ export class StatisticsService {
       .sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
   }
 
+  /** PART-level (video/lý thuyết/PDF/bài luyện tập/ví dụ) completion rollup,
+   * not a binary per-lesson count — a lesson only used to contribute once
+   * EVERY one of its parts was done, so a student who'd finished 5 of 7
+   * parts got 0 credit for that lesson anywhere progress was shown, and
+   * admin adding one more part to an already-finished lesson could swing a
+   * whole chapter's % around. Summing at the part level instead gives smooth,
+   * accurate feedback that actually reflects the work done. `completed`/
+   * `total` on each `byParent` entry (and the overall counts below) are part
+   * counts, not lesson counts. */
   async getLessonProgress(studentId: number) {
-    const [totalPublished, completedRows, totalByParent] = await Promise.all([
-      this.prisma.lesson.count({ where: { tenantId: DEFAULT_TENANT_ID, status: 'published' } }),
-      this.prisma.lessonProgress.findMany({
-        where: { studentId, isCompleted: true },
-        include: { lesson: { select: { parentType: true, parentId: true } } },
-      }),
-      this.prisma.lesson.groupBy({
-        by: ['parentType', 'parentId'],
-        where: { tenantId: DEFAULT_TENANT_ID, status: 'published' },
-        _count: { id: true },
-      }),
-    ]);
+    const lessons = await this.prisma.lesson.findMany({
+      where: { tenantId: DEFAULT_TENANT_ID, status: 'published' },
+      select: {
+        id: true,
+        parentType: true,
+        parentId: true,
+        contentBlocks: { select: { id: true } },
+        examples: { select: { id: true } },
+        practiceSets: { select: { id: true } },
+      },
+    });
 
-    const completedByParent = new Map<string, number>();
-    for (const row of completedRows) {
-      const key = `${row.lesson.parentType}:${row.lesson.parentId}`;
-      completedByParent.set(key, (completedByParent.get(key) ?? 0) + 1);
+    const lessonIds = lessons.map((l) => l.id);
+    const partRows = lessonIds.length
+      ? await this.prisma.lessonPartProgress.findMany({
+          where: { studentId, lessonId: { in: lessonIds } },
+          select: { lessonId: true, part: true },
+        })
+      : [];
+    const completedByLesson = new Map<number, Set<string>>();
+    for (const row of partRows) {
+      const set = completedByLesson.get(row.lessonId) ?? new Set<string>();
+      set.add(row.part);
+      completedByLesson.set(row.lessonId, set);
     }
 
-    const byParent = totalByParent.map((row) => {
-      const key = `${row.parentType}:${row.parentId}`;
-      const completed = completedByParent.get(key) ?? 0;
+    let totalParts = 0;
+    let completedParts = 0;
+    const byParentAgg = new Map<string, { completed: number; total: number }>();
+
+    for (const lesson of lessons) {
+      const required = requiredLessonParts(
+        lesson.contentBlocks.map((b) => b.id),
+        lesson.examples.length > 0,
+        lesson.practiceSets.map((p) => p.id),
+      );
+      // A lesson with nothing to complete can't contribute progress either
+      // way — counting it would permanently cap the max achievable % below 100.
+      if (required.length === 0) continue;
+
+      const completedSet = completedByLesson.get(lesson.id) ?? new Set<string>();
+      const done = required.filter((part) => completedSet.has(part)).length;
+      totalParts += required.length;
+      completedParts += done;
+
+      const key = `${lesson.parentType}:${lesson.parentId}`;
+      const agg = byParentAgg.get(key) ?? { completed: 0, total: 0 };
+      agg.completed += done;
+      agg.total += required.length;
+      byParentAgg.set(key, agg);
+    }
+
+    const byParent = [...byParentAgg.entries()].map(([key, agg]) => {
+      const separatorIndex = key.indexOf(':');
       return {
-        parentType: row.parentType,
-        parentId: row.parentId,
-        completed,
-        total: row._count.id,
-        percent: row._count.id ? Math.round((completed / row._count.id) * 10000) / 100 : 0,
+        parentType: key.slice(0, separatorIndex),
+        parentId: Number(key.slice(separatorIndex + 1)),
+        completed: agg.completed,
+        total: agg.total,
+        percent: agg.total ? Math.round((agg.completed / agg.total) * 10000) / 100 : 0,
       };
     });
 
     return {
-      overallPercent: totalPublished
-        ? Math.round((completedRows.length / totalPublished) * 10000) / 100
-        : 0,
-      completedLessons: completedRows.length,
-      totalLessons: totalPublished,
+      overallPercent: totalParts ? Math.round((completedParts / totalParts) * 10000) / 100 : 0,
+      completedParts,
+      totalParts,
       byParent,
     };
   }

@@ -279,10 +279,20 @@ function AssignedTaskList({ tasks }: { tasks: AssignedTask[] }) {
 function LibraryTab({ exams }: { exams: ExamSummary[] }) {
   const { openExam } = useTakeFlow();
   const [search, setSearch] = useState('');
+  const [gradeId, setGradeId] = useState('');
+
+  const grades = useQuery({
+    queryKey: ['grades'],
+    queryFn: () => apiClient.get<{ id: number; name: string | null }[]>('/grades'),
+  });
+  const gradeNameById = new Map((grades.data ?? []).map((g) => [g.id, g.name]));
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return q ? exams.filter((e) => e.title.toLowerCase().includes(q)) : exams;
-  }, [exams, search]);
+    return exams
+      .filter((e) => !q || e.title.toLowerCase().includes(q))
+      .filter((e) => !gradeId || e.gradeId === Number(gradeId));
+  }, [exams, search, gradeId]);
 
   return (
     <div>
@@ -296,11 +306,23 @@ function LibraryTab({ exams }: { exams: ExamSummary[] }) {
             className="w-full rounded-xl border border-line bg-card py-2.5 pl-10 pr-4 text-sm text-ink outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink md:rounded-lg md:py-2"
           />
         </div>
+        <select
+          value={gradeId}
+          onChange={(e) => setGradeId(e.target.value)}
+          className="rounded-xl border border-line bg-card px-4 py-2.5 text-sm text-ink outline-none transition-all focus:border-ink focus:ring-1 focus:ring-ink md:rounded-lg md:py-2"
+        >
+          <option value="">Tất cả khối lớp</option>
+          {grades.data?.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       {filtered.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
-          {exams.length === 0 ? 'Chưa có đề thi nào trong kho.' : 'Không tìm thấy đề phù hợp.'}
+          {exams.length === 0 ? 'Chưa có đề thi nào trong kho.' : 'Không tìm thấy đề phù hợp với bộ lọc hiện tại.'}
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4">
@@ -311,13 +333,20 @@ function LibraryTab({ exams }: { exams: ExamSummary[] }) {
               onClick={() => openExam(e.id)}
               className="group flex cursor-pointer flex-col rounded-2xl border border-line bg-card p-5 text-left shadow-sm transition-all hover:border-blue-400 hover:shadow-md"
             >
-              <div className="mb-3 flex items-start justify-between">
-                <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase text-blue-700 md:text-xs">
-                  Kho đề chung
-                </span>
+              <div className="mb-3 flex flex-wrap items-start justify-between gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 md:text-xs">
+                    Kho đề chung
+                  </span>
+                  {e.gradeId != null && gradeNameById.get(e.gradeId) && (
+                    <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600 dark:bg-slate-700 dark:text-slate-300 md:text-xs">
+                      {gradeNameById.get(e.gradeId)}
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-center gap-1.5">
                   {e.isPremium && (
-                    <span className="rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700 md:text-xs">
+                    <span className="rounded bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700 dark:bg-amber-500/10 dark:text-amber-400 md:text-xs">
                       Premium
                     </span>
                   )}

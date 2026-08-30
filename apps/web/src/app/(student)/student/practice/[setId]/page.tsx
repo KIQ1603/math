@@ -34,8 +34,22 @@ interface PracticeAttemptRow {
   submittedAt: string;
 }
 
-function PracticeBriefing({ setId, questions }: { setId: number; questions: SafeQuestion[] }) {
+function PracticeBriefing({
+  setId,
+  questions,
+  refetchQuestions,
+}: {
+  setId: number;
+  questions: SafeQuestion[];
+  /** Re-samples the question set from the server right before a fresh
+   * attempt starts — a random (isRandom) set must NOT reuse whatever sample
+   * happened to be cached from the last time this page loaded, or a student
+   * retrying (or leaving and quickly coming back) keeps seeing the exact
+   * same questions until a hard reload clears the cache. */
+  refetchQuestions: () => Promise<unknown>;
+}) {
   const [started, setStarted] = useState(false);
+  const [startingUp, setStartingUp] = useState(false);
 
   const practiceSet = useQuery({
     queryKey: queryKeys.practiceSets.detail(setId),
@@ -57,8 +71,10 @@ function PracticeBriefing({ setId, questions }: { setId: number; questions: Safe
     return (
       <TakingPractice
         setId={setId}
+        lessonId={practiceSet.data?.lessonId ?? null}
         questions={questions}
         durationMinutes={practiceSet.data?.durationMinutes ?? null}
+        refetchQuestions={refetchQuestions}
       />
     );
   }
@@ -139,8 +155,18 @@ function PracticeBriefing({ setId, questions }: { setId: number; questions: Safe
         </div>
 
         <div className="relative z-10 flex flex-col items-center gap-3 pt-2 sm:flex-row">
-          <Button size="lg" onClick={() => setStarted(true)} className="w-full sm:w-auto">
-            Bắt đầu làm bài ngay
+          <Button
+            size="lg"
+            disabled={startingUp}
+            onClick={async () => {
+              setStartingUp(true);
+              await refetchQuestions();
+              setStartingUp(false);
+              setStarted(true);
+            }}
+            className="w-full sm:w-auto"
+          >
+            {startingUp ? 'Đang chuẩn bị đề...' : 'Bắt đầu làm bài ngay'}
           </Button>
         </div>
       </div>
@@ -150,18 +176,23 @@ function PracticeBriefing({ setId, questions }: { setId: number; questions: Safe
 
 function TakingPractice({
   setId,
+  lessonId,
   questions,
   durationMinutes,
+  refetchQuestions,
 }: {
   setId: number;
+  lessonId: number | null;
   questions: SafeQuestion[];
   durationMinutes?: number | null;
+  refetchQuestions: () => Promise<unknown>;
 }) {
   const queryClient = useQueryClient();
   const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [result, setResult] = useState<PracticeAttemptResult | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [restarting, setRestarting] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState<number | null>(
     durationMinutes ? durationMinutes * 60 : null,
   );
@@ -173,6 +204,17 @@ function TakingPractice({
     onSuccess: (data) => {
       setResult(data);
       queryClient.invalidateQueries({ queryKey: queryKeys.gamification() });
+      // Submitting is what auto-completes this lesson's practice-set part
+      // server-side (see markCompletedFromPractice) — and, if it was the
+      // last required part, the whole lesson. Every "tiến độ" surface
+      // derived from that needs a nudge or it just sits stale until reload.
+      if (lessonId !== null) {
+        queryClient.invalidateQueries({ queryKey: ['lessons', lessonId, 'parts', 'progress'] });
+        queryClient.invalidateQueries({ queryKey: ['lessons', lessonId, 'progress'] });
+      }
+      queryClient.invalidateQueries({ queryKey: queryKeys.statistics.me() });
+      queryClient.invalidateQueries({ queryKey: ['lessons', 'grade-progress', 'mine'] });
+      queryClient.invalidateQueries({ queryKey: ['lessons', 'continue'] });
     },
     onError: (err) => setSubmitError(err instanceof ApiError ? err.message : 'Không nộp được bài'),
   });
@@ -213,12 +255,23 @@ function TakingPractice({
         <PracticeAttemptReviewPanel attemptId={result.attempt.id} />
         <Button
           variant="ghost"
-          onClick={() => {
+          disabled={restarting}
+          onClick={async () => {
+            setRestarting(true);
+            // Re-sample from the server before going back in — otherwise a
+            // random (isRandom) set would just replay the exact same cached
+            // question list from the first attempt.
+            await refetchQuestions();
+            setRestarting(false);
+            setSubmitError(null);
             setResult(null);
             setAnswers({});
+            setFlagged(new Set());
+            setSecondsLeft(durationMinutes ? durationMinutes * 60 : null);
+            autoSubmitted.current = false;
           }}
         >
-          <RotateCcw className="h-4 w-4" /> Làm lại
+          <RotateCcw className="h-4 w-4" /> {restarting ? 'Đang chuẩn bị đề...' : 'Làm lại'}
         </Button>
       </div>
     );
@@ -271,7 +324,7 @@ export default function PracticeTakingPage() {
         <p className="text-sm text-muted">Bài luyện tập chưa có câu hỏi.</p>
       )}
       {questions.data && questions.data.length > 0 && (
-        <PracticeBriefing setId={setId} questions={questions.data} />
+        <PracticeBriefing setId={setId} questions={questions.data} refetchQuestions={questions.refetch} />
       )}
     </div>
   );

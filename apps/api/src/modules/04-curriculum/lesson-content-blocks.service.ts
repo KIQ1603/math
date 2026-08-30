@@ -70,7 +70,7 @@ export class LessonContentBlocksService {
   async create(lessonId: number, userId: number, roleCode: string, dto: CreateLessonContentBlockDto) {
     const lesson = await this.lessonsService.findLessonOrThrow(lessonId);
     this.lessonsService.assertOwnerOrAdmin(lesson, userId, roleCode);
-    return this.prisma.lessonContentBlock.create({
+    const block = await this.prisma.lessonContentBlock.create({
       data: {
         tenantId: DEFAULT_TENANT_ID,
         lessonId,
@@ -81,6 +81,10 @@ export class LessonContentBlocksService {
         isPremium: dto.isPremium,
       },
     });
+    // A brand-new block is always a brand-new required part — see
+    // reopenCompletionForNewPart's own doc comment.
+    await this.lessonsService.reopenCompletionForNewPart(lessonId);
+    return block;
   }
 
   async update(id: number, userId: number, roleCode: string, dto: UpdateLessonContentBlockDto) {

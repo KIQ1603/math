@@ -120,7 +120,7 @@ export default function StudentAchievementsPage() {
                   Điều kiện: {CONDITION_LABEL[badge.conditionType]} ≥ {badge.conditionValue}
                 </p>
                 {!earned && progressPct !== null && (
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg2">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full border border-line bg-bg2">
                     <div
                       className="h-full rounded-full bg-accent"
                       style={{ width: `${progressPct}%` }}

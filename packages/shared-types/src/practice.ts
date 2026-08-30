@@ -15,6 +15,10 @@ export interface PracticeSetSummary {
   isRandom: boolean;
   randomQuestionCount: number | null;
   durationMinutes: number | null;
+  /** false (default) = score is just % correct * 10. true = each attached
+   * question's own `points` (see SafeQuestion.points) is used instead, so
+   * questions can be weighted unevenly. */
+  useCustomPoints: boolean;
   /** Computed for the requesting student only — always false for teacher/admin. */
   isLocked: boolean;
   createdAt: string;
@@ -35,6 +39,8 @@ export interface PracticeAttemptResult {
     questionId: number;
     isCorrect: boolean;
     fraction: number;
+    /** This question's configured weight — null unless the set uses custom points. */
+    points: number | null;
     correctAnswer: Record<string, unknown>;
     solution: string;
   }>;
@@ -56,6 +62,9 @@ export interface PracticeAttemptReview {
     startedAt: string | null;
     submittedAt: string | null;
   };
+  /** Whether this set used per-question custom points instead of plain %
+   * correct — decides whether `results[].points` is worth displaying. */
+  useCustomPoints: boolean;
   results: Array<{
     questionId: number;
     content: string;
@@ -65,5 +74,7 @@ export interface PracticeAttemptReview {
     correctAnswer: Record<string, unknown> | null;
     solution: string;
     isCorrect: boolean;
+    /** This question's configured weight — null unless useCustomPoints is true. */
+    points: number | null;
   }>;
 }

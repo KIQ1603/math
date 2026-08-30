@@ -87,7 +87,7 @@ export default function StudentLessonsGradeListPage() {
                 <p className="text-xs text-muted md:text-sm">Nhấn để tiếp tục học ngay.</p>
               </div>
             </div>
-            <span className="relative flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-bold text-white shadow-lg transition-colors group-hover:bg-ink/85 md:w-auto md:px-8 md:py-4">
+            <span className="relative flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3 text-sm font-bold text-white shadow-lg transition-colors group-hover:bg-ink/85 dark:text-bg md:w-auto md:px-8 md:py-4">
               <PlayCircle className="h-5 w-5" /> Tiếp tục học
             </span>
           </Link>
@@ -143,7 +143,7 @@ export default function StudentLessonsGradeListPage() {
                     <span className={status.tone}>{status.text}</span>
                     <span className={status.tone}>{percent}%</span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-bg2">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full border border-line bg-bg2">
                     <div
                       className={cn(
                         'h-1.5 rounded-full transition-all',

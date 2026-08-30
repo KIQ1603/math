@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { EXP_RULES, GamificationService } from '../11-gamification/gamification.service';
 import { MembershipAccessService } from '../09-memberships/membership-access.service';
 import {
+  BulkUpdateLessonStatusDto,
   CreateLessonDto,
   CreateLessonExampleDto,
   UpdateLessonDto,
@@ -131,6 +132,20 @@ export class LessonsService {
     return this.prisma.lesson.update({ where: { id }, data: { status: dto.status } });
   }
 
+  /** Công bố/ẩn hàng loạt mọi bài học thuộc một hoặc nhiều chương/chủ đề
+   * cùng lúc — controller restricts this to admin only, and every
+   * chapter/topic-parented lesson is admin-authored (see LessonsController's
+   * @Post() create), so there's no per-lesson owner check needed here (unlike
+   * the single-lesson updateStatus above, which also has to cover teacher-
+   * owned lessons under other parent types). Returns how many rows changed. */
+  async bulkUpdateStatus(dto: BulkUpdateLessonStatusDto) {
+    const result = await this.prisma.lesson.updateMany({
+      where: { tenantId: DEFAULT_TENANT_ID, parentType: dto.parentType, parentId: { in: dto.parentIds } },
+      data: { status: dto.status },
+    });
+    return { updated: result.count };
+  }
+
   /** Cascades through every child table Lesson has a real FK from (content
    * blocks, examples, progress rows, practice sets + their questions/attempts,
    * ratings, comments) since none of those relations are DB-level ON DELETE
@@ -183,7 +198,29 @@ export class LessonsService {
   async addExample(lessonId: number, userId: number, roleCode: string, dto: CreateLessonExampleDto) {
     const lesson = await this.findLessonOrThrow(lessonId);
     this.assertOwnerOrAdmin(lesson, userId, roleCode);
-    return this.prisma.lessonExample.create({ data: { lessonId, ...dto } });
+    // 'examples' only becomes a required part once the lesson has its FIRST
+    // example (see requiredLessonParts) — so only reopen completion on that
+    // transition, not on every subsequent example added to an already-
+    // required 'examples' bucket (that'd needlessly bump students who already
+    // did it back to "incomplete" just because a 3rd example got added).
+    const hadNoExamplesYet = (await this.prisma.lessonExample.count({ where: { lessonId } })) === 0;
+    const example = await this.prisma.lessonExample.create({ data: { lessonId, ...dto } });
+    if (hadNoExamplesYet) await this.reopenCompletionForNewPart(lessonId);
+    return example;
+  }
+
+  /** Adding a new required part (content block, practice set, or the lesson's
+   * first example) to a lesson some students already finished must reopen it
+   * for them — otherwise "tiến độ chung" stays frozen at "done" forever even
+   * though there's now unfinished new content, and the student marking the
+   * new part complete later has nothing to visibly change (the lesson was
+   * already counted as complete going in). Harmless no-op if nobody had
+   * finished this lesson yet. */
+  async reopenCompletionForNewPart(lessonId: number) {
+    await this.prisma.lessonProgress.updateMany({
+      where: { lessonId, isCompleted: true },
+      data: { isCompleted: false },
+    });
   }
 
   async updateExample(
@@ -376,20 +413,28 @@ export class LessonsService {
     };
   }
 
-  /** Per-grade lesson completion rollup for the "Lộ trình học tập" grade cards —
-   * maps published SGK-chapter lessons → textbook set → grade, then counts
-   * completed-vs-total per grade for this student. */
+  /** Per-grade PART-completion rollup for the "Lộ trình học tập" grade cards —
+   * maps published SGK-chapter lessons → textbook set → grade, then sums
+   * completed-vs-total PARTS (content blocks + examples + practice sets)
+   * across every lesson in the grade, not just whether each lesson is fully
+   * done or not. A binary per-lesson count used to sit here instead, which
+   * meant a student who'd finished 5 of a lesson's 7 parts got 0 credit for
+   * it (and, worse, adding one new part to an already-finished lesson could
+   * make the WHOLE grade's percent jump around) — this reads as "chưa chính
+   * xác" even though each individual number was technically consistent. */
   async getGradeProgress(studentId: number) {
-    const [textbookSets, chapters, publishedLessons, completedRows] = await Promise.all([
+    const [textbookSets, chapters, lessons] = await Promise.all([
       this.prisma.textbookSet.findMany({ select: { id: true, gradeId: true } }),
       this.prisma.chapter.findMany({ select: { id: true, textbookSetId: true } }),
       this.prisma.lesson.findMany({
         where: { tenantId: DEFAULT_TENANT_ID, status: 'published', parentType: 'chapter' },
-        select: { id: true, parentId: true },
-      }),
-      this.prisma.lessonProgress.findMany({
-        where: { studentId, isCompleted: true, lesson: { parentType: 'chapter' } },
-        select: { lesson: { select: { parentId: true } } },
+        select: {
+          id: true,
+          parentId: true,
+          contentBlocks: { select: { id: true } },
+          examples: { select: { id: true } },
+          practiceSets: { select: { id: true } },
+        },
       }),
     ]);
 
@@ -400,16 +445,38 @@ export class LessonsService {
       if (gradeId != null) chapterToGrade.set(c.id, gradeId);
     }
 
-    const totals = new Map<number, number>();
-    for (const l of publishedLessons) {
-      const gradeId = chapterToGrade.get(l.parentId);
-      if (gradeId != null) totals.set(gradeId, (totals.get(gradeId) ?? 0) + 1);
+    const lessonIds = lessons.map((l) => l.id);
+    const partRows = lessonIds.length
+      ? await this.prisma.lessonPartProgress.findMany({
+          where: { studentId, lessonId: { in: lessonIds } },
+          select: { lessonId: true, part: true },
+        })
+      : [];
+    const completedByLesson = new Map<number, Set<string>>();
+    for (const row of partRows) {
+      const set = completedByLesson.get(row.lessonId) ?? new Set<string>();
+      set.add(row.part);
+      completedByLesson.set(row.lessonId, set);
     }
 
+    const totals = new Map<number, number>();
     const completed = new Map<number, number>();
-    for (const row of completedRows) {
-      const gradeId = chapterToGrade.get(row.lesson.parentId);
-      if (gradeId != null) completed.set(gradeId, (completed.get(gradeId) ?? 0) + 1);
+    for (const lesson of lessons) {
+      const gradeId = chapterToGrade.get(lesson.parentId);
+      if (gradeId == null) continue;
+      const required = requiredLessonParts(
+        lesson.contentBlocks.map((b) => b.id),
+        lesson.examples.length > 0,
+        lesson.practiceSets.map((p) => p.id),
+      );
+      // A lesson with nothing to complete can't contribute progress either
+      // way — counting it would permanently cap the max achievable % below 100.
+      if (required.length === 0) continue;
+
+      const completedSet = completedByLesson.get(lesson.id) ?? new Set<string>();
+      const done = required.filter((part) => completedSet.has(part)).length;
+      totals.set(gradeId, (totals.get(gradeId) ?? 0) + required.length);
+      completed.set(gradeId, (completed.get(gradeId) ?? 0) + done);
     }
 
     const gradeIds = new Set([...totals.keys(), ...completed.keys()]);

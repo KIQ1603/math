@@ -111,6 +111,16 @@ export function LessonPartContent({ lessonId, part }: { lessonId: number; part: 
       queryClient.invalidateQueries({ queryKey: ['lessons', lessonId, 'parts', 'progress'] });
       queryClient.invalidateQueries({ queryKey: ['lessons', lessonId, 'progress'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.gamification() });
+      // Completing this part can also complete the WHOLE lesson (when it was
+      // the last required part), which moves every "tiến độ" surface derived
+      // from it — chapter %/grade cards on the lessons pages, dashboard
+      // widgets, and which lesson "Tiếp tục học" points at next. None of
+      // those live-update without this: they're separate queries this
+      // mutation never touched before, so they'd silently go stale until a
+      // reload (or the global 30s staleTime) happened to catch up.
+      queryClient.invalidateQueries({ queryKey: queryKeys.statistics.me() });
+      queryClient.invalidateQueries({ queryKey: ['lessons', 'grade-progress', 'mine'] });
+      queryClient.invalidateQueries({ queryKey: ['lessons', 'continue'] });
     },
   });
 

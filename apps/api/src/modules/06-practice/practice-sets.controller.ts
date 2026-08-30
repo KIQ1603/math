@@ -13,7 +13,13 @@ import {
 } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { AttachQuestionDto, CreatePracticeSetDto, SubmitAttemptDto, UpdatePracticeSetDto } from './dto/practice.dto';
+import {
+  AttachQuestionDto,
+  CreatePracticeSetDto,
+  SubmitAttemptDto,
+  UpdatePracticeSetDto,
+  UpdateQuestionPointsDto,
+} from './dto/practice.dto';
 import { PracticeAttemptsService } from './practice-attempts.service';
 import { PracticeSetsService } from './practice-sets.service';
 
@@ -102,6 +108,28 @@ export class PracticeSetsController {
     @CurrentUser('roleCode') roleCode: string,
   ) {
     await this.practiceSetsService.detachQuestion(id, linkId, userId, roleCode);
+  }
+
+  @Patch(':id/questions/:linkId/points')
+  @Roles('admin')
+  updateQuestionPoints(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('linkId', ParseIntPipe) linkId: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('roleCode') roleCode: string,
+    @Body() dto: UpdateQuestionPointsDto,
+  ) {
+    return this.practiceSetsService.updateQuestionPoints(id, linkId, userId, roleCode, dto);
+  }
+
+  @Post(':id/questions/redistribute')
+  @Roles('admin')
+  redistributePoints(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('roleCode') roleCode: string,
+  ) {
+    return this.practiceSetsService.redistributePoints(id, userId, roleCode);
   }
 
   @Post(':id/attempts')

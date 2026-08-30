@@ -26,6 +26,7 @@ import {
 } from '@/components/shared/admin-ui';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ApiError, apiClient } from '@/lib/api-client';
+import { useUrlStateFallback } from '@/lib/use-url-state-fallback';
 import { cn } from '@/lib/utils';
 
 const cardCls = 'rounded-xl border border-slate-200 dark:border-slate-700';
@@ -97,7 +98,7 @@ function SimpleNamePrompt({
           )}
           {showPremium && (
             <PremiumTriToggle
-              label="Gói mặc định (áp dụng cho bài học bên trong không set riêng)"
+              label="Khoá/Miễn phí — áp dụng cho toàn bộ chương/bài học bên trong (trừ khi cấp cao hơn đã khoá sẵn)"
               value={premium}
               onChange={setPremium}
             />
@@ -148,7 +149,7 @@ function PremiumOnlyDialog({
         </DialogHeader>
         <div className="flex flex-col gap-4">
           <PremiumTriToggle
-            label="Gói mặc định (áp dụng cho bài học bên trong không set riêng)"
+            label="Khoá/Miễn phí — áp dụng cho toàn bộ chương/bài học bên trong (trừ khi cấp cao hơn đã khoá sẵn)"
             value={premium}
             onChange={setPremium}
           />
@@ -1096,6 +1097,10 @@ function ChuyenDeBranch() {
 function CatalogContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Backstops the URL-param persistence below for the "clicked away to another
+  // admin page and back in via the sidebar nav link" case — plain URL params
+  // only survive the browser's own Back button, not a static nav link.
+  useUrlStateFallback('admin-catalog-selection');
   const branch: 'sgk' | 'chuyen_de' = searchParams.get('branch') === 'chuyen_de' ? 'chuyen_de' : 'sgk';
   const setBranch = (next: 'sgk' | 'chuyen_de') => {
     // Switching branch drops the other branch's selection params (grade/

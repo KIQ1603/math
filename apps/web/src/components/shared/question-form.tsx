@@ -87,15 +87,15 @@ function PreviewAnswers({
             className={cn(
               'flex items-center gap-3 rounded-2xl border p-3 transition-all',
               row.correct
-                ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-800'
-                : 'border-slate-200 bg-slate-50',
+                ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400'
+                : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800',
             )}
           >
             <div
               className={cn(
                 'h-5 w-5 shrink-0',
                 selectedType === 'single_choice' ? 'rounded-full' : 'rounded',
-                row.correct ? 'bg-emerald-500' : 'border border-slate-400',
+                row.correct ? 'bg-emerald-500' : 'border border-slate-400 dark:border-slate-500',
               )}
             />
             <div className="font-medium">
@@ -113,7 +113,7 @@ function PreviewAnswers({
         {rows.map((row) => (
           <div
             key={row.id}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-3"
+            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800"
           >
             <div>
               <b>{row.id})</b>{' '}
@@ -124,8 +124,8 @@ function PreviewAnswers({
                 className={cn(
                   'rounded-lg border px-3 py-1 text-xs font-bold',
                   row.correct
-                    ? 'border-emerald-500 bg-white text-emerald-700'
-                    : 'bg-white text-slate-400',
+                    ? 'border-emerald-500 bg-white text-emerald-700 dark:bg-slate-900 dark:text-emerald-400'
+                    : 'bg-white text-slate-400 dark:bg-slate-900',
                 )}
               >
                 Đúng
@@ -133,7 +133,9 @@ function PreviewAnswers({
               <span
                 className={cn(
                   'rounded-lg border px-3 py-1 text-xs font-bold',
-                  !row.correct ? 'border-red-500 bg-white text-red-700' : 'bg-white text-slate-400',
+                  !row.correct
+                    ? 'border-red-500 bg-white text-red-700 dark:bg-slate-900 dark:text-red-400'
+                    : 'bg-white text-slate-400 dark:bg-slate-900',
                 )}
               >
                 Sai
@@ -151,7 +153,7 @@ function PreviewAnswers({
         {(answerText || '     ').split('').map((_, i) => (
           <div
             key={i}
-            className="flex h-14 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-center font-black text-slate-700"
+            className="flex h-14 w-12 items-center justify-center rounded-xl border border-slate-300 bg-slate-50 text-center font-black text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
           >
             {answerText[i] ?? ''}
           </div>
@@ -162,14 +164,14 @@ function PreviewAnswers({
 
   if (selectedType === 'short_answer') {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-500">
+      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
         Học sinh nhập đáp án... (đáp án đúng: {answerText || '—'})
       </div>
     );
   }
 
   return (
-    <div className="min-h-[120px] rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-400">
+    <div className="min-h-[120px] rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-400 dark:border-slate-700 dark:bg-slate-800">
       Học sinh nhập bài tự luận...
     </div>
   );
@@ -674,7 +676,7 @@ export function QuestionForm({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-60"
+            className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700 disabled:opacity-60 dark:shadow-black/30"
           >
             {isSubmitting ? 'Đang lưu...' : 'Lưu câu hỏi'}
           </button>
@@ -690,9 +692,9 @@ export function QuestionForm({
               Xem trước
             </h3>
           </div>
-          <div className="rounded-[32px] border border-slate-200 bg-white p-8 shadow-2xl shadow-slate-200/60">
-            <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-100 pb-5">
-              <div className="text-xl font-black text-slate-800">Câu hỏi</div>
+          <div className="rounded-[32px] border border-slate-200 bg-white p-8 shadow-2xl shadow-slate-200/60 dark:border-slate-700 dark:bg-slate-900/40 dark:shadow-none">
+            <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-slate-100 pb-5 dark:border-slate-700">
+              <div className="text-xl font-black text-slate-800 dark:text-white">Câu hỏi</div>
               {typeBadge && (
                 <span
                   className={cn(
@@ -704,7 +706,7 @@ export function QuestionForm({
                 </span>
               )}
             </div>
-            <div className="preview-box mb-5 whitespace-pre-wrap text-[17px] leading-8 text-slate-800">
+            <div className="preview-box mb-5 whitespace-pre-wrap text-[17px] leading-8 text-slate-800 dark:text-slate-100">
               {content ? (
                 <MathContent text={content} />
               ) : (

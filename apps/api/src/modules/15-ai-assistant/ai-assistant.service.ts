@@ -2,28 +2,14 @@ import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nest
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { PrismaService } from '../../prisma/prisma.service';
 import { MembershipAccessService } from '../09-memberships/membership-access.service';
+import { AiProviderService } from './ai-provider.service';
 import { MessageFeedbackDto, SendAiMessageDto } from './dto/ai-conversation.dto';
-
-const DEFAULT_SYSTEM_PROMPT =
-  'Bạn là trợ lý AI hỗ trợ học Toán cho học sinh Việt Nam. Giải thích rõ ràng, ngắn gọn, theo từng bước. ' +
-  'Dùng LaTeX (bọc trong $...$ hoặc $$...$$) khi viết công thức toán học.';
 
 // Each user gets exactly one ongoing conversation, never a growing list of
 // "tabs" — it auto-resets (old messages dropped) once it's gone quiet for
 // this long, so the assistant always starts fresh rather than accumulating
 // history forever.
 const RESET_AFTER_MS = 24 * 60 * 60 * 1000;
-
-type AiProvider = 'openai' | 'anthropic' | 'openrouter' | 'nvidia';
-// Every provider except Anthropic speaks the exact same OpenAI-style
-// /chat/completions shape — just a different base URL and key.
-const OPENAI_COMPATIBLE_BASE_URLS: Partial<Record<AiProvider, string>> = {
-  openai: 'https://api.openai.com/v1/chat/completions',
-  openrouter: 'https://openrouter.ai/api/v1/chat/completions',
-  nvidia: 'https://integrate.api.nvidia.com/v1/chat/completions',
-};
-// Only the fields actually read here — trimmed down from the full row shape.
-type AiHistoryMessage = { role: string; content: string; imageUrl: string | null };
 
 @Injectable()
 export class AiAssistantService {
@@ -32,6 +18,7 @@ export class AiAssistantService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly membershipAccess: MembershipAccessService,
+    private readonly aiProvider: AiProviderService,
   ) {}
 
   /** Teachers always have access; students need an active Premium membership —
@@ -76,6 +63,7 @@ export class AiAssistantService {
       await this.prisma.aiMessage.deleteMany({ where: { conversationId: { in: staleIds } } });
       await this.prisma.aiConversation.deleteMany({ where: { id: { in: staleIds } } });
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- deliberately dropping `messages` from the returned row
     const { messages: _messages, ...conversation } = latest;
     return conversation;
   }
@@ -128,13 +116,12 @@ export class AiAssistantService {
     return this.prisma.aiMessage.update({ where: { id: messageId }, data: { feedback: dto.feedback } });
   }
 
-  /** Reads the admin-configured active provider + its key/model, plus the
-   * shared system prompt (Cấu hình hệ thống → Trợ lý AI), and calls that
-   * provider with this conversation's history. Falls back to a clear
-   * Vietnamese notice — never throws — so an unconfigured or failing provider
-   * degrades to a message instead of a 500. */
+  /** Reads the admin-configured active provider + its key/model via
+   * AiProviderService, and calls it with this conversation's history. Falls
+   * back to a clear Vietnamese notice — never throws — so an unconfigured or
+   * failing provider degrades to a message instead of a 500. */
   private async generateReply(conversationId: number): Promise<string> {
-    const settings = await this.getAiSettings();
+    const settings = await this.aiProvider.getSettings();
     if (!settings.apiKey || !settings.model) {
       return 'Trợ lý AI chưa được cấu hình đầy đủ (thiếu API key hoặc model). Vui lòng liên hệ quản trị viên (Cấu hình hệ thống → Trợ lý AI).';
     }
@@ -149,141 +136,11 @@ export class AiAssistantService {
     const recentHistory = history.slice(-20);
 
     try {
-      if (settings.provider === 'anthropic') {
-        return await this.callAnthropic(
-          recentHistory,
-          settings.apiKey,
-          settings.model,
-          settings.systemPrompt,
-        );
-      }
-      const baseUrl = OPENAI_COMPATIBLE_BASE_URLS[settings.provider] ?? OPENAI_COMPATIBLE_BASE_URLS.openai!;
-      return await this.callOpenAiCompatible(
-        baseUrl,
-        recentHistory,
-        settings.apiKey,
-        settings.model,
-        settings.systemPrompt,
-      );
+      return await this.aiProvider.complete(settings, recentHistory);
     } catch (err) {
       this.logger.error(`${settings.provider} call failed: ${err instanceof Error ? err.message : err}`);
       return 'Xin lỗi, hiện không thể kết nối tới trợ lý AI. Vui lòng thử lại sau ít phút.';
     }
-  }
-
-  private async getAiSettings() {
-    const rows = await this.prisma.systemSetting.findMany({
-      where: {
-        tenantId: DEFAULT_TENANT_ID,
-        key: {
-          in: [
-            'ai.active_provider',
-            'ai.system_prompt',
-            'ai.openai.api_key',
-            'ai.openai.model',
-            'ai.anthropic.api_key',
-            'ai.anthropic.model',
-            'ai.openrouter.api_key',
-            'ai.openrouter.model',
-            'ai.nvidia.api_key',
-            'ai.nvidia.model',
-          ],
-        },
-      },
-    });
-    const byKey = new Map(rows.map((r) => [r.key, r.value]));
-    const rawProvider = byKey.get('ai.active_provider');
-    const KNOWN_PROVIDERS: AiProvider[] = ['openai', 'anthropic', 'openrouter', 'nvidia'];
-    const provider: AiProvider = KNOWN_PROVIDERS.includes(rawProvider as AiProvider)
-      ? (rawProvider as AiProvider)
-      : 'openai';
-    return {
-      provider,
-      apiKey: byKey.get(`ai.${provider}.api_key`) || null,
-      model: byKey.get(`ai.${provider}.model`) || null,
-      systemPrompt: byKey.get('ai.system_prompt') || DEFAULT_SYSTEM_PROMPT,
-    };
-  }
-
-  /** Shared by OpenAI itself and any OpenAI-compatible gateway (OpenRouter) —
-   * both speak the exact same /chat/completions request/response shape,
-   * just against a different base URL and API key. */
-  private async callOpenAiCompatible(
-    url: string,
-    history: AiHistoryMessage[],
-    apiKey: string,
-    model: string,
-    systemPrompt: string,
-  ): Promise<string> {
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      ...history.map((m) => ({
-        role: m.role,
-        content: m.imageUrl
-          ? [
-              { type: 'text', text: m.content },
-              { type: 'image_url', image_url: { url: m.imageUrl } },
-            ]
-          : m.content,
-      })),
-    ];
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: 1024 }),
-    });
-
-    if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      throw new Error(`${url} ${res.status}: ${body.slice(0, 300)}`);
-    }
-
-    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    return data.choices?.[0]?.message?.content?.trim() || '(Trợ lý AI không trả về nội dung.)';
-  }
-
-  private async callAnthropic(
-    history: AiHistoryMessage[],
-    apiKey: string,
-    model: string,
-    systemPrompt: string,
-  ): Promise<string> {
-    const messages = history.map((m) => ({
-      role: m.role,
-      content: m.imageUrl
-        ? [
-            { type: 'text', text: m.content },
-            { type: 'image', source: { type: 'url', url: m.imageUrl } },
-          ]
-        : m.content,
-    }));
-
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify({ model, system: systemPrompt, messages, max_tokens: 1024 }),
-    });
-
-    if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      throw new Error(`Anthropic API ${res.status}: ${body.slice(0, 300)}`);
-    }
-
-    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const text = (data.content ?? [])
-      .filter((b) => b.type === 'text' && b.text)
-      .map((b) => b.text)
-      .join('\n')
-      .trim();
-    return text || '(Trợ lý AI không trả về nội dung.)';
   }
 
   private async assertAccess(userId: number, roleCode: string) {

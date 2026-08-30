@@ -4,6 +4,7 @@ import {
   IsInt,
   IsISO8601,
   IsNotEmptyObject,
+  IsObject,
   IsOptional,
   IsPositive,
   IsString,
@@ -197,7 +198,10 @@ export class AttachPoolQuestionDto {
 }
 
 export class SubmitExamDto {
-  @IsNotEmptyObject()
+  // Plain @IsObject, not @IsNotEmptyObject — a student who runs out of time
+  // or gives up mid-exam must still be able to submit having answered
+  // nothing at all (score 0), not get blocked by validation.
+  @IsObject()
   answers: Record<string, unknown>;
 }
 

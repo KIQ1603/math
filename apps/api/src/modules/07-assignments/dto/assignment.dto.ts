@@ -3,8 +3,8 @@ import {
   IsIn,
   IsInt,
   IsISO8601,
-  IsNotEmptyObject,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   Min,
@@ -104,7 +104,9 @@ export class AttachAssignmentQuestionDto {
 }
 
 export class SubmitAssignmentDto {
-  @IsNotEmptyObject()
+  // Plain @IsObject, not @IsNotEmptyObject — submitting having answered
+  // nothing at all (score 0) must still be allowed, not rejected.
+  @IsObject()
   answers: Record<string, unknown>;
 }
 

@@ -66,6 +66,7 @@ const FIELDS: Record<
 const AI_PROVIDERS: { value: string; label: string }[] = [
   { value: 'openai', label: 'OpenAI (GPT)' },
   { value: 'anthropic', label: 'Anthropic (Claude)' },
+  { value: 'gemini', label: 'Google Gemini' },
   { value: 'openrouter', label: 'OpenRouter (đa mô hình)' },
   { value: 'nvidia', label: 'NVIDIA NIM (đa mô hình)' },
 ];
@@ -270,6 +271,25 @@ function AiTab({ settingsByKey }: { settingsByKey: Map<string, SystemSetting> })
             fieldKey="ai.anthropic.model"
             label="Model"
             placeholder="VD: claude-... (kiểm tra model hiện có tại console.anthropic.com)"
+            settingsByKey={settingsByKey}
+          />
+        </div>
+      </div>
+
+      <div className="border-t border-slate-200 pt-4 dark:border-slate-700">
+        <p className="mb-3 text-sm font-bold text-slate-800 dark:text-white">Google Gemini</p>
+        <div className="flex flex-col gap-4">
+          <SettingField
+            fieldKey="ai.gemini.api_key"
+            label="API Key"
+            placeholder="Lấy tại aistudio.google.com/apikey"
+            settingsByKey={settingsByKey}
+            type="password"
+          />
+          <SettingField
+            fieldKey="ai.gemini.model"
+            label="Model"
+            placeholder="VD: gemini-2.0-flash (xem danh sách tại ai.google.dev/gemini-api/docs/models)"
             settingsByKey={settingsByKey}
           />
         </div>

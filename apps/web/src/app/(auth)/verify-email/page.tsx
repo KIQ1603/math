@@ -87,7 +87,7 @@ export default function VerifyEmailPage() {
         <Button
           type="submit"
           size="lg"
-          className="w-full bg-ink text-white hover:bg-ink/85"
+          className="w-full bg-ink text-white hover:bg-ink/85 dark:text-bg"
           disabled={isSubmitting || digits.some((d) => !d)}
         >
           {isSubmitting ? 'Đang xác thực...' : 'Xác nhận'}

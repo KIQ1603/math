@@ -20,7 +20,7 @@ export function AnswerPreview({
         ? new Set([correctAnswer?.correctOption as string | undefined].filter(Boolean) as string[])
         : new Set(((correctAnswer?.correctOptions as string[] | undefined) ?? []) as string[]);
     return (
-      <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 text-sm text-slate-600 dark:text-slate-300 md:grid-cols-4">
         {options.map((opt, idx) => {
           const isCorrect = correctSet.has(opt.id);
           return (
@@ -29,8 +29,8 @@ export function AnswerPreview({
               className={cn(
                 'relative rounded border p-2',
                 isCorrect
-                  ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-800'
-                  : 'border-slate-200 bg-slate-50',
+                  ? 'border-emerald-500 bg-emerald-50 font-bold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400'
+                  : 'border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800',
               )}
             >
               {isCorrect && (
@@ -49,13 +49,13 @@ export function AnswerPreview({
   if (typeCode === 'true_false') {
     const correct = (correctAnswer as Record<string, boolean> | null) ?? {};
     return (
-      <div className="space-y-2 text-sm text-slate-600">
+      <div className="space-y-2 text-sm text-slate-600 dark:text-slate-300">
         {options.map((opt, idx) => {
           const value = correct[opt.id];
           return (
             <div
               key={opt.id}
-              className="flex items-center justify-between rounded border border-slate-200 bg-slate-50 p-2"
+              className="flex items-center justify-between rounded border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-800"
             >
               <span>
                 {String.fromCharCode(97 + idx)}) <MathContent text={opt.text} />
@@ -63,7 +63,9 @@ export function AnswerPreview({
               <span
                 className={cn(
                   'rounded px-2 py-0.5 text-xs font-bold',
-                  value ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700',
+                  value
+                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
+                    : 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400',
                 )}
               >
                 {value ? 'Đúng' : 'Sai'}
@@ -78,9 +80,9 @@ export function AnswerPreview({
   if (typeCode === 'grid_in' || typeCode === 'short_answer') {
     const answer = (correctAnswer?.answer as string | undefined) ?? '—';
     return (
-      <div className="flex w-fit items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <span className="text-xs font-bold uppercase text-slate-500">Đáp án chuẩn:</span>
-        <span className="text-base font-black text-indigo-700">{answer}</span>
+      <div className="flex w-fit items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+        <span className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">Đáp án chuẩn:</span>
+        <span className="text-base font-black text-indigo-700 dark:text-indigo-400">{answer}</span>
       </div>
     );
   }

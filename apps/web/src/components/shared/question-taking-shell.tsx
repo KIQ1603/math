@@ -144,7 +144,7 @@ function PaletteButton({
       className={cn(
         'relative flex h-9 w-full items-center justify-center rounded border text-xs font-bold shadow-sm transition-colors md:h-8 xl:h-9',
         answered
-          ? 'border-ink bg-ink text-white'
+          ? 'border-ink bg-ink text-white dark:text-bg'
           : 'border-line bg-card text-muted hover:border-ink hover:text-ink',
       )}
     >
@@ -191,13 +191,13 @@ function SubmitConfirmModal({
           câu. Sau khi nộp sẽ không thể chỉnh sửa câu trả lời.
         </p>
         {unansweredNumbers.length > 0 && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700">
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>Còn chưa làm câu: {unansweredNumbers.join(', ')}</span>
           </div>
         )}
         {errorMessage && (
-          <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600">
+          <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
             {errorMessage}
           </div>
         )}
@@ -209,7 +209,11 @@ function SubmitConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={submitting}
-            className="bg-ink hover:bg-ink/85"
+            className={cn(
+              unansweredNumbers.length === 0
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600'
+                : 'bg-ink text-white hover:bg-ink/85 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600',
+            )}
           >
             {submitting ? 'Đang nộp...' : 'Nộp bài'}
           </Button>
@@ -276,6 +280,19 @@ export function QuestionTakingShell({
   const unansweredNumbers = questions
     .map((q, i) => (answers[q.id] === undefined ? i + 1 : null))
     .filter((n): n is number => n !== null);
+  const allAnswered = questions.length > 0 && answeredCount === questions.length;
+  // "Nộp bài" lights up in emerald once every question is answered, so
+  // there's a clear visual cue the student is actually done — otherwise it
+  // sits in a neutral tone. bg-ink was used here before, but --ink flips to
+  // a near-white color in dark mode, which turned this large button into a
+  // glaring bright block against the dark UI; both states now use their own
+  // fixed colors instead so dark mode stays readable without the glare.
+  const submitButtonCls = cn(
+    'items-center gap-2 rounded-md px-4 py-1.5 text-sm font-medium shadow-sm transition-colors disabled:opacity-60',
+    allAnswered
+      ? 'bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600'
+      : 'bg-ink text-white hover:bg-ink/85 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600',
+  );
 
   return (
     <div className="theme-app fixed inset-0 z-50 flex flex-col overflow-hidden bg-bg2">
@@ -315,7 +332,7 @@ export function QuestionTakingShell({
             type="button"
             onClick={() => setConfirmOpen(true)}
             disabled={submitting}
-            className="hidden items-center gap-2 rounded-md bg-ink px-4 py-1.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-ink/85 disabled:opacity-60 md:flex"
+            className={cn('hidden md:flex', submitButtonCls)}
           >
             <CheckCircle2 className="h-4 w-4" /> {submitting ? 'Đang nộp...' : submitLabel}
           </button>
@@ -506,7 +523,10 @@ export function QuestionTakingShell({
           type="button"
           onClick={() => setConfirmOpen(true)}
           disabled={submitting}
-          className="flex h-12 w-1/3 max-w-[140px] items-center justify-center gap-2 rounded-xl bg-ink text-sm font-bold text-white shadow-md disabled:opacity-60"
+          className={cn(
+            'flex h-12 w-1/3 max-w-[140px] items-center justify-center rounded-xl text-sm font-bold shadow-md',
+            submitButtonCls,
+          )}
         >
           <CheckCircle2 className="h-4 w-4" /> {submitLabel}
         </button>
