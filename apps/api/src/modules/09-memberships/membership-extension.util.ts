@@ -5,22 +5,24 @@ export type MembershipExtensionResult =
   | { mode: 'create'; startAt: Date; endAt: Date };
 
 /**
- * A completed payment either extends the user's current active membership
- * (stacking the new duration on top of its existing endAt, so remaining
- * days aren't lost) or starts a fresh one from `now` if none is active.
+ * `latest` is the user's active membership that ends last, if any. Renewing the
+ * same plan stacks onto it. Buying a different plan creates its own record
+ * queued after it, so remaining days aren't lost and the new plan is recorded
+ * as what was actually bought.
  */
 export function computeMembershipExtension(
-  activeMembership: { id: number; endAt: Date } | null,
-  plan: { durationDays: number },
+  latest: { id: number; planId: number; endAt: Date } | null,
+  plan: { id: number; durationDays: number },
   now: Date,
 ): MembershipExtensionResult {
   const durationMs = plan.durationDays * DAY_MS;
-  if (activeMembership) {
+  if (latest && latest.planId === plan.id) {
     return {
       mode: 'extend',
-      membershipId: activeMembership.id,
-      endAt: new Date(activeMembership.endAt.getTime() + durationMs),
+      membershipId: latest.id,
+      endAt: new Date(latest.endAt.getTime() + durationMs),
     };
   }
-  return { mode: 'create', startAt: now, endAt: new Date(now.getTime() + durationMs) };
+  const startAt = latest ? latest.endAt : now;
+  return { mode: 'create', startAt, endAt: new Date(startAt.getTime() + durationMs) };
 }

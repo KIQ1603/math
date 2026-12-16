@@ -112,8 +112,12 @@ export class ExamsController {
   // gated attempt flow (POST :id/start), never straight from the pool.
   @Get(':id/pool')
   @Roles('teacher', 'admin')
-  listPool(@Param('id', ParseIntPipe) id: number) {
-    return this.examsService.listPool(id);
+  listPool(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('roleCode') roleCode: string,
+  ) {
+    return this.examsService.listPool(id, userId, roleCode);
   }
 
   @Post(':id/pool')

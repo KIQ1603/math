@@ -9,7 +9,7 @@ export class StatisticsController {
 
   @Get('me')
   async getMine(@CurrentUser('userId') userId: number) {
-    return this.bundle(userId);
+    return this.bundle(userId, true);
   }
 
   @Get('students/:id')
@@ -19,7 +19,7 @@ export class StatisticsController {
     @CurrentUser('roleCode') roleCode: string,
   ) {
     await this.statisticsService.assertCanViewStudent(id, userId, roleCode);
-    return this.bundle(id);
+    return this.bundle(id, id === userId);
   }
 
   @Get('classes/:id')
@@ -46,8 +46,14 @@ export class StatisticsController {
   }
 
   @Get('leaderboard')
-  getLeaderboard(@Query('classId') classId?: string) {
-    return this.statisticsService.getLeaderboard(classId ? Number(classId) : undefined);
+  async getLeaderboard(
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('roleCode') roleCode: string,
+    @Query('classId') classId?: string,
+  ) {
+    const id = classId ? Number(classId) : undefined;
+    if (id) await this.statisticsService.assertCanViewClass(id, userId, roleCode);
+    return this.statisticsService.getLeaderboard(id, { revealedOnly: true });
   }
 
   @Get('me/history')
@@ -63,12 +69,14 @@ export class StatisticsController {
     );
   }
 
-  private async bundle(studentId: number) {
+  /** `revealedOnly` = the student is looking at their own numbers, so exam
+   * results the teacher has not published yet must stay out. */
+  private async bundle(studentId: number, revealedOnly: boolean) {
     const [history, scoreOverTime, lessonProgress, strengthsWeaknesses] = await Promise.all([
-      this.statisticsService.getFullHistory(studentId),
-      this.statisticsService.getScoreOverTime(studentId),
+      this.statisticsService.getFullHistory(studentId, revealedOnly),
+      this.statisticsService.getScoreOverTime(studentId, revealedOnly),
       this.statisticsService.getLessonProgress(studentId),
-      this.statisticsService.getStrengthsWeaknesses(studentId),
+      this.statisticsService.getStrengthsWeaknesses(studentId, revealedOnly),
     ]);
     return { history, scoreOverTime, lessonProgress, strengthsWeaknesses };
   }

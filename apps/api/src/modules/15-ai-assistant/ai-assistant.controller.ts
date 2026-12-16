@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AiAssistantService } from './ai-assistant.service';
 import { MessageFeedbackDto, SendAiMessageDto } from './dto/ai-conversation.dto';
@@ -24,6 +25,7 @@ export class AiAssistantController {
     return this.aiAssistantService.listMessages(id, userId);
   }
 
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   @Post('ai/conversations/:id/messages')
   sendMessage(
     @Param('id', ParseIntPipe) id: number,

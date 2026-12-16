@@ -46,7 +46,7 @@ function PracticeBriefing({
    * happened to be cached from the last time this page loaded, or a student
    * retrying (or leaving and quickly coming back) keeps seeing the exact
    * same questions until a hard reload clears the cache. */
-  refetchQuestions: () => Promise<unknown>;
+  refetchQuestions: () => Promise<{ data?: SafeQuestion[] }>;
 }) {
   const [started, setStarted] = useState(false);
   const [startingUp, setStartingUp] = useState(false);
@@ -177,7 +177,7 @@ function PracticeBriefing({
 function TakingPractice({
   setId,
   lessonId,
-  questions,
+  questions: initialQuestions,
   durationMinutes,
   refetchQuestions,
 }: {
@@ -185,9 +185,12 @@ function TakingPractice({
   lessonId: number | null;
   questions: SafeQuestion[];
   durationMinutes?: number | null;
-  refetchQuestions: () => Promise<unknown>;
+  refetchQuestions: () => Promise<{ data?: SafeQuestion[] }>;
 }) {
   const queryClient = useQueryClient();
+  // Frozen for the attempt: a background refetch of a random set returns a
+  // different sample and must not swap questions under the student.
+  const [questions, setQuestions] = useState(initialQuestions);
   const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [result, setResult] = useState<PracticeAttemptResult | null>(null);
@@ -200,7 +203,10 @@ function TakingPractice({
 
   const submitMutation = useMutation({
     mutationFn: () =>
-      apiClient.post<PracticeAttemptResult>(`/practice-sets/${setId}/attempts`, { answers }),
+      apiClient.post<PracticeAttemptResult>(`/practice-sets/${setId}/attempts`, {
+        answers,
+        questionIds: questions.map((q) => q.id),
+      }),
     onSuccess: (data) => {
       setResult(data);
       queryClient.invalidateQueries({ queryKey: queryKeys.gamification() });
@@ -261,7 +267,8 @@ function TakingPractice({
             // Re-sample from the server before going back in — otherwise a
             // random (isRandom) set would just replay the exact same cached
             // question list from the first attempt.
-            await refetchQuestions();
+            const next = await refetchQuestions();
+            if (next.data) setQuestions(next.data);
             setRestarting(false);
             setSubmitError(null);
             setResult(null);

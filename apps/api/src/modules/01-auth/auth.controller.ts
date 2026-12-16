@@ -1,4 +1,5 @@
 import { Body, Controller, HttpCode, HttpStatus, Ip, Post, Headers } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { Public } from '../../common/decorators/public.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthService } from './auth.service';
@@ -17,6 +18,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Post('register')
   register(
     @Body() dto: RegisterDto,
@@ -27,6 +29,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto, @Headers('user-agent') userAgent: string, @Ip() ip: string) {
@@ -34,6 +37,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Post('google')
   @HttpCode(HttpStatus.OK)
   loginWithGoogle(
@@ -64,6 +68,7 @@ export class AuthController {
     await this.authService.logoutAllDevices(userId);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   async changePassword(@CurrentUser('userId') userId: number, @Body() dto: ChangePasswordDto) {
@@ -71,6 +76,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('forgot-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
@@ -78,6 +84,7 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('verify-reset-otp')
   @HttpCode(HttpStatus.NO_CONTENT)
   async verifyResetOtp(@Body() dto: VerifyResetOtpDto) {
@@ -85,18 +92,21 @@ export class AuthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('reset-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   async resetPassword(@Body() dto: ResetPasswordDto) {
     await this.authService.resetPassword(dto);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('send-email-verification-otp')
   @HttpCode(HttpStatus.NO_CONTENT)
   async sendEmailVerificationOtp(@CurrentUser('userId') userId: number) {
     await this.authService.sendEmailVerificationOtp(userId);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('verify-email-otp')
   @HttpCode(HttpStatus.NO_CONTENT)
   async verifyEmailOtp(@CurrentUser('userId') userId: number, @Body() dto: VerifyEmailOtpDto) {

@@ -206,12 +206,11 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="flex flex-col gap-6 md:gap-8">
-      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="academy-welcome flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
         <div>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[.2em] text-accent-ink">Hành trình chinh phục Toán học</p>
           <h1 className="flex items-end gap-2 text-2xl font-black tracking-tight text-ink md:text-3xl">
             Chào {timeOfDayGreeting()}, {user?.fullName ?? user?.email}!
-            {/* eslint-disable-next-line @next/next/no-img-element -- animated GIF; next/image would need unoptimized to keep it moving, plain <img> is simpler here */}
-            <img src="/hi.gif" alt="" className="h-11 w-11 shrink-0 md:h-12 md:w-12" />
           </h1>
           <p className="mt-1 text-muted">Hôm nay là một ngày tuyệt vời để chinh phục Toán học.</p>
         </div>
@@ -245,9 +244,9 @@ export default function StudentDashboardPage() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-card p-4 text-center transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
+                  className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md"
                 >
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-bg2 text-muted">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-bg text-accent-ink">
                     <link.icon className="h-5 w-5" />
                   </span>
                   <span className="text-xs font-bold text-ink">{link.label}</span>

@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @mathverse/api prisma:generate
+      - run: pnpm --filter @mathverse/api exec tsc --noEmit -p tsconfig.build.json
+      - run: pnpm --filter @mathverse/api exec eslint "src/**/*.ts"
+      - run: pnpm --filter @mathverse/api test
+      - run: pnpm --filter @mathverse/web lint
+      - run: pnpm build

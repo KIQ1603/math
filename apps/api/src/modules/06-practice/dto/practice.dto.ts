@@ -1,4 +1,4 @@
-import { IsBoolean, IsInt, IsNumber, IsObject, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import { ArrayUnique, IsArray, IsBoolean, IsInt, IsNumber, IsObject, IsOptional, IsString, Min, MinLength } from 'class-validator';
 
 export class CreatePracticeSetDto {
   @IsInt()
@@ -95,4 +95,12 @@ export class SubmitAttemptDto {
    * nothing at all (score 0) must still be allowed, not rejected. */
   @IsObject()
   answers: Record<string, unknown>;
+
+  /** Every question the student was shown, answered or not. Required for
+   * random-N-of-M sets, where the server otherwise cannot know the sample. */
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsInt({ each: true })
+  questionIds?: number[];
 }

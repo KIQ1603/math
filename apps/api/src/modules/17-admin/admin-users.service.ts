@@ -78,7 +78,12 @@ export class AdminUsersService {
 
   async updateStatus(id: number, dto: UpdateUserStatusDto) {
     await this.findOrThrow(id);
-    return this.prisma.user.update({ where: { id }, data: { isActive: dto.isActive }, select: USER_SELECT });
+    const user = await this.prisma.user.update({ where: { id }, data: { isActive: dto.isActive }, select: USER_SELECT });
+    // Locking must end existing logins too, not just block new ones.
+    if (!dto.isActive) {
+      await this.prisma.session.updateMany({ where: { userId: id, isRevoked: false }, data: { isRevoked: true } });
+    }
+    return user;
   }
 
   async updateRole(id: number, dto: UpdateUserRoleDto) {

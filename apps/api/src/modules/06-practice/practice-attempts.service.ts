@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -8,6 +8,7 @@ import { EXP_RULES, GamificationService } from '../11-gamification/gamification.
 import { MembershipAccessService } from '../09-memberships/membership-access.service';
 import { SubmitAttemptDto } from './dto/practice.dto';
 import { gradeAnswer } from './grading.util';
+import { pickServedQuestions } from './served-questions.util';
 
 @Injectable()
 export class PracticeAttemptsService {
@@ -29,6 +30,7 @@ export class PracticeAttemptsService {
     // endpoint without ever fetching the questions first.
     const lesson = await this.prisma.lesson.findFirst({ where: { id: set.lessonId } });
     if (lesson) {
+      this.lessonsService.assertCanView(lesson, studentId, 'student');
       const { ancestor, grandAncestor } = await this.lessonsService.getPremiumAncestors(lesson);
       const hasPremium = await this.membershipAccess.hasActivePremium(studentId);
       const isLocked =
@@ -48,12 +50,21 @@ export class PracticeAttemptsService {
     });
     if (links.length === 0) throw new NotFoundException('Bài luyện tập chưa có câu hỏi');
 
-    // For a random-N-of-M set, the student was only ever shown/answered a
-    // sampled subset (see listQuestionsSafe) — grade against that subset only,
-    // not every question in the whole attached pool.
-    const answeredIds = new Set(Object.keys(dto.answers).map(Number));
-    const relevantLinks = set.isRandom ? links.filter((l) => answeredIds.has(l.questionId)) : links;
-    if (relevantLinks.length === 0) throw new NotFoundException('Bài luyện tập chưa có câu hỏi');
+    const answeredIds = Object.keys(dto.answers).map(Number);
+    const relevantLinks = pickServedQuestions(
+      links,
+      set.isRandom ? set.randomQuestionCount : null,
+      dto.questionIds,
+      answeredIds,
+    );
+    if (!relevantLinks) {
+      throw new BadRequestException('Bộ câu hỏi nộp lên không khớp với bài luyện tập, hãy tải lại trang');
+    }
+    // Unanswered served questions are stored as null so the review screen can
+    // tell "left blank" apart from "was never shown".
+    const storedAnswers = Object.fromEntries(
+      relevantLinks.map((l) => [String(l.questionId), dto.answers[String(l.questionId)] ?? null]),
+    );
 
     const results = relevantLinks.map(({ question, points }) => {
       const studentAnswer = dto.answers[String(question.id)];
@@ -90,7 +101,7 @@ export class PracticeAttemptsService {
         tenantId: DEFAULT_TENANT_ID,
         studentId,
         practiceSetId,
-        answers: dto.answers as Prisma.InputJsonValue,
+        answers: storedAnswers as Prisma.InputJsonValue,
         score,
         totalQuestions,
         correctCount,
@@ -118,8 +129,9 @@ export class PracticeAttemptsService {
       where: { id, tenantId: DEFAULT_TENANT_ID },
     });
     if (!attempt) throw new NotFoundException('Không tìm thấy lượt làm bài');
-    if (roleCode !== 'teacher' && roleCode !== 'admin' && attempt.studentId !== userId) {
-      throw new ForbiddenException();
+    if (roleCode !== 'admin' && attempt.studentId !== userId) {
+      const ownStudents = roleCode === 'teacher' ? await this.ownStudentIds(userId) : [];
+      if (!ownStudents.includes(attempt.studentId)) throw new ForbiddenException();
     }
     return attempt;
   }
@@ -139,8 +151,14 @@ export class PracticeAttemptsService {
     });
     const answers = (attempt.answers ?? {}) as Record<string, unknown>;
 
-    const results = links.map(({ question: q, points }) => {
-      const studentAnswer = answers[String(q.id)];
+    // A random set only reviews what this attempt was actually given.
+    const served =
+      attempt.totalQuestions !== null && attempt.totalQuestions < links.length
+        ? links.filter((l) => String(l.questionId) in answers)
+        : links;
+
+    const results = served.map(({ question: q, points }) => {
+      const studentAnswer = answers[String(q.id)] ?? undefined;
       const fraction = gradeAnswer(q.questionType.code, q.correctAnswer, studentAnswer);
       return {
         questionId: q.id,
@@ -167,11 +185,24 @@ export class PracticeAttemptsService {
     });
   }
 
-  async listForSet(practiceSetId: number) {
+  async listForSet(practiceSetId: number, userId: number, roleCode: string) {
     return this.prisma.practiceAttempt.findMany({
-      where: { tenantId: DEFAULT_TENANT_ID, practiceSetId },
+      where: {
+        tenantId: DEFAULT_TENANT_ID,
+        practiceSetId,
+        ...(roleCode === 'admin' ? {} : { studentId: { in: await this.ownStudentIds(userId) } }),
+      },
       include: { student: { select: { id: true, fullName: true, email: true } } },
       orderBy: { submittedAt: 'desc' },
     });
+  }
+
+  /** Approved members of any class this teacher runs. */
+  private async ownStudentIds(teacherId: number): Promise<number[]> {
+    const members = await this.prisma.classMember.findMany({
+      where: { status: 'approved', class: { teacherId, deletedAt: null } },
+      select: { studentId: true },
+    });
+    return members.map((m) => m.studentId);
   }
 }

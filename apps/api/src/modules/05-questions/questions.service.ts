@@ -53,6 +53,11 @@ export class QuestionsService {
       await this.prisma.questionBookmark.delete({ where: { id: existing.id } });
       return { bookmarked: false };
     }
+    // Bookmarking returns the question's content, so only allow questions the
+    // student has actually been given somewhere.
+    if (!(await this.wasServedTo(studentId, questionId))) {
+      throw new NotFoundException('Không tìm thấy câu hỏi');
+    }
     await this.prisma.questionBookmark.create({
       data: { tenantId: DEFAULT_TENANT_ID, studentId, questionId },
     });
@@ -65,7 +70,92 @@ export class QuestionsService {
       orderBy: { id: 'desc' },
       include: { question: { select: BOOKMARK_SELECT } },
     });
-    return bookmarks.map((b) => ({ ...b.question, bookmarkedAt: b.createdAt }));
+    const revealed = await this.revealedSolutionIds(studentId);
+    return bookmarks.map((b) => ({
+      ...b.question,
+      solution: revealed.has(b.question.id) ? b.question.solution : null,
+      bookmarkedAt: b.createdAt,
+    }));
+  }
+
+  private async wasServedTo(studentId: number, questionId: number): Promise<boolean> {
+    const myClasses = { members: { some: { studentId, status: 'approved' } } };
+    const [practice, assignment, examCodes] = await Promise.all([
+      this.prisma.practiceSetQuestion.findFirst({
+        where: { questionId, practiceSet: { lesson: { status: 'published' } } },
+        select: { id: true },
+      }),
+      this.prisma.assignmentQuestion.findFirst({
+        where: { questionId, assignment: { status: { in: ['published', 'closed'] }, class: myClasses } },
+        select: { id: true },
+      }),
+      this.prisma.examCode.findMany({ where: { studentId }, select: { questionOrder: true } }),
+    ]);
+    return (
+      !!practice ||
+      !!assignment ||
+      examCodes.some((c) => (c.questionOrder as number[]).includes(questionId))
+    );
+  }
+
+  /** Questions whose solution this student has already been shown by the
+   * normal review screens. Anything in an exam still being taken is withheld. */
+  private async revealedSolutionIds(studentId: number): Promise<Set<number>> {
+    const [attempts, assignmentSubs, examSubs] = await Promise.all([
+      this.prisma.practiceAttempt.findMany({
+        where: { studentId },
+        select: { answers: true, totalQuestions: true, practiceSetId: true },
+      }),
+      this.prisma.assignmentSubmission.findMany({
+        where: { studentId, assignment: { showSolution: true } },
+        select: { assignmentId: true },
+      }),
+      this.prisma.examSubmission.findMany({
+        where: { studentId },
+        select: {
+          status: true,
+          examCodeId: true,
+          exam: { select: { showSolution: true, showResultImmediately: true } },
+        },
+      }),
+    ]);
+
+    const [setLinks, assignmentLinks, codes] = await Promise.all([
+      this.prisma.practiceSetQuestion.findMany({
+        where: { practiceSetId: { in: attempts.map((a) => a.practiceSetId) } },
+        select: { practiceSetId: true, questionId: true },
+      }),
+      this.prisma.assignmentQuestion.findMany({
+        where: { assignmentId: { in: assignmentSubs.map((a) => a.assignmentId) } },
+        select: { questionId: true },
+      }),
+      this.prisma.examCode.findMany({
+        where: { studentId },
+        select: { id: true, questionOrder: true },
+      }),
+    ]);
+
+    const revealed = new Set<number>(assignmentLinks.map((l) => l.questionId));
+    for (const attempt of attempts) {
+      const links = setLinks.filter((l) => l.practiceSetId === attempt.practiceSetId);
+      const answers = (attempt.answers ?? {}) as Record<string, unknown>;
+      const isSample = attempt.totalQuestions !== null && attempt.totalQuestions < links.length;
+      for (const l of links) {
+        if (!isSample || String(l.questionId) in answers) revealed.add(l.questionId);
+      }
+    }
+
+    const questionsOf = new Map(codes.map((c) => [c.id, c.questionOrder as number[]]));
+    const idsOf = (codeId: number | null) => questionsOf.get(codeId ?? -1) ?? [];
+    for (const sub of examSubs) {
+      if (sub.status !== 'in_progress' && sub.exam.showSolution && sub.exam.showResultImmediately) {
+        idsOf(sub.examCodeId).forEach((id) => revealed.add(id));
+      }
+    }
+    for (const sub of examSubs) {
+      if (sub.status === 'in_progress') idsOf(sub.examCodeId).forEach((id) => revealed.delete(id));
+    }
+    return revealed;
   }
 
   async create(userId: number, roleCode: string, dto: CreateQuestionDto) {

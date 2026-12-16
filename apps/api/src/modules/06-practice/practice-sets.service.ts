@@ -132,6 +132,8 @@ export class PracticeSetsService {
   /** `isLocked` is only ever computed for a requesting student — teachers/admin
    * previewing (or a set's own creator) always see it as unlocked. */
   async listByLesson(lessonId: number, userId: number, roleCode: string) {
+    const lesson = await this.findLessonOrThrow(lessonId);
+    this.lessonsService.assertCanView(lesson, userId, roleCode);
     const sets = await this.prisma.practiceSet.findMany({
       where: { tenantId: DEFAULT_TENANT_ID, lessonId },
       orderBy: { orderIndex: 'asc' },
@@ -140,7 +142,6 @@ export class PracticeSetsService {
       return sets.map((s) => ({ ...s, isLocked: false }));
     }
 
-    const lesson = await this.findLessonOrThrow(lessonId);
     const { ancestor, grandAncestor } = await this.lessonsService.getPremiumAncestors(lesson);
     const hasPremium = await this.membershipAccess.hasActivePremium(userId);
     return sets.map((s) => ({
@@ -213,6 +214,7 @@ export class PracticeSetsService {
 
     if (roleCode === 'student') {
       const lesson = await this.findLessonOrThrow(set.lessonId);
+      this.lessonsService.assertCanView(lesson, userId, roleCode);
       const { ancestor, grandAncestor } = await this.lessonsService.getPremiumAncestors(lesson);
       const hasPremium = await this.membershipAccess.hasActivePremium(userId);
       const isLocked =

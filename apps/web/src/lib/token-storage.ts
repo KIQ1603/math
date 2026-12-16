@@ -22,13 +22,14 @@ export function getRefreshToken(): string | null {
 }
 
 /**
- * `remember` decides where the session lives: localStorage survives closing
+ * Omit `remember` when rotating tokens of an existing session: it then stays
+ * where it already is. At login, `remember` decides where the session lives: localStorage survives closing
  * the browser ("Ghi nhớ đăng nhập"), sessionStorage clears with the tab —
  * the actual behavior behind that checkbox, not just its label.
  */
 export function storeTokens(
   tokens: Pick<AuthTokens, 'accessToken' | 'refreshToken' | 'user'>,
-  remember = true,
+  remember = !sessionStorage.getItem(REFRESH_KEY),
 ): void {
   const store = remember ? localStorage : sessionStorage;
   const other = remember ? sessionStorage : localStorage;

@@ -16,6 +16,8 @@ import { QuestionTakingShell } from '@/components/shared/question-taking-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiClient } from '@/lib/api-client';
+import { useAuth } from '@/lib/auth-context';
+import { clearDraft, useDeadline, useDraft } from '@/lib/use-draft';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 
@@ -30,23 +32,32 @@ function TakingAssignment({
   assignmentId,
   title,
   dueDate,
+  durationMinutes,
+  attemptNumber,
   questions,
   onSubmitted,
 }: {
   assignmentId: number;
   title: string;
   dueDate: string | null;
+  durationMinutes: number | null;
+  attemptNumber: number;
   questions: SafeQuestion[];
   onSubmitted: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
+  const { user } = useAuth();
+  const draftKey = `mv:draft:assignment:${user?.id}:${assignmentId}:${attemptNumber}`;
+  const [answers, setAnswers] = useDraft<Record<number, AnswerValue>>(draftKey, () => ({}));
+  // Kept with the draft so leaving and coming back doesn't restart the clock.
+  const [startedAt] = useDraft(`${draftKey}:startedAt`, () => Date.now());
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const submitMutation = useMutation({
     mutationFn: () => apiClient.post(`/assignments/${assignmentId}/submissions`, { answers }),
     onSuccess: async () => {
+      clearDraft(draftKey, `${draftKey}:startedAt`);
       await queryClient.invalidateQueries({
         queryKey: ['assignments', assignmentId, 'submissions', 'mine'],
       });
@@ -54,6 +65,11 @@ function TakingAssignment({
     },
     onError: (err) => setSubmitError(err instanceof ApiError ? err.message : 'Không nộp được bài'),
   });
+
+  const countdown = useDeadline(
+    durationMinutes ? startedAt + durationMinutes * 60_000 : null,
+    () => submitMutation.mutate(),
+  );
 
   function toggleFlag(questionId: number) {
     setFlagged((prev) => {
@@ -81,6 +97,8 @@ function TakingAssignment({
       }}
       submitting={submitMutation.isPending}
       submitError={submitError}
+      timerLabel={countdown.label}
+      timerDanger={countdown.seconds !== null && countdown.seconds <= 60}
     />
   );
 }
@@ -141,6 +159,8 @@ function AssignmentBriefing({
         assignmentId={assignment.id}
         title={assignment.title}
         dueDate={assignment.dueDate}
+        durationMinutes={assignment.durationMinutes ?? null}
+        attemptNumber={attemptsUsed + 1}
         questions={questions}
         onSubmitted={onSubmitted}
       />

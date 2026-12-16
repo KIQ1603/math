@@ -16,12 +16,13 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailOtpDto } from './dto/verify-email-otp.dto';
 import { VerifyResetOtpDto } from './dto/verify-reset-otp.dto';
 import { LoginThrottleService } from './login-throttle.service';
-import { generateOtpCode } from './otp.util';
+import { generateOtpCode, OtpPurpose } from './otp.util';
 
 const BCRYPT_ROUNDS = 12;
 const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const OTP_TTL_MS = 10 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 const GENERIC_LOGIN_ERROR = 'Email hoặc mật khẩu không đúng';
 
 export interface AuthTokens {
@@ -82,7 +83,7 @@ export class AuthService {
   }
 
   async login(dto: LoginDto, deviceInfo?: string, ipAddress?: string): Promise<AuthTokens> {
-    if (await this.loginThrottle.isLocked(DEFAULT_TENANT_ID, dto.email)) {
+    if (await this.loginThrottle.isLocked(DEFAULT_TENANT_ID, dto.email, ipAddress)) {
       throw new UnauthorizedException(
         'Tài khoản tạm khóa do đăng nhập sai quá 5 lần, thử lại sau 15 phút',
       );
@@ -94,17 +95,17 @@ export class AuthService {
     });
 
     if (!user || !user.isActive) {
-      await this.loginThrottle.registerFailure(DEFAULT_TENANT_ID, dto.email);
+      await this.loginThrottle.registerFailure(DEFAULT_TENANT_ID, dto.email, ipAddress);
       throw new UnauthorizedException(GENERIC_LOGIN_ERROR);
     }
 
     const passwordMatches = await bcrypt.compare(dto.password, user.passwordHash);
     if (!passwordMatches) {
-      await this.loginThrottle.registerFailure(DEFAULT_TENANT_ID, dto.email);
+      await this.loginThrottle.registerFailure(DEFAULT_TENANT_ID, dto.email, ipAddress);
       throw new UnauthorizedException(GENERIC_LOGIN_ERROR);
     }
 
-    await this.loginThrottle.reset(DEFAULT_TENANT_ID, dto.email);
+    await this.loginThrottle.reset(DEFAULT_TENANT_ID, dto.email, ipAddress);
     await this.prisma.user.update({
       where: { id: user.id },
       data: { lastActiveAt: new Date() },
@@ -131,6 +132,7 @@ export class AuthService {
     if (
       !session ||
       session.isRevoked ||
+      !session.user.isActive ||
       session.expiresAt < new Date() ||
       !(await bcrypt.compare(secret, session.refreshTokenHash))
     ) {
@@ -189,6 +191,25 @@ export class AuthService {
 
     if (user && !user.isActive) {
       throw new UnauthorizedException('Tài khoản đã bị khóa');
+    }
+
+    // The password-registration flow never proved this address belongs to
+    // whoever chose the password, but Google just did prove it belongs to the
+    // person signing in now. Drop the unproven password and every session
+    // opened with it, otherwise someone who pre-registered a victim's email
+    // would keep access to the account the victim is about to use.
+    if (user && !user.emailVerified) {
+      const unusablePassword = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), BCRYPT_ROUNDS);
+      await this.prisma.$transaction([
+        this.prisma.user.update({
+          where: { id: user.id },
+          data: { passwordHash: unusablePassword, emailVerified: true },
+        }),
+        this.prisma.session.updateMany({
+          where: { userId: user.id, isRevoked: false },
+          data: { isRevoked: true },
+        }),
+      ]);
     }
 
     if (!user) {
@@ -268,6 +289,10 @@ export class AuthService {
       where: { tenantId_email: { tenantId: DEFAULT_TENANT_ID, email: dto.email } },
     });
     if (!user) {
+      return;
+    }
+    // Silent, like the unknown-email case — the previous code is still valid.
+    if (await this.hasRecentOtp(user.id, 'password_reset')) {
       return;
     }
 
@@ -356,6 +381,9 @@ export class AuthService {
     if (user.emailVerified) {
       throw new BadRequestException('Email đã được xác thực');
     }
+    if (await this.hasRecentOtp(userId, 'email_verification')) {
+      throw new BadRequestException('Vui lòng đợi 1 phút trước khi yêu cầu mã mới');
+    }
 
     // Invalidate any still-open code for this purpose before minting a new one —
     // keeps at most one active OTP per (user, purpose) instead of accumulating rows.
@@ -405,6 +433,19 @@ export class AuthService {
       this.prisma.userOtp.update({ where: { id: otp.id }, data: { used: true } }),
       this.prisma.user.update({ where: { id: userId }, data: { emailVerified: true } }),
     ]);
+  }
+
+  private async hasRecentOtp(userId: number, purpose: OtpPurpose): Promise<boolean> {
+    const recent = await this.prisma.userOtp.findFirst({
+      where: {
+        userId,
+        purpose,
+        used: false,
+        createdAt: { gt: new Date(Date.now() - OTP_RESEND_COOLDOWN_MS) },
+      },
+      select: { id: true },
+    });
+    return recent !== null;
   }
 
   private async issueTokens(

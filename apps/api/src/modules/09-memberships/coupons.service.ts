@@ -26,7 +26,14 @@ export class CouponsService {
     });
   }
 
+  private assertValidDiscount(type: string, value: number) {
+    if (type === 'percent' && value > 100) {
+      throw new BadRequestException('Mã giảm theo phần trăm không được vượt quá 100%');
+    }
+  }
+
   create(dto: CreateCouponDto) {
+    this.assertValidDiscount(dto.discountType, dto.discountValue);
     return this.prisma.coupon.create({
       data: {
         tenantId: DEFAULT_TENANT_ID,
@@ -45,6 +52,10 @@ export class CouponsService {
   async update(id: number, dto: UpdateCouponDto) {
     const coupon = await this.prisma.coupon.findFirst({ where: { id, tenantId: DEFAULT_TENANT_ID } });
     if (!coupon) throw new NotFoundException('Không tìm thấy mã giảm giá');
+    this.assertValidDiscount(
+      dto.discountType ?? coupon.discountType,
+      dto.discountValue ?? Number(coupon.discountValue),
+    );
     // used_count is never accepted from the client — only incremented by the
     // (not-yet-built) checkout redemption flow after a successful payment.
     return this.prisma.coupon.update({
@@ -94,16 +105,9 @@ export class CouponsService {
 
     const discountAmount =
       coupon.discountType === 'percent'
-        ? Math.round((price * Number(coupon.discountValue)) / 100)
+        ? Math.min(Math.round((price * Number(coupon.discountValue)) / 100), price)
         : Math.min(Number(coupon.discountValue), price);
 
     return { coupon, discountAmount, finalAmount: Math.max(0, price - discountAmount) };
-  }
-
-  /** Only ever called after a payment actually completes (PaymentsService.
-   * completePayment) — never at checkout time, so an abandoned/pending
-   * payment never burns a limited-use coupon. */
-  async incrementUsage(id: number) {
-    await this.prisma.coupon.update({ where: { id }, data: { usedCount: { increment: 1 } } });
   }
 }

@@ -23,6 +23,8 @@ export class LessonContentBlocksService {
    * menu can still show it, just marked locked) but its `content` is nulled out
    * so the real URL/text never reaches a client without access. */
   async listByLesson(lessonId: number, userId: number, roleCode: string) {
+    const lesson = await this.lessonsService.findLessonOrThrow(lessonId);
+    this.lessonsService.assertCanView(lesson, userId, roleCode);
     const blocks = await this.prisma.lessonContentBlock.findMany({
       where: { tenantId: DEFAULT_TENANT_ID, lessonId },
       orderBy: { orderIndex: 'asc' },
@@ -32,7 +34,6 @@ export class LessonContentBlocksService {
       return blocks.map((b) => ({ ...b, locked: false }));
     }
 
-    const lesson = await this.lessonsService.findLessonOrThrow(lessonId);
     const { ancestor, grandAncestor } = await this.lessonsService.getPremiumAncestors(lesson);
     const hasPremium = await this.membershipAccess.hasActivePremium(userId);
 
@@ -56,9 +57,10 @@ export class LessonContentBlocksService {
    * block's real content is never sent, matching listByLesson's guarantee. */
   async findOneGated(id: number, userId: number, roleCode: string) {
     const block = await this.findOne(id);
+    const lesson = await this.lessonsService.findLessonOrThrow(block.lessonId);
+    this.lessonsService.assertCanView(lesson, userId, roleCode);
     if (roleCode !== 'student') return { ...block, locked: false };
 
-    const lesson = await this.lessonsService.findLessonOrThrow(block.lessonId);
     const { ancestor, grandAncestor } = await this.lessonsService.getPremiumAncestors(lesson);
     const hasPremium = await this.membershipAccess.hasActivePremium(userId);
     const locked =

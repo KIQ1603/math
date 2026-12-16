@@ -11,6 +11,7 @@ import { QuestionTakingShell } from '@/components/shared/question-taking-shell';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiClient } from '@/lib/api-client';
+import { clearDraft, useDeadline, useDraft } from '@/lib/use-draft';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 
@@ -22,24 +23,6 @@ interface StartResponse {
 
 function scoreOf(s: ExamSubmissionSummary): number | null {
   return s.score === null ? null : Number(s.score);
-}
-
-function useCountdown(deadline: string | null) {
-  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
-  useEffect(() => {
-    if (!deadline) return;
-    const tick = () =>
-      setRemainingSeconds(
-        Math.max(0, Math.floor((new Date(deadline).getTime() - Date.now()) / 1000)),
-      );
-    tick();
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
-  }, [deadline]);
-  if (remainingSeconds === null) return { label: null, seconds: null };
-  const m = Math.floor(remainingSeconds / 60);
-  const s = remainingSeconds % 60;
-  return { label: `${m}:${String(s).padStart(2, '0')}`, seconds: remainingSeconds };
 }
 
 function TakingExam({
@@ -58,19 +41,22 @@ function TakingExam({
   onSubmitted: () => void;
 }) {
   const queryClient = useQueryClient();
-  const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
+  const draftKey = `mv:draft:exam:${submissionId}`;
+  const [answers, setAnswers] = useDraft<Record<number, AnswerValue>>(draftKey, () => ({}));
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const countdown = useCountdown(deadline);
 
   const submitMutation = useMutation({
     mutationFn: () => apiClient.post(`/exam-submissions/${submissionId}/submit`, { answers }),
     onSuccess: async () => {
+      clearDraft(draftKey);
       await queryClient.invalidateQueries({ queryKey: ['exams', examId, 'submissions', 'mine'] });
       onSubmitted();
     },
     onError: (err) => setSubmitError(err instanceof ApiError ? err.message : 'Không nộp được bài'),
   });
+
+  const countdown = useDeadline(deadline, () => submitMutation.mutate());
 
   function toggleFlag(questionId: number) {
     setFlagged((prev) => {

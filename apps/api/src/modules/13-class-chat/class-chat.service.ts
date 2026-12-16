@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { DEFAULT_TENANT_ID } from '../../common/constants/tenant.constant';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -34,8 +34,13 @@ export class ClassChatService {
 
   async sendMessage(classId: number, senderId: number, roleCode: string, content: string) {
     await this.assertMember(classId, senderId, roleCode);
+    // Arrives over the websocket, so no ValidationPipe has looked at it.
+    const text = typeof content === 'string' ? content.trim() : '';
+    if (!text || text.length > 2000) {
+      throw new BadRequestException('Tin nhắn phải từ 1 đến 2000 ký tự');
+    }
     return this.prisma.classMessage.create({
-      data: { tenantId: DEFAULT_TENANT_ID, classId, senderId, content },
+      data: { tenantId: DEFAULT_TENANT_ID, classId, senderId, content: text },
       include: { sender: { select: { id: true, fullName: true, avatarUrl: true } } },
     });
   }

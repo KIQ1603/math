@@ -543,7 +543,7 @@ export class LessonsService {
     }
   }
 
-  private assertCanView(lesson: { status: string; createdBy: number }, userId: number, roleCode: string) {
+  assertCanView(lesson: { status: string; createdBy: number }, userId: number, roleCode: string) {
     if (lesson.status === 'published') return;
     if (roleCode === 'admin' || lesson.createdBy === userId) return;
     throw new NotFoundException('Không tìm thấy bài học');

@@ -150,7 +150,11 @@ export class PracticeSetsController {
 
   @Get(':id/attempts')
   @Roles('teacher', 'admin')
-  listAttemptsForSet(@Param('id', ParseIntPipe) id: number) {
-    return this.practiceAttemptsService.listForSet(id);
+  listAttemptsForSet(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('roleCode') roleCode: string,
+  ) {
+    return this.practiceAttemptsService.listForSet(id, userId, roleCode);
   }
 }

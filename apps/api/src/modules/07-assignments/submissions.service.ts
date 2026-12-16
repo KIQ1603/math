@@ -119,6 +119,9 @@ export class SubmissionsService {
 
     const autoScore = submission.autoScore ? Number(submission.autoScore) : 0;
     const finalScore = Math.round((autoScore + dto.manualScore) * 100) / 100;
+    if (finalScore > 10) {
+      throw new BadRequestException(`Điểm chấm tay tối đa là ${Math.round((10 - autoScore) * 100) / 100}`);
+    }
 
     const graded = await this.prisma.assignmentSubmission.update({
       where: { id: submissionId },
@@ -192,7 +195,7 @@ export class SubmissionsService {
         options: q.options,
         questionType: { code: q.questionType.code, name: q.questionType.name },
         studentAnswer,
-        correctAnswer: q.correctAnswer,
+        correctAnswer: revealSolution ? q.correctAnswer : null,
         solution: revealSolution ? q.solution : null,
         isEssay,
         isCorrect: isEssay ? null : fraction! >= 1,

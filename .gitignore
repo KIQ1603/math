@@ -11,3 +11,9 @@ coverage/
 .env.*.local
 .DS_Store
 apps/api/generated/
+*.tsbuildinfo
+
+# Secrets and local credentials — never commit
+*.pem
+*.key
+account.md

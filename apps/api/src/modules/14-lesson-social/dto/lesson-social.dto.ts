@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsString, Max, Min, MinLength } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, Min, MinLength, MaxLength } from 'class-validator';
 
 export class RateLessonDto {
   @IsInt()
@@ -10,6 +10,7 @@ export class RateLessonDto {
 export class CreateCommentDto {
   @IsString()
   @MinLength(1)
+  @MaxLength(2000)
   content: string;
 
   @IsOptional()

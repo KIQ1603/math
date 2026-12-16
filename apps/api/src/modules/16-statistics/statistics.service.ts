@@ -25,17 +25,17 @@ export class StatisticsService {
 
   /** Paginated view for the dedicated history endpoint — slices the merged, sorted history. */
   async getSubmissionHistory(studentId: number, page?: number, limit?: number) {
-    const all = await this.fetchAllHistory(studentId);
+    const all = await this.fetchAllHistory(studentId, true);
     const { skip, take, page: p, limit: l } = toSkipTake(page, limit);
     return paginate(all.slice(skip, skip + take), all.length, p, l);
   }
 
   /** Unpaginated — used internally to build the "me"/"students/:id" bundle. */
-  getFullHistory(studentId: number) {
-    return this.fetchAllHistory(studentId);
+  getFullHistory(studentId: number, revealedOnly: boolean) {
+    return this.fetchAllHistory(studentId, revealedOnly);
   }
 
-  private async fetchAllHistory(studentId: number) {
+  private async fetchAllHistory(studentId: number, revealedOnly: boolean) {
     const [practiceAttempts, assignmentSubs, examSubs] = await Promise.all([
       this.prisma.practiceAttempt.findMany({
         where: { studentId },
@@ -47,7 +47,7 @@ export class StatisticsService {
       }),
       this.prisma.examSubmission.findMany({
         where: { studentId, status: { not: 'in_progress' } },
-        include: { exam: { select: { title: true, durationMinutes: true } } },
+        include: { exam: { select: { title: true, durationMinutes: true, showResultImmediately: true } } },
       }),
     ]);
 
@@ -76,25 +76,28 @@ export class StatisticsService {
         timeSpentSeconds: null,
         durationMinutes: null,
       })),
-      ...examSubs.map((e) => ({
-        type: 'exam' as const,
-        id: e.id,
-        parentId: e.examId,
-        title: e.exam.title,
-        score: e.score ? Number(e.score) : null,
-        date: e.submittedAt,
-        totalQuestions: e.totalQuestions,
-        correctCount: e.correctCount,
+      ...examSubs.map((e) => {
+        const hidden = revealedOnly && !e.exam.showResultImmediately;
+        return {
+          type: 'exam' as const,
+          id: e.id,
+          parentId: e.examId,
+          title: e.exam.title,
+          score: !hidden && e.score ? Number(e.score) : null,
+          date: e.submittedAt,
+          totalQuestions: e.totalQuestions,
+          correctCount: hidden ? null : e.correctCount,
         timeSpentSeconds: e.timeSpentSeconds,
-        durationMinutes: e.exam.durationMinutes,
-      })),
+          durationMinutes: e.exam.durationMinutes,
+        };
+      }),
     ];
 
     return history.sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
   }
 
-  async getScoreOverTime(studentId: number) {
-    const history = await this.fetchAllHistory(studentId);
+  async getScoreOverTime(studentId: number, revealedOnly: boolean) {
+    const history = await this.fetchAllHistory(studentId, revealedOnly);
     return history
       .filter((h) => h.score !== null)
       .sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
@@ -181,8 +184,8 @@ export class StatisticsService {
     };
   }
 
-  async getStrengthsWeaknesses(studentId: number) {
-    const outcomes = await this.collectQuestionOutcomes(studentId);
+  async getStrengthsWeaknesses(studentId: number, revealedOnly: boolean) {
+    const outcomes = await this.collectQuestionOutcomes(studentId, revealedOnly);
 
     const byDifficulty = new Map<number, { correct: number; total: number }>();
     const byChapter = new Map<
@@ -231,7 +234,7 @@ export class StatisticsService {
     };
   }
 
-  async getLeaderboard(classId?: number) {
+  async getLeaderboard(classId?: number, options: { revealedOnly?: boolean } = {}) {
     let studentIds: number[] | undefined;
     if (classId) {
       const members = await this.prisma.classMember.findMany({
@@ -246,6 +249,7 @@ export class StatisticsService {
         tenantId: DEFAULT_TENANT_ID,
         status: { not: 'in_progress' },
         score: { not: null },
+        ...(options.revealedOnly ? { exam: { showResultImmediately: true } } : {}),
         ...(studentIds ? { studentId: { in: studentIds } } : {}),
       },
       include: { student: { select: { id: true, fullName: true } } },
@@ -284,14 +288,12 @@ export class StatisticsService {
       include: { student: { select: { id: true, fullName: true, email: true } } },
     });
 
+    // Computed once for the whole class, not once per student.
+    const leaderboard = new Map((await this.getLeaderboard(classId)).map((r) => [r.studentId, r]));
     return Promise.all(
       members.map(async (m) => {
-        const [progress, leaderboardRow] = await Promise.all([
-          this.getLessonProgress(m.studentId),
-          this.getLeaderboard(classId).then((rows) =>
-            rows.find((r) => r.studentId === m.studentId),
-          ),
-        ]);
+        const progress = await this.getLessonProgress(m.studentId);
+        const leaderboardRow = leaderboard.get(m.studentId);
         return {
           student: m.student,
           lessonCompletionPercent: progress.overallPercent,
@@ -399,6 +401,21 @@ export class StatisticsService {
     if (!teachesStudent) throw new ForbiddenException('Học sinh này không thuộc lớp bạn chủ nhiệm');
   }
 
+  /** Admin, the class teacher, or an approved member. */
+  async assertCanViewClass(classId: number, userId: number, roleCode: string) {
+    if (roleCode === 'admin') return;
+    const klass = await this.prisma.class.findFirst({
+      where: {
+        id: classId,
+        tenantId: DEFAULT_TENANT_ID,
+        deletedAt: null,
+        OR: [{ teacherId: userId }, { members: { some: { studentId: userId, status: 'approved' } } }],
+      },
+      select: { id: true },
+    });
+    if (!klass) throw new NotFoundException('Không tìm thấy lớp học');
+  }
+
   private async assertClassOwnerOrAdmin(classId: number, userId: number, roleCode: string) {
     if (roleCode === 'admin') return;
     const klass = await this.prisma.class.findFirst({
@@ -409,86 +426,77 @@ export class StatisticsService {
       throw new ForbiddenException('Bạn không phải chủ nhiệm lớp này');
   }
 
-  private async collectQuestionOutcomes(studentId: number): Promise<QuestionOutcome[]> {
-    const outcomes: QuestionOutcome[] = [];
+  private async collectQuestionOutcomes(
+    studentId: number,
+    revealedOnly: boolean,
+  ): Promise<QuestionOutcome[]> {
+    const [practiceAttempts, assignmentSubs, examSubs] = await Promise.all([
+      this.prisma.practiceAttempt.findMany({ where: { studentId } }),
+      this.prisma.assignmentSubmission.findMany({ where: { studentId } }),
+      this.prisma.examSubmission.findMany({
+        where: {
+          studentId,
+          status: { not: 'in_progress' },
+          ...(revealedOnly ? { exam: { showResultImmediately: true } } : {}),
+        },
+      }),
+    ]);
 
-    const practiceAttempts = await this.prisma.practiceAttempt.findMany({ where: { studentId } });
+    const examCodeIds = examSubs.flatMap((s) => (s.examCodeId ? [s.examCodeId] : []));
+    const [practiceLinks, assignmentLinks, examCodes] = await Promise.all([
+      this.prisma.practiceSetQuestion.findMany({
+        where: { practiceSetId: { in: practiceAttempts.map((a) => a.practiceSetId) } },
+      }),
+      this.prisma.assignmentQuestion.findMany({
+        where: { assignmentId: { in: assignmentSubs.map((a) => a.assignmentId) } },
+      }),
+      this.prisma.examCode.findMany({ where: { id: { in: examCodeIds } } }),
+    ]);
+
+    const groupIds = <T extends { questionId: number }>(rows: T[], key: (row: T) => number) => {
+      const map = new Map<number, number[]>();
+      for (const row of rows) map.set(key(row), [...(map.get(key(row)) ?? []), row.questionId]);
+      return map;
+    };
+    const bySet = groupIds(practiceLinks, (l) => l.practiceSetId);
+    const byAssignment = groupIds(assignmentLinks, (l) => l.assignmentId);
+    const byCode = new Map(examCodes.map((c) => [c.id, c.questionOrder as number[]]));
+
+    // One entry per (submission, question it contained).
+    const answered: { questionId: number; answer: unknown }[] = [];
+    const collect = (questionIds: number[], answers: unknown) => {
+      const map = (answers ?? {}) as Record<string, unknown>;
+      for (const questionId of questionIds) answered.push({ questionId, answer: map[String(questionId)] });
+    };
     for (const attempt of practiceAttempts) {
-      const links = await this.prisma.practiceSetQuestion.findMany({
-        where: { practiceSetId: attempt.practiceSetId },
-        include: { question: { include: { questionType: true } } },
-      });
-      const answers = (attempt.answers ?? {}) as Record<string, unknown>;
-      for (const { question } of links) {
-        if (question.questionType.code === 'essay') continue;
-        const fraction = gradeAnswer(
-          question.questionType.code,
-          question.correctAnswer,
-          answers[String(question.id)],
-        );
-        outcomes.push({
-          parentType: question.parentType,
-          parentId: question.parentId,
-          difficultyLevelId: question.difficultyLevelId,
-          isCorrect: fraction >= 1,
-        });
+      let ids = bySet.get(attempt.practiceSetId) ?? [];
+      // Random-N-of-M attempts only count the questions they were given.
+      if (attempt.totalQuestions !== null && attempt.totalQuestions < ids.length) {
+        const answers = (attempt.answers ?? {}) as Record<string, unknown>;
+        ids = ids.filter((id) => String(id) in answers);
       }
+      collect(ids, attempt.answers);
     }
+    for (const sub of assignmentSubs) collect(byAssignment.get(sub.assignmentId) ?? [], sub.answers);
+    for (const sub of examSubs) collect(byCode.get(sub.examCodeId ?? -1) ?? [], sub.answers);
 
-    const assignmentSubs = await this.prisma.assignmentSubmission.findMany({
-      where: { studentId },
+    const questions = await this.prisma.question.findMany({
+      where: { id: { in: [...new Set(answered.map((a) => a.questionId))] } },
+      include: { questionType: true },
     });
-    for (const sub of assignmentSubs) {
-      const links = await this.prisma.assignmentQuestion.findMany({
-        where: { assignmentId: sub.assignmentId },
-        include: { question: { include: { questionType: true } } },
-      });
-      const answers = (sub.answers ?? {}) as Record<string, unknown>;
-      for (const { question } of links) {
-        if (question.questionType.code === 'essay') continue;
-        const fraction = gradeAnswer(
-          question.questionType.code,
-          question.correctAnswer,
-          answers[String(question.id)],
-        );
-        outcomes.push({
+    const byId = new Map(questions.map((q) => [q.id, q]));
+
+    return answered.flatMap(({ questionId, answer }) => {
+      const question = byId.get(questionId);
+      if (!question || question.questionType.code === 'essay') return [];
+      return [
+        {
           parentType: question.parentType,
           parentId: question.parentId,
           difficultyLevelId: question.difficultyLevelId,
-          isCorrect: fraction >= 1,
-        });
-      }
-    }
-
-    const examSubs = await this.prisma.examSubmission.findMany({
-      where: { studentId, status: { not: 'in_progress' } },
+          isCorrect: gradeAnswer(question.questionType.code, question.correctAnswer, answer) >= 1,
+        },
+      ];
     });
-    for (const sub of examSubs) {
-      if (!sub.examCodeId) continue;
-      const code = await this.prisma.examCode.findUnique({ where: { id: sub.examCodeId } });
-      if (!code) continue;
-      const ids = code.questionOrder as number[];
-      const questions = await this.prisma.question.findMany({
-        where: { id: { in: ids } },
-        include: { questionType: true },
-      });
-      const answers = (sub.answers ?? {}) as Record<string, unknown>;
-      for (const question of questions) {
-        if (question.questionType.code === 'essay') continue;
-        const fraction = gradeAnswer(
-          question.questionType.code,
-          question.correctAnswer,
-          answers[String(question.id)],
-        );
-        outcomes.push({
-          parentType: question.parentType,
-          parentId: question.parentId,
-          difficultyLevelId: question.difficultyLevelId,
-          isCorrect: fraction >= 1,
-        });
-      }
-    }
-
-    return outcomes;
   }
 }

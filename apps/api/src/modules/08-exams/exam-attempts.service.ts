@@ -16,6 +16,8 @@ import { ExamsService } from './exams.service';
 import { sample, shuffle } from './shuffle.util';
 import { GradeEssayDto, SubmitExamDto } from './dto/exam.dto';
 
+const SUBMIT_GRACE_MS = 2 * 60 * 1000;
+
 interface ExamLike {
   id: number;
   scope: string;
@@ -75,6 +77,13 @@ export class ExamAttemptsService {
       }
     }
 
+    // Reopening an unfinished attempt must not burn another one.
+    const open = await this.prisma.examSubmission.findFirst({
+      where: { examId, studentId, status: 'in_progress' },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (open) return this.getContent(open.id, studentId);
+
     const existingCount = await this.prisma.examSubmission.count({ where: { examId, studentId } });
     if (exam.maxAttempts != null && existingCount >= exam.maxAttempts) {
       throw new ConflictException(`Bạn đã làm đề này đủ ${exam.maxAttempts} lần`);
@@ -118,11 +127,14 @@ export class ExamAttemptsService {
   async getContent(submissionId: number, studentId: number) {
     const submission = await this.findSubmissionOrThrow(submissionId);
     if (submission.studentId !== studentId) throw new ForbiddenException();
+    if (submission.status !== 'in_progress') {
+      throw new BadRequestException('Bài thi đã được nộp');
+    }
     const code = await this.prisma.examCode.findUnique({ where: { id: submission.examCodeId! } });
     if (!code) throw new NotFoundException('Không tìm thấy mã đề');
     const exam = (await this.examsService.findOrThrow(submission.examId)) as unknown as ExamLike;
     return {
-      submission,
+      submission: this.withoutResult(submission),
       questions: await this.buildSafeContent(code),
       deadline: this.computeDeadline(exam, submission.startedAt ?? new Date()),
     };
@@ -149,6 +161,20 @@ export class ExamAttemptsService {
     const byId = new Map(questions.map((q) => [q.id, q]));
     const pointsPerQuestion = Number(exam.totalScore) / ids.length;
 
+    const now = new Date();
+    const deadline = this.computeDeadline(exam, submission.startedAt ?? now);
+    const isLate = !!deadline && now.getTime() > deadline.getTime() + 5000;
+    // The client auto-submits at the deadline; the grace period only covers a
+    // slow network. Anything later is closed without the answers.
+    const tooLate = !!deadline && now.getTime() > deadline.getTime() + SUBMIT_GRACE_MS;
+    // Keep only this exam's questions, so a client cannot plant extra keys
+    // (e.g. __manualGrades) in the stored record.
+    const answers: Record<string, unknown> = tooLate
+      ? {}
+      : Object.fromEntries(
+          ids.filter((id) => dto.answers[String(id)] !== undefined).map((id) => [String(id), dto.answers[String(id)]]),
+        );
+
     const revealSolution = exam.showSolution;
     let autoScore = 0;
     let pendingManualGrading = false;
@@ -165,7 +191,7 @@ export class ExamAttemptsService {
           solution: revealSolution ? q.solution : null,
         };
       }
-      const fraction = gradeAnswer(q.questionType.code, q.correctAnswer, dto.answers[String(qId)]);
+      const fraction = gradeAnswer(q.questionType.code, q.correctAnswer, answers[String(qId)]);
       autoScore += fraction * pointsPerQuestion;
       return {
         questionId: qId,
@@ -177,10 +203,7 @@ export class ExamAttemptsService {
     });
     autoScore = Math.round(autoScore * 100) / 100;
 
-    const now = new Date();
-    const deadline = this.computeDeadline(exam, submission.startedAt ?? now);
-    const status =
-      deadline && now.getTime() > deadline.getTime() + 5000 ? 'auto_submitted' : 'submitted';
+    const status = isLate ? 'auto_submitted' : 'submitted';
     const timeSpentSeconds = Math.round(
       (now.getTime() - (submission.startedAt ?? now).getTime()) / 1000,
     );
@@ -192,10 +215,11 @@ export class ExamAttemptsService {
 
     const correctCount = results.filter((r) => r.fraction !== null && r.fraction >= 1).length;
 
-    const updated = await this.prisma.examSubmission.update({
-      where: { id: submissionId },
+    // Conditional on still being open, so two concurrent submits can't both win.
+    const claimed = await this.prisma.examSubmission.updateMany({
+      where: { id: submissionId, status: 'in_progress' },
       data: {
-        answers: dto.answers as Prisma.InputJsonValue,
+        answers: answers as Prisma.InputJsonValue,
         score: autoScore,
         totalQuestions: ids.length,
         correctCount,
@@ -204,6 +228,8 @@ export class ExamAttemptsService {
         submittedAt: now,
       },
     });
+    if (claimed.count === 0) throw new BadRequestException('Bài thi đã được nộp');
+    const updated = await this.findSubmissionOrThrow(submissionId);
 
     if (isFirstSubmission) {
       await this.gamificationService.recordActivity(
@@ -217,7 +243,7 @@ export class ExamAttemptsService {
 
     // docs/define.md 7.5 step 6: chỉ trả kết quả ngay nếu show_result_immediately.
     return {
-      submission: updated,
+      submission: exam.showResultImmediately ? updated : this.withoutResult(updated),
       results: exam.showResultImmediately ? results : null,
       pendingManualGrading,
     };
@@ -241,12 +267,25 @@ export class ExamAttemptsService {
     const pointsPerQuestion = Number(exam.totalScore) / ids.length;
     const studentAnswers = (submission.answers ?? {}) as Record<string, unknown>;
 
+    for (const [key, points] of Object.entries(dto.manualScores)) {
+      const isEssayHere = byId.get(Number(key))?.questionType.code === 'essay';
+      if (!isEssayHere || typeof points !== 'number' || points < 0 || points > pointsPerQuestion + 0.01) {
+        throw new BadRequestException(
+          `Điểm chấm phải thuộc câu tự luận của đề và nằm trong khoảng 0 – ${Math.round(pointsPerQuestion * 100) / 100}`,
+        );
+      }
+    }
+    // Merge before totalling: re-grading one essay keeps the others' points.
+    const manualGrades = {
+      ...((studentAnswers.__manualGrades ?? {}) as Record<string, number>),
+      ...dto.manualScores,
+    };
+
     let total = 0;
     for (const qId of ids) {
       const q = byId.get(qId)!;
       if (q.questionType.code === 'essay') {
-        const manual = dto.manualScores[String(qId)];
-        total += typeof manual === 'number' ? manual : 0;
+        total += manualGrades[String(qId)] ?? 0;
       } else {
         total +=
           gradeAnswer(q.questionType.code, q.correctAnswer, studentAnswers[String(qId)]) *
@@ -255,11 +294,7 @@ export class ExamAttemptsService {
     }
     total = Math.round(total * 100) / 100;
 
-    const previousManualGrades = (studentAnswers.__manualGrades ?? {}) as Record<string, number>;
-    const mergedAnswers = {
-      ...studentAnswers,
-      __manualGrades: { ...previousManualGrades, ...dto.manualScores },
-    };
+    const mergedAnswers = { ...studentAnswers, __manualGrades: manualGrades };
 
     return this.prisma.examSubmission.update({
       where: { id: submissionId },
@@ -272,14 +307,7 @@ export class ExamAttemptsService {
     const exam = await this.examsService.findOrThrow(submission.examId);
     if (roleCode === 'student') {
       if (submission.studentId !== userId) throw new ForbiddenException();
-      if (!exam.showResultImmediately && submission.status !== 'in_progress') {
-        return {
-          id: submission.id,
-          examId: submission.examId,
-          status: submission.status,
-          submittedAt: submission.submittedAt,
-        };
-      }
+      if (!exam.showResultImmediately) return this.withoutResult(submission);
     } else if (roleCode === 'teacher' && exam.createdBy !== userId) {
       throw new ForbiddenException();
     }
@@ -347,10 +375,12 @@ export class ExamAttemptsService {
   }
 
   async listMine(examId: number, studentId: number) {
-    return this.prisma.examSubmission.findMany({
+    const exam = await this.examsService.findOrThrow(examId);
+    const submissions = await this.prisma.examSubmission.findMany({
       where: { tenantId: DEFAULT_TENANT_ID, examId, studentId },
       orderBy: { startedAt: 'desc' },
     });
+    return exam.showResultImmediately ? submissions : submissions.map((s) => this.withoutResult(s));
   }
 
   /** "Nhập mã đề thi" — students look up one of their own past exams by the
@@ -373,6 +403,13 @@ export class ExamAttemptsService {
       include: { student: { select: { id: true, fullName: true, email: true } } },
       orderBy: { submittedAt: 'desc' },
     });
+  }
+
+  /** What a student may see of their own submission before results are published. */
+  private withoutResult<T extends { score: unknown; correctCount: unknown; answers: unknown }>(
+    submission: T,
+  ) {
+    return { ...submission, score: null, correctCount: null, answers: null };
   }
 
   private async pickQuestionSet(exam: ExamLike): Promise<number[]> {

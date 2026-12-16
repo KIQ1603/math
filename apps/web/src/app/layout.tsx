@@ -6,6 +6,7 @@ import { AuthProvider } from '@/lib/auth-context';
 import { QueryProvider } from '@/lib/query-provider';
 import { RouteTracker } from '@/components/shared/route-tracker';
 import './globals.css';
+import './academy.css';
 import 'katex/dist/katex.min.css';
 
 // Space Grotesk (used previously) only ships a `latin` subset — Vietnamese

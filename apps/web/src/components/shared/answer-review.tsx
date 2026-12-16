@@ -29,7 +29,8 @@ function OptionRow({
 }: {
   label: string;
   text: string;
-  state: 'correct' | 'wrong' | 'neutral';
+  /** 'selected' = the student's pick, while the answer key is withheld. */
+  state: 'correct' | 'wrong' | 'neutral' | 'selected';
 }) {
   return (
     <div
@@ -38,6 +39,7 @@ function OptionRow({
         state === 'correct' && 'border-emerald-500 bg-emerald-50 font-semibold text-emerald-900',
         state === 'wrong' && 'border-red-500 bg-red-50 font-semibold text-red-900',
         state === 'neutral' && 'border-line text-ink',
+        state === 'selected' && 'border-ink font-semibold text-ink',
       )}
     >
       <span
@@ -46,6 +48,7 @@ function OptionRow({
           state === 'correct' && 'bg-emerald-500 text-white',
           state === 'wrong' && 'bg-red-500 text-white',
           state === 'neutral' && 'bg-bg2 text-muted',
+          state === 'selected' && 'bg-ink text-white dark:text-bg',
         )}
       >
         {state === 'correct' ? (
@@ -65,6 +68,11 @@ function AnswerBreakdown({ item }: { item: ReviewAnswerItem }) {
   const optionsData = item.options;
   const options = optionsData && 'options' in optionsData ? optionsData.options : [];
   const code = item.questionType.code;
+  const keyHidden = item.correctAnswer === null;
+  const optionState = (isCorrectOpt: boolean, isSelected: boolean) => {
+    if (keyHidden) return !isSelected ? 'neutral' : item.isCorrect ? 'correct' : 'selected';
+    return isCorrectOpt ? 'correct' : isSelected ? 'wrong' : 'neutral';
+  };
 
   if (code === 'single_choice') {
     const correct = (item.correctAnswer as { correctOption?: string } | null)?.correctOption;
@@ -75,7 +83,7 @@ function AnswerBreakdown({ item }: { item: ReviewAnswerItem }) {
         {options.map((opt, idx) => {
           const isCorrectOpt = opt.id === correct;
           const isSelected = opt.id === selected;
-          const state = isCorrectOpt ? 'correct' : isSelected ? 'wrong' : 'neutral';
+          const state = optionState(isCorrectOpt, isSelected);
           return (
             <OptionRow
               key={opt.id}
@@ -108,7 +116,7 @@ function AnswerBreakdown({ item }: { item: ReviewAnswerItem }) {
         {options.map((opt, idx) => {
           const isCorrectOpt = correctSet.has(opt.id);
           const isSelected = selectedSet.has(opt.id);
-          const state = isCorrectOpt ? 'correct' : isSelected ? 'wrong' : 'neutral';
+          const state = optionState(isCorrectOpt, isSelected);
           return (
             <OptionRow
               key={opt.id}
@@ -130,13 +138,17 @@ function AnswerBreakdown({ item }: { item: ReviewAnswerItem }) {
         {options.map((opt) => {
           const studentValue = given[opt.id];
           const correctValue = correct[opt.id];
-          const matches = studentValue === correctValue;
+          const matches = keyHidden ? !!item.isCorrect : studentValue === correctValue;
           return (
             <div
               key={opt.id}
               className={cn(
                 'flex flex-col gap-2 rounded-xl border-2 p-3 text-sm sm:flex-row sm:items-center sm:justify-between',
-                matches ? 'border-emerald-200 bg-emerald-50/50' : 'border-red-200 bg-red-50/50',
+                matches
+                  ? 'border-emerald-200 bg-emerald-50/50'
+                  : keyHidden
+                    ? 'border-line'
+                    : 'border-red-200 bg-red-50/50',
               )}
             >
               <MathContent text={opt.text} className="text-ink" />
@@ -153,7 +165,7 @@ function AnswerBreakdown({ item }: { item: ReviewAnswerItem }) {
                 >
                   Bạn chọn: {studentValue === undefined ? '—' : studentValue ? 'Đúng' : 'Sai'}
                 </span>
-                {!matches && (
+                {!matches && !keyHidden && (
                   <span className="rounded-lg bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
                     Đáp án: {correctValue ? 'Đúng' : 'Sai'}
                   </span>
@@ -181,7 +193,7 @@ function AnswerBreakdown({ item }: { item: ReviewAnswerItem }) {
         >
           Bạn trả lời: {given ? given : <span className="italic opacity-70">(bỏ trống)</span>}
         </span>
-        {!item.isCorrect && (
+        {!item.isCorrect && !keyHidden && (
           <span className="rounded-xl border-2 border-emerald-500 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-900">
             Đáp án đúng: {correct}
           </span>

@@ -43,9 +43,13 @@ export class PaymentsService {
     return { code: coupon.code, discountAmount, finalAmount };
   }
 
-  async createPayment(userId: number, dto: CreatePaymentDto) {
+  async createPayment(userId: number, roleCode: string, dto: CreatePaymentDto) {
     const plan = await this.membershipPlansService.findOrThrow(dto.planId);
     if (!plan.isActive) throw new BadRequestException('Gói thành viên không còn khả dụng');
+
+    if (plan.targetRole !== 'both' && plan.targetRole !== roleCode) {
+      throw new BadRequestException('Gói thành viên này không dành cho tài khoản của bạn');
+    }
 
     const method = await this.prisma.paymentMethod.findFirst({
       where: { id: dto.paymentMethodId, tenantId: DEFAULT_TENANT_ID, isActive: true },
@@ -76,6 +80,14 @@ export class PaymentsService {
       },
     });
 
+    const appBaseUrl = this.configService.get<string[]>('corsOrigin')?.[0] ?? '';
+
+    // A coupon covering the whole price leaves nothing to collect.
+    if (Math.round(finalAmount) === 0) {
+      const completed = await this.completePayment(payment.id);
+      return { payment: completed, paymentUrl: `${appBaseUrl}/student/membership?paymentId=${payment.id}` };
+    }
+
     if (!(await this.payosService.isConfigured())) {
       // No PAYOS_* credentials set — keep the old mock-checkout flow so envs
       // without a merchant account (CI, fresh local checkouts) still work.
@@ -83,7 +95,6 @@ export class PaymentsService {
       return { payment, paymentUrl: `https://mock-gateway.local/pay/${payment.id}` };
     }
 
-    const appBaseUrl = this.configService.get<string[]>('corsOrigin')?.[0] ?? '';
     try {
       const link = await this.payosService.createPaymentLink({
         // Payment.id is a globally-unique autoincrement int, exactly what
@@ -146,7 +157,12 @@ export class PaymentsService {
         return this.completePayment(paymentId, link.transactions[0]?.reference);
       }
       if (link?.status === 'CANCELLED' || link?.status === 'EXPIRED' || link?.status === 'FAILED') {
-        return this.prisma.payment.update({ where: { id: paymentId }, data: { status: 'failed' } });
+        // Conditional: the webhook may have completed it since we asked.
+        await this.prisma.payment.updateMany({
+          where: { id: paymentId, status: 'pending' },
+          data: { status: 'failed' },
+        });
+        return this.prisma.payment.findUnique({ where: { id: paymentId } });
       }
     } catch (err) {
       this.logger.warn(
@@ -205,10 +221,14 @@ export class PaymentsService {
     const payment = await this.prisma.payment.findFirst({ where: { id, tenantId: DEFAULT_TENANT_ID } });
     if (!payment) throw new NotFoundException('Không tìm thấy giao dịch');
 
-    const updated =
-      dto.status === 'completed' && payment.status !== 'completed'
-        ? await this.completePayment(payment.id)
-        : await this.prisma.payment.update({ where: { id }, data: { status: dto.status } });
+    let updated;
+    if (dto.status === 'completed') {
+      updated = await this.completePayment(payment.id);
+    } else if (payment.status === 'completed') {
+      updated = await this.revokePayment(payment.id, dto.status);
+    } else {
+      updated = await this.prisma.payment.update({ where: { id }, data: { status: dto.status } });
+    }
 
     await this.prisma.adminActionLog.create({
       data: {
@@ -268,60 +288,104 @@ export class PaymentsService {
 
   /** Single source of truth for "a payment succeeded": grants/extends the
    * membership via computeMembershipExtension(), marks the payment
-   * completed, notifies the student. Shared by the real webhook, the admin
-   * manual-reconcile path, and the admin quick-complete dev tool, so all
-   * three ways a payment can be confirmed always produce the same result. */
+   * completed, notifies the student. Shared by the webhook, status polling,
+   * admin reconcile and the admin dev tool — which can race each other, so
+   * the status flip is claimed first, inside the same transaction as the
+   * grant: only one caller ever grants. */
   private async completePayment(paymentId: number, providerTransactionId?: string) {
-    const payment = await this.prisma.payment.findUniqueOrThrow({ where: { id: paymentId } });
-    const plan = await this.membershipPlansService.findOrThrow(payment.planId);
-    const now = new Date();
+    const { payment, plan, granted } = await this.prisma.$transaction(async (tx) => {
+      const now = new Date();
+      const claim = await tx.payment.updateMany({
+        where: { id: paymentId, status: { not: 'completed' } },
+        data: {
+          status: 'completed',
+          paidAt: now,
+          ...(providerTransactionId ? { providerTransactionId } : {}),
+        },
+      });
+      const current = await tx.payment.findUniqueOrThrow({
+        where: { id: paymentId },
+        include: { plan: true },
+      });
+      const { plan: boughtPlan, ...row } = current;
+      if (claim.count === 0) return { payment: row, plan: boughtPlan, granted: false };
 
-    const activeMembership = await this.prisma.userMembership.findFirst({
-      where: { userId: payment.userId, status: 'active', endAt: { gt: now } },
-      orderBy: { endAt: 'desc' },
+      // Serialises two different payments of the same user, which would
+      // otherwise both extend from the same old end date.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${row.userId} FOR UPDATE`;
+      const latest = await tx.userMembership.findFirst({
+        where: { userId: row.userId, status: 'active', endAt: { gt: now } },
+        orderBy: { endAt: 'desc' },
+      });
+      const extension = computeMembershipExtension(latest, boughtPlan, now);
+      const membership =
+        extension.mode === 'extend'
+          ? await tx.userMembership.update({
+              where: { id: extension.membershipId },
+              data: { endAt: extension.endAt },
+            })
+          : await tx.userMembership.create({
+              data: {
+                tenantId: DEFAULT_TENANT_ID,
+                userId: row.userId,
+                planId: boughtPlan.id,
+                status: 'active',
+                startAt: extension.startAt,
+                endAt: extension.endAt,
+              },
+            });
+
+      if (row.couponId) {
+        await tx.coupon.update({ where: { id: row.couponId }, data: { usedCount: { increment: 1 } } });
+      }
+      const updated = await tx.payment.update({
+        where: { id: paymentId },
+        data: { membershipId: membership.id },
+      });
+      return { payment: updated, plan: boughtPlan, granted: true };
     });
 
-    const extension = computeMembershipExtension(activeMembership, plan, now);
-    const membership =
-      extension.mode === 'extend'
-        ? await this.prisma.userMembership.update({
-            where: { id: extension.membershipId },
-            data: { endAt: extension.endAt },
-          })
-        : await this.prisma.userMembership.create({
-            data: {
-              tenantId: DEFAULT_TENANT_ID,
-              userId: payment.userId,
-              planId: plan.id,
-              status: 'active',
-              startAt: extension.startAt,
-              endAt: extension.endAt,
-            },
-          });
-
-    const updated = await this.prisma.payment.update({
-      where: { id: paymentId },
-      data: {
-        status: 'completed',
-        paidAt: now,
-        membershipId: membership.id,
-        ...(providerTransactionId ? { providerTransactionId } : {}),
-      },
-    });
-
-    if (payment.couponId) {
-      await this.couponsService.incrementUsage(payment.couponId);
+    if (granted) {
+      await this.notificationsService.notify({
+        userId: payment.userId,
+        type: 'payment_completed',
+        title: `Thanh toán gói "${plan.name}" thành công`,
+        relatedType: 'payment',
+        relatedId: payment.id,
+      });
     }
 
-    await this.notificationsService.notify({
-      userId: payment.userId,
-      type: 'payment_completed',
-      title: `Thanh toán gói "${plan.name}" thành công`,
-      relatedType: 'payment',
-      relatedId: payment.id,
-    });
+    return payment;
+  }
 
-    return updated;
+  /** Undoes a completed payment (admin reconcile to failed/refunded/pending):
+   * takes back the days it granted, so completing it again can't double them. */
+  private async revokePayment(paymentId: number, status: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const claim = await tx.payment.updateMany({
+        where: { id: paymentId, status: 'completed' },
+        data: { status, paidAt: null },
+      });
+      const payment = await tx.payment.findUniqueOrThrow({
+        where: { id: paymentId },
+        include: { plan: true, membership: true },
+      });
+      const { plan, membership, ...row } = payment;
+      if (claim.count === 0) return row;
+
+      if (membership) {
+        const endAt = new Date(membership.endAt.getTime() - plan.durationDays * 86_400_000);
+        const nothingLeft = endAt <= membership.startAt || endAt <= new Date();
+        await tx.userMembership.update({
+          where: { id: membership.id },
+          data: { endAt, ...(nothingLeft ? { status: 'cancelled' } : {}) },
+        });
+      }
+      if (row.couponId) {
+        await tx.coupon.update({ where: { id: row.couponId }, data: { usedCount: { decrement: 1 } } });
+      }
+      return tx.payment.update({ where: { id: paymentId }, data: { membershipId: null } });
+    });
   }
 
   async getMyMembership(userId: number) {

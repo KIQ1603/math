@@ -3,7 +3,7 @@
 import type { AuthTokens, AuthUserSummary, RoleCode } from '@mathverse/shared-types';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiClient } from './api-client';
+import { apiClient, refreshSession } from './api-client';
 import { clearTokens, getRefreshToken, storeTokens } from './token-storage';
 
 interface RegisterInput {
@@ -35,18 +35,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Rehydrate the session on load using the persisted refresh token.
   useEffect(() => {
-    const refreshToken = getRefreshToken();
-    if (!refreshToken) {
+    if (!getRefreshToken()) {
       setIsLoading(false);
       return;
     }
-    apiClient
-      .post<AuthTokens>('/auth/refresh', { refreshToken })
+    // Shares the API client's single-flight refresh: two parallel refreshes
+    // would revoke each other's token and sign the user out.
+    refreshSession()
       .then((tokens) => {
-        storeTokens(tokens);
-        setUser(tokens.user);
+        if (tokens) setUser(tokens.user);
+        else clearTokens();
       })
-      .catch(() => clearTokens())
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -68,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const register = useCallback(
     async (input: RegisterInput) => {
       const tokens = await apiClient.post<AuthTokens>('/auth/register', input);
-      storeTokens(tokens);
+      storeTokens(tokens, true);
       queryClient.clear();
       setUser(tokens.user);
       return tokens.user;
@@ -79,7 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = useCallback(
     async (idToken: string, roleCode?: Extract<RoleCode, 'student' | 'teacher'>) => {
       const tokens = await apiClient.post<AuthTokens>('/auth/google', { idToken, roleCode });
-      storeTokens(tokens);
+      storeTokens(tokens, true);
       queryClient.clear();
       setUser(tokens.user);
       return tokens.user;

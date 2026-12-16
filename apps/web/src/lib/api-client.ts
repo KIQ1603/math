@@ -13,12 +13,12 @@ export class ApiError extends Error {
   }
 }
 
-let refreshPromise: Promise<boolean> | null = null;
+let refreshPromise: Promise<AuthTokens | null> | null = null;
 
 /** Single-flight refresh so concurrent 401s don't each fire their own /auth/refresh. */
-async function tryRefresh(): Promise<boolean> {
+export async function refreshSession(): Promise<AuthTokens | null> {
   const refreshToken = getRefreshToken();
-  if (!refreshToken) return false;
+  if (!refreshToken) return null;
 
   if (!refreshPromise) {
     refreshPromise = fetch(`${API_URL}/auth/refresh`, {
@@ -27,12 +27,12 @@ async function tryRefresh(): Promise<boolean> {
       body: JSON.stringify({ refreshToken }),
     })
       .then(async (res) => {
-        if (!res.ok) return false;
+        if (!res.ok) return null;
         const tokens: AuthTokens = await res.json();
         storeTokens(tokens);
-        return true;
+        return tokens;
       })
-      .catch(() => false)
+      .catch(() => null)
       .finally(() => {
         refreshPromise = null;
       });
@@ -56,7 +56,7 @@ async function request<T>(path: string, options: RequestInit = {}, allowRetry = 
   // business-logic error and must fall through to the plain ApiError below,
   // not force a redirect away from whatever public page the user is on.
   if (res.status === 401 && allowRetry && token) {
-    const refreshed = await tryRefresh();
+    const refreshed = await refreshSession();
     if (refreshed) return request<T>(path, options, false);
     clearTokens();
     if (typeof window !== 'undefined') window.location.href = '/login';

@@ -199,14 +199,18 @@ export class ExamsService {
     const question = await this.prisma.question.findFirst({
       where: { id: dto.questionId, tenantId: DEFAULT_TENANT_ID },
     });
-    if (!question) throw new NotFoundException('Không tìm thấy câu hỏi');
+    // Same visibility rule as the question bank: system content or your own.
+    const usable =
+      question && (roleCode === 'admin' || question.ownerScope === 'system' || question.createdBy === userId);
+    if (!usable) throw new NotFoundException('Không tìm thấy câu hỏi');
     return this.prisma.examQuestionPool.create({
       data: { examId, questionId: dto.questionId, orderIndex: dto.orderIndex },
     });
   }
 
-  async listPool(examId: number) {
-    await this.findOrThrow(examId);
+  async listPool(examId: number, userId: number, roleCode: string) {
+    const exam = await this.findOrThrow(examId);
+    this.assertOwnerOrAdmin(exam, userId, roleCode);
     const links = await this.prisma.examQuestionPool.findMany({
       where: { examId },
       orderBy: { orderIndex: 'asc' },

@@ -172,3 +172,144 @@ body {
     --led-hue: 360deg;
   }
 }
+
+/* ---- Studio Marketing Motion System (GPU-composited, reduced-motion safe) ---- */
+@keyframes landing-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes landing-scene-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes landing-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes landing-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes landing-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes landing-arrow-draw {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.landing-enter {
+  opacity: 0;
+  animation: landing-fade-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.landing-scene-enter {
+  animation: landing-scene-enter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.landing-progress-bar {
+  transform-origin: left center;
+  animation: landing-progress-fill 6.5s linear forwards;
+}
+
+.landing-bar {
+  transform-origin: bottom;
+  animation: landing-bar-grow 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.landing-arrow-draw {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: landing-arrow-draw 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.landing-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.landing-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transform: translateX(-140%);
+  pointer-events: none;
+}
+.landing-sheen:hover::after {
+  animation: landing-shimmer 0.8s ease-out;
+}
+
+.landing-spotlight {
+  position: relative;
+}
+.landing-spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-color, rgba(37, 99, 235, 0.08)),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.landing-spotlight:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-enter,
+  .landing-scene-enter,
+  .landing-progress-bar,
+  .landing-bar,
+  .landing-arrow-draw,
+  .landing-sheen:hover::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

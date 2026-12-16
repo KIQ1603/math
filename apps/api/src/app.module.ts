@@ -4,6 +4,8 @@ import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 // Aliased: this app already has its own domain module named ScheduleModule
 // (12-schedule, "Lịch học") — this is @nestjs/schedule's Cron infrastructure.
 import { ScheduleModule as CronModule } from '@nestjs/schedule';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { UserThrottlerGuard } from './common/guards/user-throttler.guard';
 import configuration from './config/configuration';
 import { validateEnv } from './config/env.validation';
 import { PrismaModule } from './prisma/prisma.module';
@@ -46,6 +48,8 @@ import { AnalyticsModule } from './modules/18-analytics/analytics.module';
     MailModule,
     PayosModule,
     CronModule.forRoot(),
+    // Default budget per minute; sensitive routes tighten it with @Throttle().
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 600 }]),
     AuthModule,
     UsersModule,
     ClassesModule,
@@ -69,6 +73,7 @@ import { AnalyticsModule } from './modules/18-analytics/analytics.module';
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
     { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: UserThrottlerGuard },
     { provide: APP_GUARD, useClass: TenantGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],

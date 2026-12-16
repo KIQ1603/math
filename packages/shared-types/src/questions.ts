@@ -80,6 +80,7 @@ export interface BookmarkedQuestion {
   options: { options: QuestionOption[] } | GridInOptions | null;
   questionType: { code: QuestionTypeCode; name: string };
   difficultyLevel: { code: string; name: string };
-  solution: string;
+  /** Null until the student has seen this solution in a review screen. */
+  solution: string | null;
   bookmarkedAt: string;
 }

@@ -1,6 +1,8 @@
 export default () => ({
   nodeEnv: process.env.NODE_ENV,
   port: parseInt(process.env.PORT ?? '4000', 10),
+  // Number of reverse proxies in front of the API (0 = none).
+  trustProxy: parseInt(process.env.TRUST_PROXY ?? '0', 10),
   databaseUrl: process.env.DATABASE_URL,
   redisUrl: process.env.REDIS_URL,
   corsOrigin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000')

@@ -97,7 +97,11 @@ function QuestionBookmarkCard({
       </div>
       {showSolution && (
         <div className="mt-3 rounded-xl bg-bg2 p-4 text-sm text-muted">
-          <MathContent text={question.solution} />
+          {question.solution ? (
+            <MathContent text={question.solution} />
+          ) : (
+            <span className="italic">Lời giải chưa được công khai.</span>
+          )}
         </div>
       )}
     </div>

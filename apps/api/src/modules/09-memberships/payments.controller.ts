@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Webhook } from '@payos/node';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
@@ -16,8 +17,12 @@ export class PaymentsController {
   }
 
   @Post('payments')
-  create(@CurrentUser('userId') userId: number, @Body() dto: CreatePaymentDto) {
-    return this.paymentsService.createPayment(userId, dto);
+  create(
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('roleCode') roleCode: string,
+    @Body() dto: CreatePaymentDto,
+  ) {
+    return this.paymentsService.createPayment(userId, roleCode, dto);
   }
 
   @Get('coupons/preview')
@@ -71,6 +76,7 @@ export class PaymentsController {
   // PayOS calls this directly (no user session) — auth happens via the
   // request-body signature check inside handlePayosWebhook, not a JWT.
   @Public()
+  @SkipThrottle()
   @Post('payments/webhook/payos')
   handlePayosWebhook(@Body() body: Webhook) {
     return this.paymentsService.handlePayosWebhook(body);
