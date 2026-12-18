@@ -57,7 +57,7 @@ export function OtpDigitInput({
           onChange={(e) => handleChange(i, e.target.value)}
           onKeyDown={(e) => handleKeyDown(i, e)}
           onPaste={handlePaste}
-          className="h-12 w-11 rounded-xl border border-white/[0.14] bg-white/[0.05] text-center font-mono text-lg font-semibold text-white transition focus-visible:border-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/25 disabled:opacity-50"
+          className="h-12 w-11 rounded-xl border border-slate-200 bg-slate-50 text-center font-mono text-lg font-bold text-slate-950 shadow-sm transition focus-visible:border-blue-500 focus-visible:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15 disabled:opacity-50"
         />
       ))}
     </div>

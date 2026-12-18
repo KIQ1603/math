@@ -42,11 +42,10 @@ export function GoogleAuthButton({
           }
         }}
         onError={() => onError('Đăng nhập Google thất bại')}
-        theme="filled_black"
-        shape="pill"
+        theme="outline"
+        shape="rectangular"
         size="large"
-        // The GSI button only accepts a pixel width, not "100%" — fits cleanly inside AuthCard.
-        width="368"
+        width="400"
       />
     </div>
   );

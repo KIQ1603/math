@@ -27,32 +27,41 @@
   --grid: rgba(180, 200, 190, 0.06);
 }
 
-/* Scoped to the logged-in app shell + auth pages only — templateUI/* uses
-   blue-600 as its dominant accent, but the marketing landing page's
-   wave/sphere hero keeps the original teal palette untouched. */
+/* Scoped to the logged-in app shell + auth pages only — uses a crisp cool
+   neutral slate scale + cobalt blue accent so secondary surfaces (--bg2),
+   hairline borders (--line), and ink tokens harmonize in both light and dark. */
 .theme-app {
-  --bg: #f8fafc;
+  --bg: #f6f8fb;
+  --bg2: #f1f5f9;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: rgba(15, 23, 42, 0.085);
   --accent: #2563eb;
   --accent-ink: #1d4ed8;
-  --accent2: #9333ea;
+  --accent2: #0284c7;
 }
 :root[data-theme='dark'] .theme-app {
-  --bg: #0b1220;
-  --bg2: #111827;
-  /* Card surfaces need to read as a distinct, slightly-raised layer above
-     --bg — the inherited root dark --card (3.5% white overlay) sits too
-     close to --bg to register as its own surface once actual content/
-     borders are on top of it. */
-  --card: rgba(255, 255, 255, 0.07);
+  --bg: #090e1a;
+  --bg2: #161f32;
+  --card: #0f172a;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.14);
   --accent: #3b82f6;
   --accent-ink: #60a5fa;
-  --accent2: #a855f7;
+  --accent2: #38bdf8;
 }
 .bg-grid-app {
   background-size: 32px 32px;
   background-image:
-    linear-gradient(to right, rgba(37, 99, 235, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(37, 99, 235, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.032) 1px, transparent 1px);
+}
+:root[data-theme='dark'] .bg-grid-app {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
 }
 /* Teacher portal background — matches templateUI/Manage/Teacher's slate grid exactly. */
 .bg-grid-slate {
