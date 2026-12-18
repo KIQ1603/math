@@ -16,15 +16,21 @@ export function useDraft<T>(key: string, initial: () => T) {
     return initial();
   });
 
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const first = useRef(true);
+
   useEffect(() => {
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      // Skip the mount write so "saved" only appears after a real change.
+      if (first.current) first.current = false;
+      else setSavedAt(Date.now());
     } catch {
       // persistence is best-effort
     }
   }, [key, value]);
 
-  return [value, setValue] as const;
+  return [value, setValue, savedAt] as const;
 }
 
 export function clearDraft(...keys: string[]) {

@@ -42,7 +42,7 @@ function TakingExam({
 }) {
   const queryClient = useQueryClient();
   const draftKey = `mv:draft:exam:${submissionId}`;
-  const [answers, setAnswers] = useDraft<Record<number, AnswerValue>>(draftKey, () => ({}));
+  const [answers, setAnswers, savedAt] = useDraft<Record<number, AnswerValue>>(draftKey, () => ({}));
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -85,7 +85,9 @@ function TakingExam({
       submitting={submitMutation.isPending}
       submitError={submitError}
       timerLabel={countdown.label}
-      timerDanger={countdown.seconds !== null && countdown.seconds < 300}
+      timerDanger={countdown.seconds !== null && countdown.seconds < 60}
+      timerWarning={countdown.seconds !== null && countdown.seconds < 300}
+      draftSavedAt={savedAt}
       antiCheat
     />
   );

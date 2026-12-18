@@ -244,6 +244,8 @@ export function QuestionTakingShell({
   submitLabel = 'Nộp bài',
   timerLabel,
   timerDanger,
+  timerWarning,
+  draftSavedAt,
   antiCheat = false,
 }: {
   title: string;
@@ -259,6 +261,10 @@ export function QuestionTakingShell({
   submitLabel?: string;
   timerLabel?: string | null;
   timerDanger?: boolean;
+  /** Amber tier before `timerDanger` (red + pulse). */
+  timerWarning?: boolean;
+  /** Timestamp of the last local draft save; shows a "saved" hint when set. */
+  draftSavedAt?: number | null;
   antiCheat?: boolean;
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -316,13 +322,24 @@ export function QuestionTakingShell({
         </div>
 
         <div className="flex shrink-0 items-center gap-3 md:gap-6">
+          {draftSavedAt != null && (
+            <span
+              key={draftSavedAt}
+              role="status"
+              className="hidden items-center gap-1 text-xs font-medium text-muted sm:flex"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> Đã lưu tự động
+            </span>
+          )}
           {timerLabel !== undefined && (
             <div
               className={cn(
                 'flex items-center gap-1.5 rounded-md border px-2 py-1.5 font-mono text-xs font-bold transition-colors md:gap-2 md:px-3 md:text-sm',
                 timerDanger
-                  ? 'border-red-200 bg-red-50 text-red-600'
-                  : 'border-line bg-bg2 text-ink',
+                  ? 'animate-pulse border-red-200 bg-red-50 text-red-600'
+                  : timerWarning
+                    ? 'border-amber-300 bg-amber-50 text-amber-700'
+                    : 'border-line bg-bg2 text-ink',
               )}
             >
               <Timer className="h-4 w-4" /> {timerLabel ?? '--:--'}
@@ -511,7 +528,7 @@ export function QuestionTakingShell({
         </div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-card/95 px-4 py-3 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-card/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_10px_rgba(0,0,0,0.05)] backdrop-blur-md lg:hidden">
         <button
           type="button"
           onClick={() => setMobileSheetOpen(true)}
@@ -538,7 +555,7 @@ export function QuestionTakingShell({
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="flex h-[80vh] w-full flex-col rounded-t-3xl bg-card shadow-2xl"
+            className="flex h-[80vh] max-h-[80dvh] w-full flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button

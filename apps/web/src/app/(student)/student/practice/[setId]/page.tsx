@@ -301,7 +301,8 @@ function TakingPractice({
       submitting={submitMutation.isPending}
       submitError={submitError}
       timerLabel={timerLabel}
-      timerDanger={secondsLeft !== null && secondsLeft <= 60}
+      timerDanger={secondsLeft !== null && secondsLeft < 60}
+      timerWarning={secondsLeft !== null && secondsLeft < 300}
     />
   );
 }

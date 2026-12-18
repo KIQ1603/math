@@ -249,6 +249,13 @@ export function QuestionAnswerInput({
 
   if (question.questionType.code === 'true_false') {
     const current = (value as Record<string, boolean> | undefined) ?? {};
+    // Clicking the already-chosen button clears that statement again.
+    const setStatement = (id: string, choice: boolean) => {
+      const next = { ...current };
+      if (next[id] === choice) delete next[id];
+      else next[id] = choice;
+      onChange(next);
+    };
     return (
       <div className="flex flex-col gap-2">
         {options.map((opt) => (
@@ -260,7 +267,7 @@ export function QuestionAnswerInput({
             <div className="flex shrink-0 gap-1.5">
               <button
                 type="button"
-                onClick={() => onChange({ ...current, [opt.id]: true })}
+                onClick={() => setStatement(opt.id, true)}
                 className={cn(
                   'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
                   current[opt.id] === true
@@ -272,7 +279,7 @@ export function QuestionAnswerInput({
               </button>
               <button
                 type="button"
-                onClick={() => onChange({ ...current, [opt.id]: false })}
+                onClick={() => setStatement(opt.id, false)}
                 className={cn(
                   'rounded-lg px-3 py-1.5 text-xs font-bold transition-colors',
                   current[opt.id] === false

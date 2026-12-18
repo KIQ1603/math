@@ -24,6 +24,8 @@ const ibmPlexMono = IBM_Plex_Mono({
   variable: '--font-ibm-plex-mono',
 });
 
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' } as const;
+
 export const metadata: Metadata = {
   title: 'SpeedUp — Học & luyện thi Toán',
   description:

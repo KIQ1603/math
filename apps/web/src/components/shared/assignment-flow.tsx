@@ -48,7 +48,7 @@ function TakingAssignment({
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const draftKey = `mv:draft:assignment:${user?.id}:${assignmentId}:${attemptNumber}`;
-  const [answers, setAnswers] = useDraft<Record<number, AnswerValue>>(draftKey, () => ({}));
+  const [answers, setAnswers, savedAt] = useDraft<Record<number, AnswerValue>>(draftKey, () => ({}));
   // Kept with the draft so leaving and coming back doesn't restart the clock.
   const [startedAt] = useDraft(`${draftKey}:startedAt`, () => Date.now());
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
@@ -98,7 +98,9 @@ function TakingAssignment({
       submitting={submitMutation.isPending}
       submitError={submitError}
       timerLabel={countdown.label}
-      timerDanger={countdown.seconds !== null && countdown.seconds <= 60}
+      timerDanger={countdown.seconds !== null && countdown.seconds < 60}
+      timerWarning={countdown.seconds !== null && countdown.seconds < 300}
+      draftSavedAt={savedAt}
     />
   );
 }
