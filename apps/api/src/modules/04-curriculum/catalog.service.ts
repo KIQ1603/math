@@ -23,6 +23,15 @@ import {
  */
 const CACHE_PREFIX = 'catalog:';
 
+/** Strip diacritics so "lop 1" matches "Lớp 1". */
+const fold = (s: string | null | undefined) =>
+  (s ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+
 @Injectable()
 export class CatalogService {
   constructor(
@@ -51,6 +60,82 @@ export class CatalogService {
     await this.findOrThrow(this.prisma.grade, id, 'Không tìm thấy khối lớp');
     await this.prisma.grade.delete({ where: { id } });
     await this.cache.invalidate(`${CACHE_PREFIX}grades`);
+  }
+
+  /** One-shot search across the whole Lộ trình structure (grades, textbook
+   * sets, chapters, topic groups, topics). Built from the already-cached list
+   * queries, so it adds no database work; matching is diacritic-insensitive.
+   * Students never see draft textbook sets or the chapters under them. */
+  async searchCurriculum(query: string, includeDrafts = false, perType = 6) {
+    const needle = fold(query.trim());
+    if (needle === '') return [];
+    const [grades, sets, chapters, groups, topics] = await Promise.all([
+      this.listGrades(),
+      this.listTextbookSets(undefined, includeDrafts),
+      this.listChapters(),
+      this.listTopicGroups(),
+      this.listTopics(),
+    ]);
+    const gradeName = new Map(grades.map((g) => [g.id, g.name ?? '']));
+    const setById = new Map(sets.map((s) => [s.id, s]));
+    const groupName = new Map(groups.map((g) => [g.id, g.name ?? '']));
+    const match = (...parts: (string | null | undefined)[]) => fold(parts.join(' ')).includes(needle);
+    type Hit = {
+      type: 'grade' | 'textbook-set' | 'chapter' | 'topic-group' | 'topic';
+      id: number;
+      name: string;
+      gradeId: number | null;
+      context: string | null;
+    };
+    const hits: Hit[] = [];
+    const take = (arr: Hit[]) => hits.push(...arr.slice(0, perType));
+    take(
+      grades
+        .filter((g) => match(g.name))
+        .map((g) => ({ type: 'grade', id: g.id, name: g.name ?? '', gradeId: g.id, context: null })),
+    );
+    take(
+      sets
+        .filter((s) => match(s.name, gradeName.get(s.gradeId)))
+        .map((s) => ({
+          type: 'textbook-set',
+          id: s.id,
+          name: s.name ?? 'Bộ sách',
+          gradeId: s.gradeId,
+          context: gradeName.get(s.gradeId) || null,
+        })),
+    );
+    take(
+      chapters
+        .filter((c) => setById.has(c.textbookSetId) && match(c.name))
+        .map((c) => {
+          const set = setById.get(c.textbookSetId)!;
+          return {
+            type: 'chapter',
+            id: c.id,
+            name: c.name ?? 'Chương',
+            gradeId: set.gradeId,
+            context: [gradeName.get(set.gradeId), set.name].filter(Boolean).join(' · ') || null,
+          };
+        }),
+    );
+    take(
+      groups
+        .filter((g) => match(g.name))
+        .map((g) => ({ type: 'topic-group', id: g.id, name: g.name ?? 'Chuyên đề', gradeId: null, context: null })),
+    );
+    take(
+      topics
+        .filter((t) => match(t.name))
+        .map((t) => ({
+          type: 'topic',
+          id: t.id,
+          name: t.name ?? 'Chủ đề',
+          gradeId: null,
+          context: groupName.get(t.topicGroupId) || null,
+        })),
+    );
+    return hits;
   }
 
   // ---- textbook sets ----

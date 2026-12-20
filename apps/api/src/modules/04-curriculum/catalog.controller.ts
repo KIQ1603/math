@@ -31,6 +31,12 @@ import {
 export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}
 
+  /** Single search over the whole Lộ trình structure (used by the header search). */
+  @Get('curriculum/search')
+  searchCurriculum(@Query('q') q?: string, @CurrentUser('roleCode') roleCode?: string) {
+    return this.catalogService.searchCurriculum(q ?? '', roleCode === 'admin' || roleCode === 'teacher');
+  }
+
   // ---- grades: admin-only write (docs/define.md 4.1.5) ----
   @Get('grades')
   listGrades() {

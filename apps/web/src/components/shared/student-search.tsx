@@ -1,15 +1,12 @@
 'use client';
 
 import type {
-  Chapter,
+  CurriculumSearchHit,
   ClassSummary,
   ExamSummary,
-  Grade,
   LessonContentBlock,
   LessonSummary,
   PaginatedResult,
-  TextbookSet,
-  TopicGroup,
 } from '@mathverse/shared-types';
 import { useQuery } from '@tanstack/react-query';
 import { BookOpen, ClipboardList, Layers, CornerDownLeft, GraduationCap, Search } from 'lucide-react';
@@ -86,25 +83,13 @@ export function StudentSearch({
     enabled: open && debounced.length >= 2,
     staleTime: 60_000,
   });
-  // Lộ trình structure (grades → textbook sets → chapters, plus topic groups).
-  // Small, cached tables, so they are filtered locally.
+  // Lộ trình (grades, textbook sets, chapters, topic groups): one server call.
   const curriculum = useQuery({
-    queryKey: ['search', 'curriculum'],
-    queryFn: async () => {
-      const [grades, topicGroups] = await Promise.all([
-        apiClient.get<Grade[]>('/grades'),
-        apiClient.get<TopicGroup[]>('/topic-groups'),
-      ]);
-      const sets = (
-        await Promise.all(grades.map((g) => apiClient.get<TextbookSet[]>(`/textbook-sets?gradeId=${g.id}`)))
-      ).flat();
-      const chapters = (
-        await Promise.all(sets.map((s) => apiClient.get<Chapter[]>(`/chapters?textbookSetId=${s.id}`)))
-      ).flat();
-      return { grades, topicGroups, sets, chapters };
-    },
-    enabled: open && q.length >= 1,
-    staleTime: 5 * 60_000,
+    queryKey: ['search', 'curriculum', debounced],
+    queryFn: () =>
+      apiClient.get<CurriculumSearchHit[]>(`/curriculum/search?q=${encodeURIComponent(debounced)}`),
+    enabled: open && debounced.length >= 1,
+    staleTime: 60_000,
   });
   const classes = useQuery({
     queryKey: ['classes', 'mine'],
@@ -138,46 +123,20 @@ export function StudentSearch({
         out.push({ key: `p${p.href}`, group: 'Trang', title: p.label, icon: p.icon, go: () => p.href }),
       );
     if (needle === '') return out;
-    const cur = curriculum.data;
-    if (cur) {
-      const gradeName = new Map(cur.grades.map((g) => [g.id, g.name ?? '']));
-      const setById = new Map(cur.sets.map((s) => [s.id, s]));
-      const toGrade = (gradeId: number) => `/student/lessons/${gradeId}`;
-      cur.grades
-        .filter((g) => fold(g.name ?? '').includes(needle))
-        .forEach((g) =>
-          out.push({ key: `g${g.id}`, group: 'Lộ trình', title: g.name ?? `Khối ${g.id}`, hint: 'Khối lớp', icon: Layers, go: () => toGrade(g.id) }),
-        );
-      cur.sets
-        .filter((s) => fold(`${s.name ?? ''} ${gradeName.get(s.gradeId) ?? ''}`).includes(needle))
-        .slice(0, 6)
-        .forEach((s) =>
-          out.push({ key: `s${s.id}`, group: 'Lộ trình', title: s.name ?? 'Bộ sách', hint: gradeName.get(s.gradeId), icon: Layers, go: () => toGrade(s.gradeId) }),
-        );
-      cur.chapters
-        .filter((c) => fold(c.name ?? '').includes(needle))
-        .slice(0, 6)
-        .forEach((c) => {
-          const set = setById.get(c.textbookSetId);
-          if (!set) return;
-          out.push({
-            key: `ch${c.id}`,
-            group: 'Lộ trình',
-            title: c.name ?? 'Chương',
-            hint: [gradeName.get(set.gradeId), set.name].filter(Boolean).join(' · '),
-            icon: Layers,
-            go: () => toGrade(set.gradeId),
-          });
-        });
-      const firstGrade = cur.grades[0];
-      if (firstGrade) {
-        cur.topicGroups
-          .filter((g) => fold(g.name ?? '').includes(needle))
-          .forEach((g) =>
-            out.push({ key: `tg${g.id}`, group: 'Lộ trình', title: g.name ?? 'Chuyên đề', hint: 'Chuyên đề', icon: Layers, go: () => toGrade(firstGrade.id) }),
-          );
-      }
-    }
+    (curriculum.data ?? []).forEach((h) =>
+      out.push({
+        key: `${h.type}${h.id}`,
+        group: 'Lộ trình',
+        title: h.name,
+        hint: h.context ?? (h.type === 'grade' ? 'Khối lớp' : h.type === 'topic-group' ? 'Chuyên đề' : undefined),
+        icon: Layers,
+        go: async () => {
+          if (h.gradeId) return `/student/lessons/${h.gradeId}`;
+          // Chuyên đề is not tied to a grade: open Lộ trình's grade list.
+          return '/student/lessons';
+        },
+      }),
+    );
     (lessons.data?.data ?? []).forEach((l) =>
       out.push({
         key: `l${l.id}`,
@@ -226,7 +185,7 @@ export function StudentSearch({
 
   const loading =
     q.length >= 1 &&
-    ((q.length >= 2 && (lessons.isFetching || q !== debounced)) || exams.isFetching || curriculum.isFetching);
+    (q !== debounced || lessons.isFetching || exams.isFetching || curriculum.isFetching);
 
   const choose = async (r: Result | undefined) => {
     if (!r || navigating) return;

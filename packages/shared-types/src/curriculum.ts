@@ -38,6 +38,17 @@ export interface Topic {
   isPremiumDefault: boolean | null;
 }
 
+/** One hit of the Lộ trình search (`GET /curriculum/search`). */
+export interface CurriculumSearchHit {
+  type: 'grade' | 'textbook-set' | 'chapter' | 'topic-group' | 'topic';
+  id: number;
+  name: string;
+  /** Grade to open in Lộ trình; null for Chuyên đề (not tied to a grade). */
+  gradeId: number | null;
+  /** Secondary label: grade / textbook set / topic group the hit lives under. */
+  context: string | null;
+}
+
 export interface LessonSummary {
   id: number;
   createdBy: number;
