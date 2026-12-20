@@ -12,6 +12,7 @@ import { QuestionImportPanel } from '@/components/shared/question-import-panel';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const STATUS_STYLE: Record<string, string> = {
   draft: 'muted',
@@ -225,7 +226,7 @@ export default function AdminExamManagePage() {
     onError: (err) => setPublishError(err instanceof ApiError ? err.message : 'Không công bố được đề'),
   });
 
-  if (exam.isLoading) return <p className="text-sm text-slate-400">Đang tải...</p>;
+  if (exam.isLoading) return <Loader />;
   if (!exam.data) return <p className="text-sm text-red-600">Không tìm thấy đề thi.</p>;
   const data = exam.data;
 

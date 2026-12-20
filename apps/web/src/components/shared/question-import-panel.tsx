@@ -20,6 +20,7 @@ import { ApiError, apiClient } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 function BankPicker({
   excludeIds,
@@ -226,7 +227,7 @@ function BankPicker({
             )}
           </div>
           <div className="flex max-h-[480px] flex-col gap-2 overflow-y-auto pr-1">
-            {questions.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+            {questions.isLoading && <Loader />}
             {available.length === 0 && !questions.isLoading && (
               <p className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-400 dark:border-slate-600">
                 {hasActiveFilter
@@ -318,7 +319,7 @@ function BankPicker({
           )}
           {selectedId && (
             <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800/50">
-              {detail.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+              {detail.isLoading && <Loader />}
               {detail.data && (
                 <>
                   <div className="mb-3 text-sm font-medium text-slate-800 dark:text-slate-100">

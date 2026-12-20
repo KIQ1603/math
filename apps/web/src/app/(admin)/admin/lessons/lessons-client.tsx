@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { useUrlStateFallback } from '@/lib/use-url-state-fallback';
 import { cn } from '@/lib/utils';
 import { dialogCls, LessonEditor, type Tab } from './lesson-editor';
+import { Loader } from '@/components/ui/loader';
 
 function LessonRow({
   lesson,
@@ -424,7 +425,7 @@ function LessonsContent() {
 
 export function AdminLessonsPageClient() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-400">Đang tải...</p>}>
+    <Suspense fallback={<Loader />}>
       <LessonsContent />
     </Suspense>
   );

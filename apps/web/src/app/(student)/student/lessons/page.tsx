@@ -6,6 +6,7 @@ import { Box, ChevronRight, PlayCircle, Route } from 'lucide-react';
 import Link from 'next/link';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const TILE_COLORS = [
   'bg-blue-50 text-blue-600',
@@ -99,7 +100,7 @@ export default function StudentLessonsGradeListPage() {
           Thư viện bài giảng theo khối lớp
         </h2>
 
-        {grades.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+        {grades.isLoading && <Loader />}
         {!grades.isLoading && grades.data?.length === 0 && (
           <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
             Hệ thống chưa thiết lập lớp học nào.

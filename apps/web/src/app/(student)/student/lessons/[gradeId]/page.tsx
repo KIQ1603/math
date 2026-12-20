@@ -35,6 +35,7 @@ import {
 import { apiClient } from '@/lib/api-client';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 type TabKey = { kind: 'textbook-set'; id: number } | { kind: 'chuyen-de' };
 
@@ -273,7 +274,7 @@ export default function StudentGradeCurriculumPage() {
 
         {currentTab?.kind === 'textbook-set' && (
           <div className="flex flex-col gap-4">
-            {chapters.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+            {chapters.isLoading && <Loader />}
             {chapters.data?.length === 0 && (
               <p className="text-sm text-muted">Chưa có chương nào.</p>
             )}

@@ -14,6 +14,7 @@ import { QuestionReviewCard } from '@/components/shared/answer-review';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 export default function TeacherGradeSubmissionPage() {
   const params = useParams<{ id: string; submissionId: string }>();
@@ -80,7 +81,7 @@ export default function TeacherGradeSubmissionPage() {
   const nextPending = submissions.find((s) => s.gradedAt === null && s.id !== submissionId);
 
   if (review.isLoading || assignment.isLoading)
-    return <p className="text-sm text-slate-400">Đang tải...</p>;
+    return <Loader />;
   if (!review.data) return <p className="text-sm text-red-600">Không tìm thấy bài nộp.</p>;
 
   const { submission, results } = review.data;

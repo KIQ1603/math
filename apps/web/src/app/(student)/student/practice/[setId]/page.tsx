@@ -17,6 +17,7 @@ import { QuestionTakingShell } from '@/components/shared/question-taking-shell';
 import { Button } from '@/components/ui/button';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { Loader } from '@/components/ui/loader';
 
 const DIFFICULTY_ORDER = ['nhan_biet', 'thong_hieu', 'van_dung', 'van_dung_cao'];
 const DIFFICULTY_CHIP: Record<string, string> = {
@@ -326,7 +327,7 @@ export default function PracticeTakingPage() {
         <ArrowLeft className="h-4 w-4" /> Quay lại
       </button>
 
-      {questions.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+      {questions.isLoading && <Loader />}
       {questions.error instanceof ApiError && questions.error.status === 403 && <PremiumLockCard />}
       {questions.data && questions.data.length === 0 && (
         <p className="text-sm text-muted">Bài luyện tập chưa có câu hỏi.</p>

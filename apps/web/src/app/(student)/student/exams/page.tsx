@@ -38,6 +38,7 @@ import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useTakeFlow } from '@/lib/take-flow-context';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 function ExamCodeModal() {
   const router = useRouter();
@@ -647,19 +648,19 @@ function ExamsContent() {
 
       {tab === 'assigned' &&
         (loadingAssigned ? (
-          <p className="text-sm text-muted">Đang tải...</p>
+          <Loader />
         ) : (
           <AssignedTaskList tasks={assignedTasks} />
         ))}
       {tab === 'library' &&
         (libraryExams.isLoading ? (
-          <p className="text-sm text-muted">Đang tải...</p>
+          <Loader />
         ) : (
           <LibraryTab exams={libraryExams.data ?? []} />
         ))}
       {tab === 'score-history' &&
         (stats.isLoading ? (
-          <p className="text-sm text-muted">Đang tải...</p>
+          <Loader />
         ) : (
           <ScoreHistoryTable items={scoreHistory} />
         ))}
@@ -669,7 +670,7 @@ function ExamsContent() {
 
 export default function StudentExamsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Đang tải...</p>}>
+    <Suspense fallback={<Loader />}>
       <ExamsContent />
     </Suspense>
   );

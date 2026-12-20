@@ -23,6 +23,7 @@ import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 function QuestionRow({
   q,
@@ -229,7 +230,7 @@ export default function AdminQuestionsPage() {
         </div>
       </AdminCard>
 
-      {questions.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+      {questions.isLoading && <Loader />}
       {questions.data?.data.length === 0 && (
         <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-400 dark:border-slate-600">
           Chưa có câu hỏi nào phù hợp.

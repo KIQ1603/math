@@ -6,6 +6,7 @@ import { CheckCircle2, FileDown, FileText, Lock, MessageCircle, PenLine, PlayCir
 import Link from 'next/link';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { Loader } from '@/components/ui/loader';
 
 const BLOCK_ICON = { video: PlayCircle, theory: FileText, pdf: FileDown } as const;
 const BLOCK_LABEL_FALLBACK = { video: 'Video', theory: 'Lý thuyết', pdf: 'Tài liệu PDF' } as const;
@@ -78,7 +79,7 @@ export function LessonPartsMenu({ gradeId, lessonId }: { gradeId: number; lesson
   });
 
   if (lesson.isLoading)
-    return <p className="border-t border-line p-4 text-sm text-muted">Đang tải...</p>;
+    return <Loader size="sm" />;
   if (!lesson.data) return null;
 
   const lessonBase = `/student/lessons/${gradeId}/l/${lessonId}`;

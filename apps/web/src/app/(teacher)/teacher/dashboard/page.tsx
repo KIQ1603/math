@@ -25,6 +25,7 @@ import Link from 'next/link';
 import { apiClient } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
 import { queryKeys } from '@/lib/query-keys';
+import { Loader } from '@/components/ui/loader';
 
 type TeacherClass = ClassSummary & {
   approvedMemberCount: number;
@@ -229,7 +230,7 @@ export default function TeacherDashboardPage() {
               </Link>
             </div>
 
-            {classesQuery.isLoading && <p className="p-6 text-sm text-slate-400">Đang tải...</p>}
+            {classesQuery.isLoading && <Loader />}
             {classes.length === 0 && !classesQuery.isLoading && (
               <p className="p-6 text-sm text-slate-400">Bạn chưa tạo lớp học nào.</p>
             )}
@@ -384,7 +385,7 @@ export default function TeacherDashboardPage() {
               <History className="h-[18px] w-[18px] text-slate-400" /> Hoạt động gần đây
             </h2>
 
-            {activityQuery.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+            {activityQuery.isLoading && <Loader />}
             {activityQuery.data?.length === 0 && (
               <p className="text-sm text-slate-400">Chưa có hoạt động nào từ học sinh.</p>
             )}

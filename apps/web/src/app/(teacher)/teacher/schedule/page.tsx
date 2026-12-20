@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const EVENT_TYPES = [
   { value: 'class_session', label: 'Buổi học' },
@@ -398,7 +399,7 @@ export default function TeacherSchedulePage() {
                 })
               : 'Chọn một ngày'}
           </h3>
-          {eventsLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+          {eventsLoading && <Loader />}
           {!eventsLoading && selectedDay && selectedDayEvents.length === 0 && (
             <p className="text-sm text-slate-400">Không có ca nào trong ngày này.</p>
           )}

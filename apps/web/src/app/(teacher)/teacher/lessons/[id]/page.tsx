@@ -17,6 +17,7 @@ import { TheoryContent } from '@/components/shared/theory-content';
 import { Badge } from '@/components/ui/badge';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { Loader } from '@/components/ui/loader';
 
 const BLOCK_ICON = { video: PlayCircle, theory: FileText, pdf: FileDown } as const;
 const BLOCK_LABEL_FALLBACK = { video: 'Video', theory: 'Lý thuyết', pdf: 'Tài liệu PDF' } as const;
@@ -30,7 +31,7 @@ function ContentBlocksViewer({ lessonId }: { lessonId: number }) {
     queryFn: () => apiClient.get<LessonContentBlock[]>(`/lessons/${lessonId}/content-blocks`),
   });
 
-  if (blocks.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (blocks.isLoading) return <Loader />;
   if (!blocks.data || blocks.data.length === 0) {
     return <p className="text-sm text-muted">Bài học này chưa có nội dung.</p>;
   }
@@ -68,7 +69,7 @@ function PracticeSetsViewer({ lessonId }: { lessonId: number }) {
     queryFn: () => apiClient.get<PracticeSetSummary[]>(`/practice-sets?lessonId=${lessonId}`),
   });
 
-  if (sets.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (sets.isLoading) return <Loader />;
   if (!sets.data || sets.data.length === 0) {
     return <p className="text-sm text-muted">Bài học này chưa có bài luyện tập.</p>;
   }
@@ -156,7 +157,7 @@ export default function TeacherLessonViewPage() {
     queryFn: () => apiClient.get<LessonRatingSummary>(`/lessons/${lessonId}/ratings/summary`),
   });
 
-  if (lesson.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (lesson.isLoading) return <Loader />;
   if (!lesson.data) return <p className="text-sm text-red-600">Không tìm thấy bài học.</p>;
   const data = lesson.data;
 

@@ -11,6 +11,7 @@ import { TheoryContent } from '@/components/shared/theory-content';
 import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { Loader } from '@/components/ui/loader';
 
 /** Admins paste whatever URL YouTube gives them when they hit "Share"
  * (youtu.be/<id>, youtube.com/watch?v=<id>, /shorts/<id>...) — none of those
@@ -142,7 +143,7 @@ export function LessonPartContent({ lessonId, part }: { lessonId: number; part: 
   });
 
   if (lesson.isLoading || (blockId !== null && block.isLoading)) {
-    return <p className="text-sm text-muted">Đang tải...</p>;
+    return <Loader />;
   }
   if (!lesson.data) return <p className="text-sm text-red-600">Không tìm thấy bài học.</p>;
   if (blockId !== null && !block.data) {

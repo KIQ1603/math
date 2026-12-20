@@ -22,6 +22,7 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { ApiError, apiClient } from '@/lib/api-client';
+import { Loader } from '@/components/ui/loader';
 
 function formatPrice(price: string, currency: string) {
   const n = Number(price);
@@ -476,7 +477,7 @@ function MembershipPageContent() {
 
 export default function StudentMembershipPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Đang tải...</p>}>
+    <Suspense fallback={<Loader />}>
       <MembershipPageContent />
     </Suspense>
   );

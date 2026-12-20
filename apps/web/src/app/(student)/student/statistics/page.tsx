@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const TYPE_LABEL: Record<string, string> = {
   practice: 'Luyện tập',
@@ -57,7 +58,7 @@ export default function StudentStatisticsPage() {
     queryFn: () => apiClient.get<StatisticsBundle>('/statistics/me'),
   });
 
-  if (stats.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (stats.isLoading) return <Loader />;
   if (!stats.data) return null;
   const { lessonProgress, strengthsWeaknesses, history } = stats.data;
 

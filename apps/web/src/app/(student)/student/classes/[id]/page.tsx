@@ -28,6 +28,7 @@ import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useTakeFlow } from '@/lib/take-flow-context';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 type TabKey = 'chat' | 'assignments' | 'announcements' | 'schedule';
 
@@ -63,7 +64,7 @@ function AnnouncementsPanel({ classId }: { classId: number }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {announcements.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+      {announcements.isLoading && <Loader />}
       {announcements.data?.length === 0 && (
         <p className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
           Chưa có thông báo nào.
@@ -115,7 +116,7 @@ function AssignmentsPanel({ classId }: { classId: number }) {
     })),
   });
 
-  if (assignments.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (assignments.isLoading) return <Loader />;
   if (!assignments.data || assignments.data.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
@@ -330,7 +331,7 @@ function SchedulePanel({ classId }: { classId: number }) {
 
   return (
     <div className="flex flex-col gap-3">
-      {events.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+      {events.isLoading && <Loader />}
       {sorted.length === 0 && !events.isLoading && (
         <p className="rounded-2xl border border-dashed border-line p-6 text-sm text-muted">
           Chưa có sự kiện nào trong lịch học của lớp này.
@@ -370,7 +371,7 @@ export default function StudentClassDetailPage() {
     queryFn: () => apiClient.get<ClassSummary>(`/classes/${classId}`),
   });
 
-  if (klass.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (klass.isLoading) return <Loader />;
   if (!klass.data) return <p className="text-sm text-red-600">Không tìm thấy lớp học.</p>;
 
   return (

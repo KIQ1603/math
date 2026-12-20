@@ -14,6 +14,7 @@ import { ApiError, apiClient } from '@/lib/api-client';
 import { clearDraft, useDeadline, useDraft } from '@/lib/use-draft';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 interface StartResponse {
   submission: { id: number };
@@ -172,7 +173,7 @@ export function ExamFlow({ examId, backHref }: { examId: number; backHref?: stri
   });
 
   if (exam.isLoading || mySubmissions.isLoading)
-    return <p className="text-sm text-muted">Đang tải...</p>;
+    return <Loader />;
   if (!exam.data) return <p className="text-sm text-red-600">Không tìm thấy đề thi.</p>;
 
   if (started) {

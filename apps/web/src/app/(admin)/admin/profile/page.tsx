@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader } from '@/components/ui/loader';
 import type { UserProfile } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, ShieldCheck } from 'lucide-react';
@@ -97,7 +98,7 @@ export default function AdminProfilePage() {
   }
 
   if (profile.isLoading) {
-    return <p className="text-sm text-slate-500 dark:text-slate-400">Đang tải hồ sơ...</p>;
+    return <Loader label="Đang tải hồ sơ" />;
   }
   if (!profile.data) {
     return <p className="text-sm text-slate-500 dark:text-slate-400">Không tải được hồ sơ.</p>;

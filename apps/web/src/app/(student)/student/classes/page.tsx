@@ -18,6 +18,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { Loader } from '@/components/ui/loader';
 
 const STATUS_LABEL: Record<
   string,
@@ -106,7 +107,7 @@ export default function StudentClassesPage() {
         <JoinClassDialog />
       </div>
 
-      {classes.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+      {classes.isLoading && <Loader />}
       {classes.data && classes.data.length === 0 && (
         <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
           Bạn chưa tham gia lớp học nào. Nhấn &quot;Tham gia lớp&quot; để nhập mã lớp.

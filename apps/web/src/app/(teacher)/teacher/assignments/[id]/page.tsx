@@ -28,6 +28,7 @@ import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const STATUS_LABEL: Record<string, string> = {
   draft: 'Nháp',
@@ -326,7 +327,7 @@ export default function TeacherAssignmentResultPage() {
     });
   }, [submissions.data, search, statusFilter]);
 
-  if (assignment.isLoading) return <p className="text-sm text-slate-400">Đang tải...</p>;
+  if (assignment.isLoading) return <Loader />;
   if (!assignment.data) return <p className="text-sm text-red-600">Không tìm thấy bài tập.</p>;
   const data = assignment.data;
 

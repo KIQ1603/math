@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { QuestionForm, type QuestionFormPayload } from '@/components/shared/question-form';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
+import { Loader } from '@/components/ui/loader';
 
 export default function EditQuestionPage() {
   const params = useParams<{ id: string }>();
@@ -28,7 +29,7 @@ export default function EditQuestionPage() {
     onError: (err) => setError(err instanceof ApiError ? err.message : 'Không lưu được câu hỏi'),
   });
 
-  if (question.isLoading) return <p className="text-sm text-slate-400">Đang tải...</p>;
+  if (question.isLoading) return <Loader />;
   if (!question.data) return <p className="text-sm text-red-600">Không tìm thấy câu hỏi.</p>;
 
   return (

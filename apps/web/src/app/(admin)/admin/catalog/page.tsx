@@ -28,6 +28,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ApiError, apiClient } from '@/lib/api-client';
 import { useUrlStateFallback } from '@/lib/use-url-state-fallback';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const cardCls = 'rounded-xl border border-slate-200 dark:border-slate-700';
 const dialogCls =
@@ -1145,7 +1146,7 @@ function CatalogContent() {
 
 export default function AdminCatalogPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-400">Đang tải...</p>}>
+    <Suspense fallback={<Loader />}>
       <CatalogContent />
     </Suspense>
   );

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { apiClient } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { Loader } from '@/components/ui/loader';
 
 export function LessonComments({ lessonId, canModerate }: { lessonId: number; canModerate: boolean }) {
   const { user } = useAuth();
@@ -75,7 +76,7 @@ export function LessonComments({ lessonId, canModerate }: { lessonId: number; ca
       </form>
 
       <div className="flex flex-col gap-3">
-        {comments.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+        {comments.isLoading && <Loader />}
         {visibleComments.length === 0 && !comments.isLoading && (
           <p className="text-sm text-muted">Chưa có bình luận nào.</p>
         )}

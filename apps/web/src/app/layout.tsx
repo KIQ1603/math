@@ -4,6 +4,7 @@ import { ThemeProvider } from 'next-themes';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/lib/auth-context';
 import { QueryProvider } from '@/lib/query-provider';
+import { NavProgress } from '@/components/shared/nav-progress';
 import { RouteTracker } from '@/components/shared/route-tracker';
 import './globals.css';
 import './academy.css';
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans">
         <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem={false} storageKey="speedup-theme">
           <QueryProvider>
+            <NavProgress />
             <AuthProvider>{children}</AuthProvider>
           </QueryProvider>
           <RouteTracker />

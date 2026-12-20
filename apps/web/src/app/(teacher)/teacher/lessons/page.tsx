@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 export default function TeacherLessonsPage() {
   // Lessons are admin-authored system content (todo.md rule) — teachers only
@@ -25,7 +26,7 @@ export default function TeacherLessonsPage() {
         </p>
       </div>
 
-      {lessons.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+      {lessons.isLoading && <Loader />}
       {lessons.data && lessons.data.data.length === 0 && (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-400">
           Chưa có bài học nào.

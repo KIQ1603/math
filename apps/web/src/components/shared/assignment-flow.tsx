@@ -20,6 +20,7 @@ import { useAuth } from '@/lib/auth-context';
 import { clearDraft, useDeadline, useDraft } from '@/lib/use-draft';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 function scoreOf(s: AssignmentSubmissionSummary): number | null {
   const v = s.finalScore ?? s.autoScore;
@@ -390,7 +391,7 @@ export function AssignmentFlow({
   });
 
   if (assignment.isLoading || questions.isLoading || submissions.isLoading)
-    return <p className="text-sm text-muted">Đang tải...</p>;
+    return <Loader />;
   if (!assignment.data) return <p className="text-sm text-red-600">Không tìm thấy bài tập.</p>;
 
   if (!questions.data || questions.data.length === 0) {

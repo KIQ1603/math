@@ -33,6 +33,7 @@ import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const MULTIPLE_CHOICE_CODES = ['single_choice', 'multiple_choice', 'true_false'];
 
@@ -142,7 +143,7 @@ function QuestionCard({
 
           {expanded && (
             <div className="mt-3">
-              {detail.isLoading && <p className="text-xs text-slate-400">Đang tải...</p>}
+              {detail.isLoading && <Loader size="sm" />}
               {detail.data && typeCode !== 'essay' && (
                 <AnswerPreview
                   typeCode={typeCode}
@@ -452,7 +453,7 @@ export default function TeacherQuestionsPage() {
         </div>
       </div>
 
-      {questions.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+      {questions.isLoading && <Loader />}
       {questions.data && questions.data.data.length === 0 && (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-400">
           Chưa có câu hỏi nào phù hợp.

@@ -25,6 +25,7 @@ import { ApiError, apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 type TeacherClass = ClassSummary & {
   approvedMemberCount: number;
@@ -379,7 +380,7 @@ export default function TeacherClassesPage() {
         </div>
       </div>
 
-      {classesQuery.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+      {classesQuery.isLoading && <Loader />}
       {classes.length === 0 && !classesQuery.isLoading && (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-400">
           Bạn chưa tạo lớp học nào.

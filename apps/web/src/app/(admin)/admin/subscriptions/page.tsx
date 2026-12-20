@@ -9,6 +9,7 @@ import { AdminBadge, AdminButton, AdminCard, AdminInput, AdminSelect, AdminTexta
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { apiClient } from '@/lib/api-client';
 import { useSessionState } from '@/lib/use-session-state';
+import { Loader } from '@/components/ui/loader';
 
 const dialogCls =
   'border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-[#1e293b] dark:text-slate-100';
@@ -247,7 +248,7 @@ function SubscriptionsContent() {
 
 export default function AdminSubscriptionsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-400">Đang tải...</p>}>
+    <Suspense fallback={<Loader />}>
       <SubscriptionsContent />
     </Suspense>
   );

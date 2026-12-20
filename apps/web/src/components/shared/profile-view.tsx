@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader } from '@/components/ui/loader';
 import type { UserProfile } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, ShieldCheck, User, Clock, Activity, CalendarDays } from 'lucide-react';
@@ -101,14 +102,7 @@ export function ProfileView() {
 
   // Loading & Error States
   if (profile.isLoading) {
-    return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-accent border-t-transparent" />
-          <p className="text-sm font-medium text-muted">Đang tải hồ sơ...</p>
-        </div>
-      </div>
-    );
+    return <Loader size="lg" label="Đang tải hồ sơ" className="min-h-[40vh]" />;
   }
   
   if (!profile.data) {

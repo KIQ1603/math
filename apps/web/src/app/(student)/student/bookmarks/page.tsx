@@ -9,6 +9,7 @@ import { MathContent } from '@/components/shared/math-content';
 import { apiClient } from '@/lib/api-client';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 type TabKey = 'questions' | 'lessons';
 
@@ -192,7 +193,7 @@ function QuestionBookmarksTab() {
         </div>
       </div>
 
-      {bookmarks.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+      {bookmarks.isLoading && <Loader />}
       {bookmarks.data?.length === 0 && (
         <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
           Bạn chưa lưu câu hỏi nào. Nhấn biểu tượng lưu ở mỗi câu hỏi khi làm bài để thêm vào đây.
@@ -242,7 +243,7 @@ function LessonBookmarksTab() {
         )}
       </div>
 
-      {bookmarks.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+      {bookmarks.isLoading && <Loader />}
       {bookmarks.data?.length === 0 && (
         <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
           Bạn chưa lưu bài học nào. Mở một bài học và nhấn biểu tượng lưu để thêm vào đây.

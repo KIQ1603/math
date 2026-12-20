@@ -6,6 +6,7 @@ import { Clock3, ListChecks, Target } from 'lucide-react';
 import { QuestionReviewCard } from '@/components/shared/answer-review';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 function scoreColor(score: number | string | null) {
   const n = score === null ? null : Number(score);
@@ -30,7 +31,7 @@ export function ExamSubmissionReviewPanel({ submissionId }: { submissionId: numb
     enabled: !!review.data,
   });
 
-  if (review.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (review.isLoading) return <Loader />;
   if (!review.data) return null;
 
   const { submission, results, solutionRevealed } = review.data;

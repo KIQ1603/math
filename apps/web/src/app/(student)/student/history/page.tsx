@@ -20,6 +20,7 @@ import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const TYPE_LABEL: Record<string, string> = {
   practice: 'Luyện tập',
@@ -205,7 +206,7 @@ function HistoryContent() {
   const totalHours = Math.floor(totalSeconds / 3600);
   const totalMinutes = Math.round((totalSeconds % 3600) / 60);
 
-  if (stats.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (stats.isLoading) return <Loader />;
 
   return (
     <div className="flex max-w-5xl flex-col gap-6 md:gap-8">
@@ -357,7 +358,7 @@ function HistoryContent() {
 
 export default function StudentHistoryPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Đang tải...</p>}>
+    <Suspense fallback={<Loader />}>
       <HistoryContent />
     </Suspense>
   );

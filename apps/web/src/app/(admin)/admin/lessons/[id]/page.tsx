@@ -8,6 +8,7 @@ import { useParams } from 'next/navigation';
 import { AdminCard } from '@/components/shared/admin-ui';
 import { apiClient } from '@/lib/api-client';
 import { LessonEditor } from '../lesson-editor';
+import { Loader } from '@/components/ui/loader';
 
 export default function AdminLessonDetailPage() {
   const params = useParams<{ id: string }>();
@@ -18,7 +19,7 @@ export default function AdminLessonDetailPage() {
     queryFn: () => apiClient.get<LessonSummary>(`/lessons/${lessonId}`),
   });
 
-  if (lesson.isLoading) return <p className="text-sm text-slate-400">Đang tải...</p>;
+  if (lesson.isLoading) return <Loader />;
   if (!lesson.data) return <p className="text-sm text-red-600">Không tìm thấy bài học.</p>;
   const data = lesson.data;
 

@@ -16,6 +16,7 @@ import { LessonPartsMenu } from '@/components/shared/lesson-parts-menu';
 import { apiClient } from '@/lib/api-client';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 function LessonAccordionItem({ gradeId, lesson }: { gradeId: number; lesson: LessonSummary }) {
   const [open, setOpen] = useSessionState(`mv:acc:lesson:${lesson.id}`, false);
@@ -113,7 +114,7 @@ function LessonList({
 
   return (
     <div className="divide-y divide-line border-t border-line p-2">
-      {lessons.isLoading && <p className="p-2 text-sm text-muted">Đang tải...</p>}
+      {lessons.isLoading && <Loader />}
       {lessons.data?.data.length === 0 && (
         <p className="p-2 text-sm text-muted">Chưa có bài học nào.</p>
       )}
@@ -228,7 +229,7 @@ export function TopicGroupAccordionItem({
       </summary>
       {open && (
         <div className="flex flex-col gap-2 border-t border-line p-3">
-          {topics.isLoading && <p className="text-sm text-muted">Đang tải...</p>}
+          {topics.isLoading && <Loader />}
           {topics.data?.length === 0 && <p className="text-sm text-muted">Chưa có chủ đề nào.</p>}
           {topics.data?.map((topic) => (
             <TopicAccordionItem key={topic.id} gradeId={gradeId} topic={topic} />

@@ -36,6 +36,7 @@ import { apiClient } from '@/lib/api-client';
 import { queryKeys } from '@/lib/query-keys';
 import { useSessionState } from '@/lib/use-session-state';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
 
 const STATUS_LABEL: Record<string, string> = {
   draft: 'Nháp',
@@ -86,7 +87,7 @@ function StatsTab({ classId }: { classId: number }) {
   }));
   const maxCount = Math.max(1, ...buckets.map((b) => b.count));
 
-  if (overview.isLoading) return <p className="text-sm text-slate-400">Đang tải...</p>;
+  if (overview.isLoading) return <Loader />;
 
   return (
     <div className="animate-[fadeIn_0.3s_ease-in-out] space-y-6">
@@ -455,7 +456,7 @@ function AssignmentsTab({ classId, approvedCount }: { classId: number; approvedC
         />
       </div>
 
-      {assignments.isLoading && <p className="text-sm text-slate-400">Đang tải...</p>}
+      {assignments.isLoading && <Loader />}
       {filtered.length === 0 && !assignments.isLoading && (
         <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-400">
           Chưa có bài tập nào.
@@ -597,7 +598,7 @@ export default function TeacherClassManagePage() {
     0,
   );
 
-  if (klass.isLoading) return <p className="text-sm text-slate-400">Đang tải...</p>;
+  if (klass.isLoading) return <Loader />;
   if (!klass.data) return <p className="text-sm text-red-600">Không tìm thấy lớp học.</p>;
   const data = klass.data;
 
