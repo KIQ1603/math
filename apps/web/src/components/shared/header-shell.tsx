@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { NotificationBell } from '@/components/shared/notification-bell';
+import { StudentSearch } from '@/components/shared/student-search';
 import { UserMenu } from '@/components/shared/user-menu';
 import type { NavItem } from '@/lib/nav-config';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,18 @@ export function HeaderShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((o) => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   
   // Logic ẩn hiện Header khi cuộn
   const [isVisible, setIsVisible] = useState(true);
@@ -165,12 +178,17 @@ export function HeaderShell({
 
             {/* Tools & Settings */}
             <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-              <button type="button" className={searchButtonClass} aria-label="Tìm kiếm">
+              <button type="button" onClick={() => setSearchOpen(true)} className={searchButtonClass} aria-label="Tìm kiếm">
                 <Search className="h-3.5 w-3.5 shrink-0 opacity-75" />
                 <span className="truncate text-[13px] font-medium">Tìm bài học, đề thi...</span>
               </button>
 
-              <button type="button" className={cn(toolButtonClass, 'lg:hidden')} aria-label="Tìm kiếm">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className={cn(toolButtonClass, 'lg:hidden')}
+                aria-label="Tìm kiếm"
+              >
                 <Search className="h-4 w-4" />
               </button>
 
@@ -192,6 +210,11 @@ export function HeaderShell({
               <span className="hidden h-5 w-px bg-slate-200 dark:bg-slate-700/80 sm:block" aria-hidden="true" />
 
               <UserMenu extraItems={menuExtraItems} />
+              <StudentSearch
+                open={searchOpen}
+                onOpenChange={setSearchOpen}
+                pages={[...navItems, ...(menuExtraItems ?? [])]}
+              />
             </div>
           </nav>
         </div>
