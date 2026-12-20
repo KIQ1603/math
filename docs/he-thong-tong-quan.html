@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeedUp — Tài liệu tổng quan hệ thống</title>
+<style>
+:root{
+  --bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--accent:#2563eb;--accent-soft:#dbeafe;
+  --ok:#059669;--ok-soft:#d1fae5;--warn:#d97706;--warn-soft:#fef3c7;--bad:#dc2626;--bad-soft:#fee2e2;
+  --stu:#2563eb;--tea:#0d9488;--adm:#7c3aed;--code:#f1f5f9;--shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px -12px rgba(15,23,42,.12);
+}
+[data-theme=dark]{
+  --bg:#0b1120;--card:#111a2e;--ink:#e8eef8;--muted:#93a4bd;--line:#1f2d47;--accent:#60a5fa;--accent-soft:#16284a;
+  --ok:#34d399;--ok-soft:#0d2e26;--warn:#fbbf24;--warn-soft:#33270b;--bad:#f87171;--bad-soft:#3a1517;
+  --stu:#60a5fa;--tea:#2dd4bf;--adm:#a78bfa;--code:#0b1427;--shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+code{background:var(--code);padding:.12em .4em;border-radius:6px}
+header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 20px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .brand{font-weight:800;letter-spacing:-.02em}
+header.top .brand b{color:var(--accent)}
+header.top input{flex:1;max-width:420px;margin-left:auto;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+button.ghost{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:7px 11px;cursor:pointer;font:inherit}
+button.ghost:hover{border-color:var(--accent)}
+#menuBtn{display:none}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto}
+nav.side{position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);overflow:auto;padding:18px 12px 40px 20px;border-right:1px solid var(--line)}
+nav.side a{display:block;padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-size:14px}
+nav.side a:hover{background:var(--accent-soft);color:var(--ink)}
+nav.side a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side .grp{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 10px 4px}
+main{padding:28px 28px 80px;min-width:0}
+section{margin-bottom:56px}
+h1{font-size:34px;letter-spacing:-.03em;line-height:1.15;margin:0 0 8px}
+h2{font-size:25px;letter-spacing:-.02em;margin:0 0 6px}
+h2 .n{color:var(--accent);margin-right:8px}
+h3{font-size:17px;margin:22px 0 8px}
+p.lead{color:var(--muted);font-size:16px;max-width:760px;margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.1}
+.stat span{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid transparent}
+.p-stu{background:color-mix(in srgb,var(--stu) 14%,transparent);color:var(--stu)}
+.p-tea{background:color-mix(in srgb,var(--tea) 14%,transparent);color:var(--tea)}
+.p-adm{background:color-mix(in srgb,var(--adm) 14%,transparent);color:var(--adm)}
+.p-ok{background:var(--ok-soft);color:var(--ok)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-all{background:var(--code);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+/* features */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+details.feat{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.feat summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;padding:13px 16px;font-weight:650}
+details.feat summary::-webkit-details-marker{display:none}
+details.feat summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.feat[open] summary::before{transform:rotate(90deg)}
+details.feat summary .sp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.fbody{padding:2px 18px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px}
+.fbody h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.fbody ul,.fbody ol{margin:0;padding-left:20px}
+.fbody li{margin:2px 0}
+.fbody .full{grid-column:1/-1}
+.hide{display:none!important}
+/* flows */
+.flow{display:flex;flex-direction:column;gap:0;margin:14px 0}
+.step{display:grid;grid-template-columns:34px 1fr;gap:12px;position:relative;padding-bottom:14px}
+.step:not(:last-child)::before{content:"";position:absolute;left:16px;top:34px;bottom:0;width:2px;background:var(--line)}
+.step .dot{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.step .t{font-weight:650}
+.step .d{color:var(--muted);font-size:14px}
+.step .tag{font-size:11px;margin-left:6px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sw button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:10px;cursor:pointer;font:inherit}
+.sw button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.lane{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.node{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 11px;font-size:13px;font-weight:600}
+.node.db{border-color:var(--adm)}.node.cache{border-color:var(--warn)}.node.ext{border-color:var(--tea)}.node.web{border-color:var(--stu)}
+.arrow{color:var(--muted)}
+svg text{font-family:inherit}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.erd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.erd .grp{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px}
+.erd h4{margin:0 0 8px;font-size:14px}
+.erd .tags{display:flex;gap:5px;flex-wrap:wrap}
+.erd .tags span{background:var(--code);border-radius:6px;padding:2px 7px;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+.erd p{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw1{width:86px;font-size:12px}
+.sw1 i{display:block;height:44px;border-radius:10px;border:1px solid var(--line);margin-bottom:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.55}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:14px}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+.note.bad{border-color:var(--bad);background:var(--bad-soft)}
+mark{background:#fde047;color:#111;border-radius:3px}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:fixed;left:0;top:57px;z-index:25;width:270px;background:var(--card);transform:translateX(-102%);transition:transform .2s;height:calc(100vh - 57px)}
+  nav.side.open{transform:none}
+  #menuBtn{display:inline-block}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .erd{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main{padding:20px 16px 80px}
+  .fbody{grid-template-columns:1fr}
+}
+@media(max-width:600px){.g2,.g3,.g4,.erd{grid-template-columns:1fr}h1{font-size:27px}}
+@media print{header.top,nav.side{display:none}.layout{display:block}details.feat{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ghost" id="menuBtn" aria-label="Mở mục lục">☰</button>
+  <div class="brand">Speed<b>Up</b> · Tài liệu hệ thống</div>
+  <input id="q" type="search" placeholder="Tìm tính năng, API, bảng dữ liệu…  (nhấn /)" aria-label="Tìm kiếm">
+  <button class="ghost" id="themeBtn" aria-label="Đổi giao diện sáng/tối">◐</button>
+</header>
+
+<div class="layout">
+<nav class="side" id="side"></nav>
+<main id="main">
+
+<!-- ============ 1. TỔNG QUAN ============ -->
+<section id="tong-quan">
+  <h1>SpeedUp — nền tảng học &amp; thi Toán</h1>
+  <p class="lead">Một ứng dụng web cho ba nhóm người dùng: <b>học sinh</b> học bài và làm bài, <b>giáo viên</b> quản lớp, giao bài, ra đề, chấm điểm, <b>quản trị viên</b> soạn nội dung, quản lý người dùng và doanh thu. Tài liệu này mô tả hệ thống <i>đang có trong mã nguồn</i>: tính năng, dữ liệu chạy thế nào, giao diện ra sao, và cái gì đã hoàn thiện hay còn thiếu.</p>
+  <div class="grid g4">
+    <div class="card stat"><b>3</b><span>vai trò: học sinh, giáo viên, quản trị</span></div>
+    <div class="card stat"><b>18</b><span>module backend (NestJS)</span></div>
+    <div class="card stat"><b>66</b><span>màn hình (21 học sinh · 17 giáo viên · 23 quản trị · 5 chung)</span></div>
+    <div class="card stat"><b>58</b><span>bảng dữ liệu (PostgreSQL / Prisma)</span></div>
+  </div>
+  <h3>Công nghệ</h3>
+  <div class="grid g3">
+    <div class="card"><b>Frontend</b><br><span class="mono">apps/web</span><br>Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, React Query, KaTeX (hiển thị công thức), next-themes (sáng/tối).</div>
+    <div class="card"><b>Backend</b><br><span class="mono">apps/api</span><br>NestJS 10, Prisma 5, PostgreSQL, Redis, Socket.IO (chat lớp), JWT, Throttler (giới hạn tần suất), Resend (email), PayOS (thanh toán).</div>
+    <div class="card"><b>Dùng chung</b><br><span class="mono">packages/shared-types</span><br>Kiểu TypeScript chung cho API và web, nên hai bên luôn khớp. Quản lý bằng pnpm workspace + turbo.</div>
+  </div>
+  <div class="note">Mọi dữ liệu thuộc một "tenant" duy nhất (<code>tenantId = 1</code>). Cột này có sẵn để mở rộng nhiều trường học về sau, nhưng hiện chưa dùng nhiều tenant.</div>
+</section>
+
+<!-- ============ 2. KIẾN TRÚC ============ -->
+<section id="kien-truc">
+  <h2><span class="n">1</span>Kiến trúc tổng thể</h2>
+  <p class="lead">Trình duyệt chỉ nói chuyện với API qua HTTP (và WebSocket cho chat). Mọi quyền truy cập đều được kiểm tra ở API, không tin vào giao diện.</p>
+  <div class="card">
+  <svg viewBox="0 0 900 330" width="100%" role="img" aria-label="Sơ đồ kiến trúc">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a3b8"/></marker></defs>
+    <g font-size="13" font-weight="600" text-anchor="middle">
+      <rect x="10" y="120" width="150" height="90" rx="14" fill="var(--accent-soft)" stroke="var(--stu)"/>
+      <text x="85" y="150" fill="var(--ink)">Trình duyệt</text><text x="85" y="170" font-size="11" font-weight="400" fill="var(--muted)">Next.js (cổng 3000/3200)</text><text x="85" y="187" font-size="11" font-weight="400" fill="var(--muted)">React Query + token</text>
+      <rect x="250" y="40" width="200" height="250" rx="16" fill="var(--card)" stroke="var(--line)"/>
+      <text x="350" y="64" fill="var(--ink)">API NestJS (cổng 4000)</text>
+      <rect x="266" y="78" width="168" height="34" rx="9" fill="var(--code)"/><text x="350" y="100" fill="var(--ink)" font-size="12">JwtAuthGuard · xác thực</text>
+      <rect x="266" y="118" width="168" height="34" rx="9" fill="var(--code)"/><text x="350" y="140" fill="var(--ink)" font-size="12">UserThrottlerGuard · giới hạn</text>
+      <rect x="266" y="158" width="168" height="34" rx="9" fill="var(--code)"/><text x="350" y="180" fill="var(--ink)" font-size="12">TenantGuard · RolesGuard</text>
+      <rect x="266" y="198" width="168" height="34" rx="9" fill="var(--accent-soft)"/><text x="350" y="220" fill="var(--ink)" font-size="12">18 module nghiệp vụ</text>
+      <rect x="266" y="238" width="168" height="34" rx="9" fill="var(--accent-soft)"/><text x="350" y="260" fill="var(--ink)" font-size="12">Socket.IO (chat lớp)</text>
+      <rect x="560" y="30" width="150" height="70" rx="14" fill="var(--card)" stroke="var(--adm)"/><text x="635" y="62" fill="var(--ink)">PostgreSQL</text><text x="635" y="80" font-size="11" font-weight="400" fill="var(--muted)">58 bảng · Prisma</text>
+      <rect x="560" y="120" width="150" height="70" rx="14" fill="var(--card)" stroke="var(--warn)"/><text x="635" y="152" fill="var(--ink)">Redis</text><text x="635" y="170" font-size="11" font-weight="400" fill="var(--muted)">cache · khóa đăng nhập</text>
+      <rect x="560" y="210" width="150" height="80" rx="14" fill="var(--card)" stroke="var(--tea)"/><text x="635" y="240" fill="var(--ink)">Dịch vụ ngoài</text><text x="635" y="258" font-size="11" font-weight="400" fill="var(--muted)">PayOS · Resend · Google</text><text x="635" y="273" font-size="11" font-weight="400" fill="var(--muted)">AI: OpenAI, Claude…</text>
+    </g>
+    <g stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#ar)">
+      <path d="M160 165H248"/><path d="M450 70H558"/><path d="M450 155H558"/><path d="M450 250H558"/>
+    </g>
+    <g font-size="11" fill="var(--muted)" text-anchor="middle"><text x="204" y="156">HTTP / WS</text><text x="504" y="62">Prisma</text><text x="504" y="147">ioredis</text><text x="504" y="242">HTTPS</text></g>
+    <path d="M710 245Q800 245 800 165Q800 100 440 280" stroke="#94a3b8" stroke-dasharray="4 4" stroke-width="1.5" fill="none" marker-end="url(#ar)" opacity=".0"/>
+    <g font-size="12" fill="var(--muted)"><text x="730" y="236">PayOS gọi ngược webhook</text><text x="730" y="252">về API khi khách trả tiền</text></g>
+  </svg>
+  </div>
+  <h3>Chuỗi bảo vệ mỗi yêu cầu</h3>
+  <div class="flow" id="guardFlow"></div>
+  <h3>Cấu trúc thư mục</h3>
+<pre>math/
+├─ apps/
+│  ├─ api/            NestJS: src/modules/01-auth … 18-analytics, prisma/schema.prisma
+│  └─ web/            Next.js: src/app/(auth|student|teacher|admin|marketing), src/components, src/lib
+├─ packages/shared-types/   kiểu dùng chung API ↔ web
+├─ docs/              tài liệu (file này, define.md, tech.md, db.dbml)
+├─ docker-compose.dev.yml   Postgres + Redis cho máy dev
+└─ .github/workflows/ci.yml  kiểm tra tự động (tsc, eslint, jest, build)</pre>
+</section>
+
+<!-- ============ 3. VAI TRÒ ============ -->
+<section id="vai-tro">
+  <h2><span class="n">2</span>Vai trò &amp; phân quyền</h2>
+  <p class="lead">Mỗi người dùng có đúng một vai trò. Vai trò quyết định menu họ thấy và API họ được gọi.</p>
+  <div class="grid g3" id="roleCards"></div>
+  <h3>Ma trận quyền chính</h3>
+  <div class="tablewrap"><table id="permTable"></table></div>
+  <div class="note">Các quyền "chỉ của mình" được kiểm tra trong từng service: ví dụ giáo viên chỉ xem được học sinh trong lớp của mình, học sinh chỉ xem được bài làm của chính mình, và đề/bài tập nháp không hiện cho học sinh.</div>
+</section>
+
+<!-- ============ 4. TÍNH NĂNG ============ -->
+<section id="tinh-nang">
+  <h2><span class="n">3</span>Tính năng theo vai trò</h2>
+  <p class="lead">Mỗi mục mở ra gồm: nó làm gì, người dùng thao tác thế nào, dữ liệu đi qua đâu, và mức hoàn thiện.</p>
+  <div class="tabs" id="featTabs"></div>
+  <div id="featList"></div>
+</section>
+
+<!-- ============ 5. LUỒNG DỮ LIỆU ============ -->
+<section id="luong-du-lieu">
+  <h2><span class="n">4</span>Dữ liệu đi thế nào</h2>
+  <p class="lead">Chọn một luồng để xem từng bước từ lúc người dùng bấm đến lúc dữ liệu nằm trong database và các hiệu ứng kèm theo.</p>
+  <div class="sw" id="flowSw"></div>
+  <div class="card"><div id="flowOut"></div></div>
+</section>
+
+<!-- ============ 6. DỮ LIỆU ============ -->
+<section id="mo-hinh-du-lieu">
+  <h2><span class="n">5</span>Mô hình dữ liệu</h2>
+  <p class="lead">58 bảng chia thành các nhóm. Nội dung học đi theo chuỗi <b>Khối → Bộ sách → Chương → Bài học</b> (nhánh sách giáo khoa) hoặc <b>Nhóm chuyên đề → Chuyên đề → Bài học</b> (nhánh nâng cao).</p>
+  <div class="erd" id="erd"></div>
+  <h3>Quan hệ cốt lõi</h3>
+  <pre>Grade ─1:n─ TextbookSet ─1:n─ Chapter ─┐
+TopicGroup ─1:n─ Topic ─────────────────┼─1:n─ Lesson ─┬─ LessonContentBlock (video · lý thuyết · PDF)
+                                        │              ├─ LessonExample
+Question ─n:n─ PracticeSet (qua PracticeSetQuestion)   ├─ PracticeSet  ─ PracticeAttempt
+Question ─n:n─ Assignment  (qua AssignmentQuestion)    └─ LessonPartProgress (tiến độ từng phần)
+Question ─n:n─ Exam        (qua ExamQuestionPool) ─ ExamCode (mã đề) ─ ExamSubmission
+
+Class ─ ClassMember (học sinh, trạng thái chờ duyệt/đã duyệt) ─ Assignment · Exam · ClassMessage · ClassScheduleEvent
+MembershipPlan ─ UserMembership ─ Payment ─ Coupon</pre>
+  <h3>Cách câu hỏi được lưu</h3>
+  <p>Mỗi câu hỏi có <code>questionType</code>, <code>options</code> (JSON) và <code>correctAnswer</code> (JSON). Dạng của hai cột JSON phụ thuộc loại câu:</p>
+  <div class="tablewrap"><table id="qTable"></table></div>
+  <div class="note warn">Khi gửi câu hỏi cho học sinh, API dùng một bản "an toàn" (<code>safe-question-select</code>) <b>bỏ đáp án đúng và lời giải</b>. Lời giải chỉ được trả về sau khi học sinh đã nộp bài và giáo viên cho phép công khai.</div>
+</section>
+
+<!-- ============ 7. THIẾT KẾ ============ -->
+<section id="thiet-ke">
+  <h2><span class="n">6</span>Thiết kế giao diện</h2>
+  <p class="lead">Giao diện dùng chung một bộ màu và thành phần, hỗ trợ sáng/tối. Mỗi vai trò có "vỏ" điều hướng riêng.</p>
+  <div class="grid g3">
+    <div class="card"><b>Học sinh</b><br><span class="pill p-stu">Header trên cùng</span><p>Thanh điều hướng ngang gọn, tự ẩn khi cuộn xuống. Dashboard có lời chào, chuỗi ngày học, thẻ "Đang học dở dang", 4 lối tắt, danh sách sắp đến hạn.</p></div>
+    <div class="card"><b>Giáo viên &amp; Quản trị</b><br><span class="pill p-tea">Sidebar bên trái</span><p>Menu dọc có thể thu gọn, nhiều mục quản lý. Thanh trên cùng có chuông thông báo, nút đổi sáng/tối, menu người dùng.</p></div>
+    <div class="card"><b>Màn làm bài</b><br><span class="pill p-all">Toàn màn hình</span><p>Giao diện riêng, không có menu: đồng hồ, bảng câu hỏi, nút nộp bài. Trên điện thoại, bảng câu hỏi là ngăn kéo từ dưới lên.</p></div>
+  </div>
+  <h3>Các thành phần chung</h3>
+  <ul>
+    <li><b>Hiển thị công thức</b>: KaTeX qua <code>MathContent</code>, dùng ở đề bài, lời giải và lý thuyết.</li>
+    <li><b>Khung làm bài dùng chung</b> <code>QuestionTakingShell</code> cho đề thi, bài tập và luyện tập: đồng hồ (cam dưới 5 phút, đỏ nhấp nháy dưới 1 phút), "Đã lưu tự động", gắn cờ câu, bảng câu hỏi, hộp xác nhận nộp.</li>
+    <li><b>Ô nhập đáp án</b> <code>QuestionAnswerInput</code> cho 5 loại câu tự động chấm; câu Đúng/Sai bấm lại nút đã chọn để bỏ chọn.</li>
+    <li><b>Trang xem lại</b> <code>AnswerReview</code>: hiện đáp án đã chọn, đáp án đúng và lời giải nếu được phép.</li>
+    <li><b>Chat lớp, chuông thông báo, hồ sơ cá nhân, bảng xếp hạng</b> là các thành phần dùng chung giữa vai trò.</li>
+  </ul>
+  <h3>Màu sắc &amp; chế độ tối</h3>
+  <div class="swatches" id="swatches"></div>
+  <p>Màu nền, chữ, viền là biến CSS (<code>--bg</code>, <code>--ink</code>, <code>--line</code>…) đổi theo <code>data-theme</code>. Các nhãn màu pastel viết cho nền sáng (như <code>bg-blue-50</code>) có quy tắc riêng trong <code>globals.css</code> để chuyển thành màu trong suốt ở chế độ tối.</p>
+  <h3>Trên điện thoại</h3>
+  <ul>
+    <li>Màn làm bài có thanh dưới cùng (bảng câu hỏi + nộp bài), chừa chỗ cho thanh vuốt của iPhone (<code>safe-area</code>).</li>
+    <li>Menu sidebar chuyển thành ngăn kéo; các lưới thẻ giảm số cột.</li>
+  </ul>
+</section>
+
+<!-- ============ 8. THAO TÁC ============ -->
+<section id="thao-tac">
+  <h2><span class="n">7</span>Hướng dẫn thao tác</h2>
+  <p class="lead">Các kịch bản dùng thật, theo từng vai trò.</p>
+  <div class="sw" id="howSw"></div>
+  <div class="card"><div id="howOut"></div></div>
+</section>
+
+<!-- ============ 9. QUY TẮC ============ -->
+<section id="quy-tac">
+  <h2><span class="n">8</span>Quy tắc nghiệp vụ &amp; bảo mật</h2>
+  <div class="grid g2" id="rules"></div>
+  <h3>Giới hạn tần suất</h3>
+  <div class="tablewrap"><table id="rateTable"></table></div>
+</section>
+
+<!-- ============ 10. HOÀN THIỆN ============ -->
+<section id="hoan-thien">
+  <h2><span class="n">9</span>Mức độ hoàn thiện</h2>
+  <p class="lead">Đánh giá thẳng thắn dựa trên việc rà soát mã nguồn và các lần chạy thử. Cột "Kiểm chứng" ghi rõ đã thử đến đâu.</p>
+  <div class="legend"><span><i style="background:var(--ok)"></i>Hoàn thiện</span><span><i style="background:var(--warn)"></i>Dùng được, còn hạn chế</span><span><i style="background:var(--bad)"></i>Cần cấu hình / chưa xong</span></div>
+  <div class="tablewrap"><table id="doneTable"></table></div>
+  <h3>Việc còn tồn đọng</h3>
+  <div id="todo"></div>
+</section>
+
+<!-- ============ 11. CHẠY ============ -->
+<section id="chay-local">
+  <h2><span class="n">10</span>Chạy &amp; triển khai</h2>
+  <h3>Chạy trên máy (dev)</h3>
+<pre># 1. Cơ sở dữ liệu (Postgres + Redis)
+pnpm db:up
+
+# 2. Cài và dựng
+pnpm install
+cp apps/api/.env.example apps/api/.env       # điền JWT secret, DB, Redis…
+pnpm db:migrate && pnpm db:seed              # tạo bảng + dữ liệu gốc (vai trò, loại câu, độ khó…)
+
+# 3. Chạy
+pnpm dev                                     # API :4000, web :3000
+# hoặc riêng:  pnpm dev:api   |   pnpm dev:web
+</pre>
+  <div class="note warn">Nếu cổng 3000 đã bị dự án khác chiếm, chạy web bằng <code>pnpm --filter @mathverse/web exec next dev -p 3200</code>. File <code>.env</code> của API đã cho phép CORS cho cổng 3200.</div>
+  <h3>Biến môi trường quan trọng</h3>
+  <div class="tablewrap"><table id="envTable"></table></div>
+  <h3>Triển khai</h3>
+  <ul>
+    <li>Gói VPS tối thiểu nên <b>2 vCPU / 2 GB RAM</b>. Gói 1 GB không đủ cho bước build Next.js.</li>
+    <li>Chạy sau nginx thì đặt <code>TRUST_PROXY=1</code> để giới hạn tần suất tính theo IP thật của khách.</li>
+    <li>Triển khai API và web <b>cùng lúc</b>: luyện tập ngẫu nhiên giờ yêu cầu web gửi kèm <code>questionIds</code>.</li>
+    <li>Kiến trúc đề xuất cho môi trường lớn (AWS ECS, RDS, ElastiCache…) có trong <code>docs/tech.md</code>.</li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+/* =========================================================
+   DỮ LIỆU TÀI LIỆU — sửa nội dung tại đây
+   ========================================================= */
+const ROLE = {
+  stu:{label:'Học sinh',cls:'p-stu'}, tea:{label:'Giáo viên',cls:'p-tea'}, adm:{label:'Quản trị',cls:'p-adm'}, all:{label:'Mọi vai trò',cls:'p-all'}
+};
+const ST = {ok:['Hoàn thiện','p-ok'], lim:['Còn hạn chế','p-warn'], cfg:['Cần cấu hình','p-bad']};
+
+const GUARDS = [
+  ['JwtAuthGuard','Đọc token đăng nhập (JWT, sống 15 phút). Trang đánh dấu công khai (đăng nhập, đăng ký, webhook thanh toán) được bỏ qua.'],
+  ['UserThrottlerGuard','Đếm số lần gọi theo <b>tài khoản</b> (hoặc IP nếu chưa đăng nhập). Mặc định 600 lần/phút, các API nhạy cảm chặt hơn.'],
+  ['TenantGuard','Gắn mọi truy vấn vào đúng tenant của người dùng.'],
+  ['RolesGuard','So vai trò với <code>@Roles(...)</code> của API đó. Sai vai trò trả 403.'],
+  ['Service nghiệp vụ','Kiểm tra quyền chi tiết: "có phải lớp của giáo viên này không", "bài này của học sinh này không", "bài học đã công bố chưa"…']
+];
+
+const ROLES = [
+  {k:'stu',t:'Học sinh',d:'Tự đăng ký hoặc đăng nhập Google. Học bài, luyện tập, làm bài tập và đề thi trong lớp, theo dõi tiến độ, nhận huy hiệu, hỏi trợ lý AI (cần gói Premium).',m:'Tổng quan · Bài học · Kiểm tra · Lớp học · Thống kê · Thành tích · Trợ lý AI · Gói thành viên'},
+  {k:'tea',t:'Giáo viên',d:'Tự đăng ký (hoặc admin tạo). Tạo lớp, duyệt học sinh, soạn câu hỏi riêng, giao bài tập, ra đề thi, chấm tự luận, xem thống kê lớp, nhắn tin cho lớp.',m:'Tổng quan · Lớp học · Câu hỏi · Bài tập · Đề thi · Lịch · Chat · Thống kê'},
+  {k:'adm',t:'Quản trị viên',d:'Chỉ được tạo bằng tay (database hoặc admin khác). Soạn toàn bộ nội dung học, câu hỏi hệ thống, quản lý người dùng, gói, mã giảm giá, thanh toán, cài đặt, kiểm duyệt.',m:'Tổng quan · Danh mục · Bài học · Câu hỏi · Đề thi · Người dùng · Gói · Thanh toán · Báo cáo · Cài đặt'}
+];
+
+const PERM = {
+  head:['Hành động','Học sinh','Giáo viên','Quản trị'],
+  rows:[
+   ['Xem bài học đã công bố','✓ (nội dung Premium cần gói)','✓','✓ (cả bản nháp)'],
+   ['Soạn / sửa bài học, chương, danh mục','—','—','✓'],
+   ['Tạo câu hỏi','—','✓ (câu của mình)','✓ (câu hệ thống)'],
+   ['Dùng câu hỏi vào bài tập / đề thi','—','Câu hệ thống + câu của mình','Câu hệ thống'],
+   ['Tạo lớp, duyệt học sinh','—','✓ (lớp của mình)','✓'],
+   ['Giao bài tập, tạo đề thi','—','✓ (cho lớp của mình)','✓'],
+   ['Làm bài luyện tập / bài tập / đề thi','✓','—','—'],
+   ['Chấm tự luận','—','✓ (bài của lớp mình)','✓'],
+   ['Xem thống kê một học sinh','Của chính mình','Học sinh trong lớp mình','Tất cả'],
+   ['Bảng xếp hạng lớp','✓ nếu là thành viên','✓ (lớp mình)','✓'],
+   ['Trợ lý AI','Cần gói Premium đang hiệu lực','✓ luôn có','✓'],
+   ['Mua gói, dùng mã giảm giá','✓','✓ (theo vai trò gói)','—'],
+   ['Quản lý người dùng, gói, thanh toán, cài đặt','—','—','✓'],
+   ['Kiểm duyệt bình luận / tin nhắn','—','Ẩn trong lớp','✓']
+  ]
+};
+
+/* ---- Tính năng ----
+ r: vai trò | s: trạng thái | what | how(thao tác) | data(dữ liệu) | api | pages | note */
+const FEATS = [
+ // ===== CHUNG =====
+ {r:'all',g:'all',t:'Đăng ký, đăng nhập, quên mật khẩu',s:'ok',
+  what:'Tạo tài khoản bằng email + mật khẩu hoặc Google. Xác thực email bằng mã OTP 6 số. Quên mật khẩu qua email.',
+  how:['Mở <code>/register</code>, chọn vai trò (học sinh hoặc giáo viên), điền thông tin.','Nhận email OTP, nhập mã để xác thực.','Đăng nhập tại <code>/login</code>; tích "Ghi nhớ" để giữ phiên 7 ngày, không tích thì phiên đóng khi tắt tab.','Quên mật khẩu: <code>/forgot-password</code> → nhận OTP → đặt mật khẩu mới.'],
+  data:['Mật khẩu băm bcrypt, lưu ở <code>User</code>.','OTP lưu ở <code>UserOtp</code>, dọn tự động lúc 3 giờ sáng mỗi ngày.','Mỗi lần đăng nhập tạo một <code>Session</code> (refresh token băm). Access token sống 15 phút, tự làm mới.','Đăng xuất tất cả thiết bị xóa mọi <code>Session</code>.'],
+  api:['POST /auth/register · /login · /google · /refresh · /logout · /logout-all','POST /auth/forgot-password · /verify-reset-otp · /reset-password','POST /auth/send-email-verification-otp · /verify-email-otp · /change-password'],
+  pages:['/login','/register','/verify-email','/forgot-password'],
+  note:'Sai mật khẩu 5 lần thì khóa 15 phút (theo email + IP; 30 lần từ nhiều IP khóa cả tài khoản). Gửi lại OTP cách nhau tối thiểu 60 giây. Tài khoản bị vô hiệu hóa không làm mới được phiên.'},
+ {r:'all',g:'all',t:'Hồ sơ cá nhân & đổi mật khẩu',s:'ok',
+  what:'Xem và sửa họ tên, ảnh, thông tin liên hệ; đổi mật khẩu.',
+  how:['Vào mục Hồ sơ trong menu người dùng.','Sửa thông tin và lưu.','Đổi mật khẩu cần nhập mật khẩu cũ.'],
+  data:['Bảng <code>User</code>. API có sẵn endpoint "heartbeat" để cập nhật <code>lastActiveAt</code>, nhưng giao diện web hiện chưa gọi nó.'],
+  api:['GET/PATCH /users/me','POST /users/me/heartbeat'],pages:['/student/profile','/teacher/profile','/admin/profile']},
+ {r:'all',g:'all',t:'Thông báo',s:'ok',
+  what:'Chuông thông báo trong ứng dụng cho: bài tập mới / đã chấm, thông báo lớp, huy hiệu mới, thanh toán thành công, thông báo hệ thống.',
+  how:['Bấm chuông để xem danh sách, bấm một thông báo để đánh dấu đã đọc, hoặc "đọc tất cả".','Tùy chỉnh loại thông báo muốn nhận.'],
+  data:['<code>Notification</code> tạo bởi các service khác khi có sự kiện; <code>NotificationPreference</code> lưu lựa chọn từng loại; admin gửi hàng loạt qua <code>NotificationBroadcast</code>.'],
+  api:['GET /notifications/mine','PATCH /notifications/:id/read','POST /notifications/read-all','GET/PATCH /notifications/preferences'],pages:['Chuông ở thanh trên cùng']},
+ // ===== HỌC SINH =====
+ {r:'stu',g:'stu',t:'Dashboard học sinh',s:'ok',
+  what:'Trang chủ sau đăng nhập: lời chào, chuỗi ngày học, thẻ "Đang học dở dang", 4 lối tắt (có nhãn số liệu), 3 ô thống kê (Tỉ lệ đúng, Đã làm, Điểm TB), việc sắp đến hạn, chủ đề, bảng xếp hạng.',
+  how:['Đăng nhập là vào thẳng.','Bấm thẻ "Đang học dở dang" để học tiếp đúng bài vừa học.','Bấm một mục "Sắp đến hạn" để làm bài tập hoặc đề thi.'],
+  data:['Gộp nhiều API: thống kê cá nhân, gamification, lớp, bài tập và đề thi của từng lớp, bài học đang học dở.','"Tỉ lệ đúng" tính từ mọi câu đã trả lời: server chấm lại từng câu mỗi lần mở dashboard (xem mục Quyết định kỹ thuật).'],
+  api:['GET /statistics/me','GET /gamification/me','GET /classes/mine','GET /assignments?classId','GET /exams?classId','GET /lessons/continue'],pages:['/student/dashboard']},
+ {r:'stu',g:'stu',t:'Học bài (bài học nhiều phần)',s:'ok',
+  what:'Duyệt chương trình theo khối → chương → bài. Mỗi bài gồm video, lý thuyết (có công thức), PDF, ví dụ và bài luyện tập, kèm đánh giá sao và bình luận.',
+  how:['<code>/student/lessons</code>: chọn khối lớp.','Chọn chương, chọn bài. Học từng phần ở thanh bên của bài.','Đánh dấu hoàn thành từng phần (luyện tập tự ghi nhận khi nộp bài).','Lưu bài (bookmark), chấm sao, bình luận.'],
+  data:['Tiến độ từng phần lưu ở <code>LessonPartProgress</code>; đủ mọi phần thì <code>LessonProgress.isCompleted = true</code> và cộng 10 EXP.','Bài đang nháp không hiện với học sinh. Nội dung Premium kiểm tra gói đang hiệu lực.'],
+  api:['GET /lessons · /lessons/:id · /lessons/continue','POST /lessons/:id/parts/:part/complete','GET /lessons/grade-progress/mine','POST /lessons/:id/bookmark','POST/GET /lessons/:id/ratings · /comments'],pages:['/student/lessons','/student/lessons/[gradeId]','…/l/[lessonId]/[part]']},
+ {r:'stu',g:'stu',t:'Luyện tập',s:'ok',
+  what:'Bộ câu hỏi gắn với bài học, làm không giới hạn lượt, chấm ngay. Có thể bốc ngẫu nhiên N câu mỗi lượt và có giới hạn thời gian.',
+  how:['Trong bài học, mở phần "Luyện tập".','Bắt đầu; mỗi lượt có thể là một bộ câu ngẫu nhiên khác.','Chọn đáp án, gắn cờ câu chưa chắc, nộp bài.','Xem kết quả và lời giải ở trang xem lại.'],
+  data:['Lượt làm lưu ở <code>PracticeAttempt</code>. Với bộ ngẫu nhiên, trình duyệt gửi kèm danh sách <code>questionIds</code> đã hiển thị; server chỉ chấm các câu đã được phát cho học sinh đó.','Điểm quy về thang 10; có thể cấu hình điểm riêng từng câu (tổng 10).','Lần làm đầu tiên cộng 5 EXP.'],
+  api:['POST /practice-sets/:id/attempts','GET /practice-sets/:id/questions','GET /practice-attempts/:id/review'],pages:['/student/practice/[setId]','/student/practice/review/[attemptId]'],
+  note:'Luyện tập chưa lưu nháp vào máy: tải lại trang giữa chừng sẽ mất bài đang làm.'},
+ {r:'stu',g:'stu',t:'Làm bài tập của lớp',s:'lim',
+  what:'Bài tập giáo viên giao cho lớp, có hạn nộp, có thể có giới hạn thời gian. Phần trắc nghiệm chấm tự động, tự luận chờ giáo viên chấm.',
+  how:['Mở "Sắp đến hạn" ở dashboard hoặc vào trang lớp.','Bắt đầu làm; đáp án được lưu nháp trong trình duyệt.','Nộp trước hạn (hoặc sau hạn nếu giáo viên cho phép).','Chờ điểm; nhận thông báo khi giáo viên chấm xong.'],
+  data:['<code>AssignmentSubmission</code> lưu bài làm, điểm tự động, điểm tay, điểm cuối. Điểm tay tổng không vượt 10.','Đáp án đúng chỉ hiện sau khi nộp và khi giáo viên bật "công khai lời giải".','Cộng 15 EXP khi nộp.'],
+  api:['POST /assignments/:id/submissions','GET /assignment-submissions/:id/review'],pages:['/student/assignments/[id]','/student/assignments/review/[submissionId]'],
+  note:'Giới hạn thời gian của bài tập hiện chỉ đếm ở trình duyệt (tự nộp khi hết giờ). Server chưa chặn bài nộp quá giờ vì chưa lưu thời điểm bắt đầu.'},
+ {r:'stu',g:'stu',t:'Làm đề thi',s:'ok',
+  what:'Đề thi của lớp có khung giờ, thời lượng, số lần làm tối đa. Có mã đề, trộn câu, trộn đáp án; màn làm bài hiện nhật ký rời tab cho chính học sinh xem.',
+  how:['Vào <code>/student/exams</code>, mở đề đang mở.','Đọc hướng dẫn, bấm Bắt đầu (đồng hồ chạy theo giờ máy chủ).','Làm bài; đáp án tự lưu; nếu tải lại trang thì làm tiếp đúng bài đó.','Nộp bài hoặc để hết giờ để hệ thống tự nộp.','Xem điểm ngay hoặc chờ giáo viên công bố.'],
+  data:['<code>ExamSubmission</code> lưu mã đề, thời điểm bắt đầu, đáp án, điểm.','Nộp trễ quá 2 phút sau hạn thì đáp án bị bỏ, tính 0 điểm.','Nếu đề đặt "không công bố ngay", điểm và đáp án bị ẩn với học sinh đến khi giáo viên công bố.','Cộng 20 EXP khi nộp.'],
+  api:['POST /exams/:id/start','GET /exam-submissions/:id/content','POST /exam-submissions/:id/submit','GET /exam-submissions/:id/review'],pages:['/student/exams','/student/exams/[id]','/student/exams/review/[submissionId]']},
+ {r:'stu',g:'stu',t:'Ngân hàng đã lưu & lịch sử',s:'ok',
+  what:'Lưu câu hỏi để ôn lại; xem lại lịch sử mọi bài đã làm; thống kê điểm theo thời gian, theo độ khó, theo chương.',
+  how:['Bấm biểu tượng đánh dấu ở câu hỏi (chỉ với câu đã được phát cho mình).','<code>/student/bookmarks</code>: xem danh sách.','<code>/student/history</code> và <code>/student/statistics</code>: xem lại và biểu đồ.'],
+  data:['<code>QuestionBookmark</code>. Lời giải chỉ hiện nếu học sinh đã được xem lời giải câu đó.','Thống kê tính trực tiếp từ <code>PracticeAttempt</code>, <code>AssignmentSubmission</code>, <code>ExamSubmission</code>.'],
+  api:['GET /questions/bookmarks/mine','POST /questions/:id/bookmark','GET /statistics/me · /statistics/me/history'],pages:['/student/bookmarks','/student/history','/student/statistics']},
+ {r:'stu',g:'stu',t:'Lớp học & chat lớp',s:'ok',
+  what:'Tham gia lớp bằng mã, xem thông báo lớp, bài tập, đề thi, bảng xếp hạng; nhắn tin thời gian thực với lớp.',
+  how:['<code>/student/classes</code>: nhập mã lớp để xin vào.','Chờ giáo viên duyệt.','Vào trang lớp: xem thông báo, việc cần làm, xếp hạng; mở khung chat.'],
+  data:['<code>ClassMember</code> có trạng thái chờ duyệt / đã duyệt. Chat dùng Socket.IO với bộ chuyển Redis, tin nhắn lưu ở <code>ClassMessage</code>.'],
+  api:['POST /classes/join','GET /classes/mine · /classes/:id','GET /class-messages','WebSocket: sự kiện chat lớp'],pages:['/student/classes','/student/classes/[id]']},
+ {r:'stu',g:'stu',t:'Thành tích: EXP, chuỗi ngày, huy hiệu',s:'ok',
+  what:'Điểm kinh nghiệm cho hoạt động học, chuỗi ngày học liên tiếp, huy hiệu do admin định nghĩa.',
+  how:['Học bình thường; EXP và chuỗi tự cập nhật.','Xem tại <code>/student/achievements</code>.'],
+  data:['Quy tắc EXP: hoàn thành bài học +10, luyện tập lần đầu +5, nộp bài tập +15, nộp đề thi +20.','<code>UserExpLog</code> ghi từng lần cộng; <code>UserStreak</code> giữ chuỗi; <code>UserBadge</code> khi đạt điều kiện huy hiệu thì tạo thông báo.'],
+  api:['GET /gamification/me · /gamification/me/exp-log','GET /badges'],pages:['/student/achievements']},
+ {r:'stu',g:'stu',t:'Trợ lý AI',s:'cfg',
+  what:'Hỏi đáp toán từng bước với một hội thoại duy nhất cho mỗi người dùng; chấm 👍/👎 từng câu trả lời.',
+  how:['<code>/student/ai-assistant</code>; học sinh cần gói Premium đang hiệu lực.','Gõ câu hỏi (tối đa 4000 ký tự), nhận trả lời.'],
+  data:['<code>AiConversation</code> + <code>AiMessage</code>. Nhà cung cấp AI (OpenAI, Anthropic, Gemini, OpenRouter, NVIDIA) và khóa API do admin đặt trong Cài đặt. Giới hạn 15 tin/phút.'],
+  api:['GET /ai/access','GET /ai/conversations/mine','POST /ai/conversations/:id/messages'],pages:['/student/ai-assistant'],
+  note:'Chỉ chạy khi admin đã nhập nhà cung cấp và khóa API.'},
+ {r:'stu',g:'stu',t:'Gói thành viên & thanh toán',s:'cfg',
+  what:'Mua gói Premium để mở nội dung Premium và Trợ lý AI. Thanh toán qua PayOS, có mã giảm giá.',
+  how:['<code>/student/membership</code>: chọn gói, nhập mã giảm giá để xem giá sau giảm.','Bấm thanh toán, chuyển sang trang PayOS.','Sau khi trả tiền, hệ thống tự kích hoạt gói và gửi thông báo.'],
+  data:['<code>Payment</code> (trạng thái pending → completed / failed) → <code>UserMembership</code>. PayOS gọi webhook về API; ngoài ra có thể tự thăm dò trạng thái.','Mua gói khác khi gói cũ còn hạn: gói mới nối tiếp sau gói cũ. Mã giảm 100% hoàn tất ngay không qua PayOS.'],
+  api:['GET /membership-plans','GET /coupons/preview','POST /payments','POST /payments/webhook/payos','GET /memberships/mine'],pages:['/student/membership'],
+  note:'Chưa cấu hình PayOS thì chạy chế độ giả lập: link thanh toán là link thử, admin có nút hoàn tất giả.'},
+ // ===== GIÁO VIÊN =====
+ {r:'tea',g:'tea',t:'Quản lý lớp học',s:'ok',
+  what:'Tạo lớp, chia sẻ mã lớp, duyệt hoặc từ chối học sinh, đăng thông báo, xem thành viên.',
+  how:['<code>/teacher/classes</code>: tạo lớp mới, nhận mã lớp.','Gửi mã cho học sinh.','Vào "Quản lý lớp": duyệt học sinh đang chờ, đăng thông báo.'],
+  data:['<code>Class</code>, <code>ClassMember</code>, <code>ClassAnnouncement</code>. Đăng thông báo tạo <code>Notification</code> cho cả lớp.'],
+  api:['POST /classes','PATCH /classes/:id/members/:memberId','POST/GET /classes/:id/announcements'],pages:['/teacher/classes','/teacher/classes/[id]/manage']},
+ {r:'tea',g:'tea',t:'Ngân hàng câu hỏi của giáo viên',s:'ok',
+  what:'Tạo câu hỏi riêng, dùng cho bài tập và đề thi của mình. Hỗ trợ 6 loại câu và nhiều cách nhập.',
+  how:['<code>/teacher/questions/new</code>: nhập từng câu bằng biểu mẫu (có xem trước).','Hoặc dán hàng loạt theo mẫu văn bản ("Loại: Trắc nghiệm 1 đáp án…").','Hoặc nhờ AI sinh câu hỏi từ mô tả.','Lọc theo chương/chuyên đề, độ khó, loại.'],
+  data:['<code>Question</code> với <code>createdBy</code>; thuộc một chương hoặc chuyên đề (hoặc chưa phân loại).'],
+  api:['POST/GET/PATCH/DELETE /questions','POST /admin/ai-content/questions (sinh bằng AI)'],pages:['/teacher/questions','/teacher/questions/new','/teacher/questions/[id]/edit'],
+  note:'Chưa có nhập từ file Excel; nhập hàng loạt dùng ô dán văn bản theo mẫu.'},
+ {r:'tea',g:'tea',t:'Giao bài tập & chấm tự luận',s:'ok',
+  what:'Tạo bài tập cho lớp (chọn câu, hạn nộp, thời lượng, cho nộp trễ), công bố, chấm tay phần tự luận.',
+  how:['<code>/teacher/assignments</code>: tạo bài, chọn câu từ ngân hàng.','Công bố → học sinh nhận thông báo.','Sau hạn, vào từng bài nộp để chấm tự luận, nhập điểm và nhận xét.','Bật "công khai lời giải" khi muốn học sinh xem đáp án đúng.'],
+  data:['<code>Assignment</code> (nháp / công bố / đóng), <code>AssignmentQuestion</code>, <code>AssignmentSubmission</code>. Điểm cuối = tự động + tay (tay không vượt 10 tổng).'],
+  api:['POST /assignments','PATCH /assignments/:id/status','PATCH /assignment-submissions/:id/grade'],pages:['/teacher/assignments','/teacher/assignments/[id]','…/grade/[submissionId]']},
+ {r:'tea',g:'tea',t:'Ra đề thi',s:'ok',
+  what:'Tạo đề với khung giờ, thời lượng, số lần làm, trộn câu / đáp án, ngân hàng câu để bốc ngẫu nhiên cho từng học sinh, công bố kết quả theo ý.',
+  how:['<code>/teacher/exams</code>: tạo đề, chọn danh mục (15 phút, 1 tiết…).','Thêm câu vào "pool"; bật bốc ngẫu nhiên N câu nếu muốn.','Đặt thời gian, số lần làm, cách tính điểm (lần gần nhất / cao nhất).','Công bố đề; sau thi bật "công bố kết quả" nếu đang ẩn.','Chấm tự luận trong từng bài nộp.'],
+  data:['<code>Exam</code>, <code>ExamQuestionPool</code>, <code>ExamCode</code> (mã đề), <code>ExamSubmission</code>, <code>ExamStudentStats</code> (điểm tổng hợp từng học sinh).'],
+  api:['POST/PATCH /exams','POST/DELETE /exams/:id/pool','PATCH /exams/:id/status · /show-result','PATCH /exam-submissions/:id/grade-essay'],pages:['/teacher/exams','/teacher/exams/[id]']},
+ {r:'tea',g:'tea',t:'Thống kê lớp, lịch, chat',s:'ok',
+  what:'Điểm trung bình, xếp hạng, hoạt động học sinh; lịch lớp (học, kiểm tra…); chat với lớp.',
+  how:['<code>/teacher/statistics</code>, <code>/teacher/schedule</code>, <code>/teacher/chat</code>.','Ghim hoặc xóa tin nhắn chat không phù hợp.'],
+  data:['Thống kê tính từ bài nộp của học sinh trong lớp mình. <code>ClassScheduleEvent</code> cho lịch.'],
+  api:['GET /statistics/classes/:id · /statistics/teacher/activity','POST/GET/PATCH/DELETE /schedule-events','GET /class-messages'],pages:['/teacher/statistics','/teacher/schedule','/teacher/chat']},
+ // ===== QUẢN TRỊ =====
+ {r:'adm',g:'adm',t:'Danh mục & chương trình học',s:'ok',
+  what:'Quản lý khối lớp, bộ sách, chương, nhóm chuyên đề, chuyên đề; đặt Premium theo tầng.',
+  how:['<code>/admin/catalog</code>: thêm, sửa, sắp xếp, xóa.','Có thể nhập nhanh danh sách chương/bài bằng văn bản.','Đặt cờ Premium ở một tầng sẽ áp xuống mọi tầng dưới.'],
+  data:['<code>Grade → TextbookSet → Chapter</code>, <code>TopicGroup → Topic</code>. Quy tắc Premium: tầng trên có giá trị thì thắng, null thì xuống tầng dưới (bài, khối nội dung, bộ luyện tập).'],
+  api:['/grades · /textbook-sets · /chapters · /topic-groups · /topics (GET/POST/PATCH/DELETE)'],pages:['/admin/catalog']},
+ {r:'adm',g:'adm',t:'Soạn bài học',s:'ok',
+  what:'Tạo bài học gồm khối nội dung (video, lý thuyết có công thức, PDF), ví dụ và bộ luyện tập; xem trước; công bố.',
+  how:['<code>/admin/lessons</code>: tạo bài, chọn chương.','Thêm các khối, kéo thả đổi thứ tự.','Thêm bộ luyện tập, chọn câu, cấu hình ngẫu nhiên / thời gian / điểm theo câu.','Xem trước như học sinh, rồi chuyển sang "Công bố".'],
+  data:['<code>Lesson</code> (nháp / công bố), <code>LessonContentBlock</code>, <code>LessonExample</code>, <code>PracticeSet</code>. Có thể nhờ AI sinh lý thuyết.'],
+  api:['POST/PATCH /lessons','POST /lessons/:id/content-blocks','POST /practice-sets','POST /admin/ai-content/theory'],pages:['/admin/lessons','/admin/lessons/[id]']},
+ {r:'adm',g:'adm',t:'Ngân hàng câu hỏi hệ thống & đề thi',s:'ok',
+  what:'Câu hỏi dùng chung cho mọi giáo viên, và đề thi cấp hệ thống (có thể là đề Premium).',
+  how:['<code>/admin/questions</code>: tạo, sửa, nhập hàng loạt.','<code>/admin/exams</code>: tạo đề, chọn câu hệ thống, bật Premium.'],
+  data:['<code>Question</code> không thuộc giáo viên nào; <code>Exam</code> không gắn lớp.'],
+  api:['/questions','/exams'],pages:['/admin/questions','/admin/exams']},
+ {r:'adm',g:'adm',t:'Người dùng, vai trò, trạng thái',s:'ok',
+  what:'Xem, tìm, tạo tài khoản (kể cả giáo viên và admin), đổi vai trò, khóa / mở khóa, xóa.',
+  how:['<code>/admin/users</code>: tìm theo tên hoặc email.','Khóa tài khoản: các phiên đăng nhập của họ bị thu hồi ngay.'],
+  data:['<code>User.isActive</code>; khóa thì xóa <code>Session</code>. Mọi thao tác ghi vào <code>AdminActionLog</code>.'],
+  api:['POST/GET /admin/users','PATCH /admin/users/:id/status · /role','DELETE /admin/users/:id'],pages:['/admin/users'],
+  note:'Access token đã cấp vẫn dùng được tối đa 15 phút sau khi khóa.'},
+ {r:'adm',g:'adm',t:'Gói, mã giảm giá, thanh toán, đăng ký',s:'cfg',
+  what:'Tạo gói thành viên (cho học sinh hoặc giáo viên), mã giảm giá, theo dõi giao dịch, đối soát, gia hạn / hủy / kích hoạt lại đăng ký.',
+  how:['<code>/admin/plans</code>, <code>/admin/coupons</code>, <code>/admin/payments</code>, <code>/admin/subscriptions</code>.','Giao dịch kẹt: bấm "Đối soát" để đồng bộ trạng thái từ PayOS.','Đổi giao dịch đã hoàn tất sang thất bại hoặc hoàn tiền thì hệ thống tự thu hồi số ngày đã cộng.'],
+  data:['<code>MembershipPlan</code>, <code>Coupon</code> (phần trăm hoặc cố định, áp một gói hoặc mọi gói, giới hạn lượt), <code>Payment</code>, <code>UserMembership</code>.'],
+  api:['/membership-plans','/admin/coupons','/payments · /payments/:id/reconcile','/admin/user-memberships'],pages:['/admin/plans','/admin/coupons','/admin/payments','/admin/subscriptions'],
+  note:'Cần khóa PayOS thật để thu tiền. Giới hạn lượt dùng mã giảm giá có thể bị vượt khi nhiều người bấm cùng lúc.'},
+ {r:'adm',g:'adm',t:'Cài đặt, danh mục phụ, thông báo hàng loạt',s:'ok',
+  what:'Cấu hình AI, danh mục đề (15 phút, 1 tiết…), độ khó, phương thức thanh toán, gửi thông báo cho nhiều người.',
+  how:['<code>/admin/settings</code>: nhà cung cấp AI, khóa API.','<code>/admin/lookups</code>: sửa các danh mục.','<code>/admin/notifications</code>: soạn và gửi thông báo cho một nhóm.'],
+  data:['<code>SystemSetting</code> (khóa-giá trị), <code>ExamCategory</code>, <code>DifficultyLevel</code>, <code>PaymentMethod</code>, <code>NotificationBroadcast</code>.'],
+  api:['GET/PATCH /admin/settings','/admin/exam-categories','/admin/difficulty-levels','/admin/payment-methods','POST /admin/notifications/broadcast'],pages:['/admin/settings','/admin/lookups','/admin/notifications']},
+ {r:'adm',g:'adm',t:'Kiểm duyệt, thống kê, blog, lượt truy cập',s:'ok',
+  what:'Ẩn / hiện bình luận bài học và tin nhắn lớp bị báo cáo; dashboard doanh thu và người dùng; viết blog; xem lượt truy cập, thiết bị, phễu chuyển đổi.',
+  how:['<code>/admin/reports</code> để kiểm duyệt.','<code>/admin/dashboard</code>, <code>/admin/statistics</code>, <code>/admin/analytics</code> để xem số liệu.','<code>/admin/blog</code> để đăng bài.'],
+  data:['<code>LessonComment.hidden</code>, <code>ClassMessage</code>; <code>PageView</code> ghi từ trình duyệt qua API công khai; <code>BlogPost</code>.'],
+  api:['/admin/reports/*','/admin/dashboard/*','/analytics/*','/admin/blog-posts'],pages:['/admin/reports','/admin/dashboard','/admin/statistics','/admin/analytics','/admin/blog']},
+ {r:'all',g:'all',t:'Trang giới thiệu (landing)',s:'ok',
+  what:'Trang công khai giới thiệu sản phẩm, có hiệu ứng chuyển động, nút Đăng nhập / Bắt đầu.',
+  how:['Mở <code>/</code> khi chưa đăng nhập.'],data:['Tĩnh, không gọi dữ liệu người dùng.'],api:['—'],pages:['/']}
+];
+
+const FLOWS = [
+ {k:'auth',t:'Đăng nhập & duy trì phiên',steps:[
+  ['Trình duyệt gửi email + mật khẩu','POST /auth/login','web'],
+  ['API kiểm tra khóa đăng nhập (Redis đếm sai theo email + IP)','Nếu đang bị khóa trả 429','cache'],
+  ['So mật khẩu với băm bcrypt, kiểm tra tài khoản còn hoạt động','Bảng User','db'],
+  ['Tạo Session (refresh token băm), trả access token 15 phút + refresh token 7 ngày','Bảng Session','db'],
+  ['Trình duyệt lưu token (localStorage nếu "Ghi nhớ", sessionStorage nếu không)','lib/token-storage.ts','web'],
+  ['Mỗi API gửi kèm access token; khi hết hạn, một lần làm mới duy nhất được dùng chung cho mọi yêu cầu đang chờ','POST /auth/refresh · single-flight','web'],
+  ['Refresh bị từ chối nếu phiên đã thu hồi hoặc tài khoản bị khóa','Session / User.isActive','db']]},
+ {k:'learn',t:'Học một bài học',steps:[
+  ['Học sinh mở bài trong chương','GET /lessons/:id','web'],
+  ['API kiểm tra: bài đã công bố? nội dung Premium thì có gói còn hạn không?','Lesson.status · UserMembership','db'],
+  ['Trả các khối nội dung, ví dụ, bộ luyện tập (không kèm đáp án)','LessonContentBlock · LessonExample','db'],
+  ['Học xong một phần, trình duyệt báo hoàn thành','POST /lessons/:id/parts/:part/complete','web'],
+  ['Ghi LessonPartProgress; nếu mọi phần xong thì đánh dấu bài hoàn thành','LessonPartProgress → LessonProgress','db'],
+  ['Cộng 10 EXP, cập nhật chuỗi ngày, xét huy hiệu trong cùng một giao dịch','UserExpLog · UserStreak · UserBadge','db'],
+  ['Huy hiệu mới tạo thông báo cho học sinh','Notification','db']]},
+ {k:'practice',t:'Làm bài luyện tập',steps:[
+  ['Mở bộ luyện tập, server trả câu hỏi bản an toàn (không đáp án, không lời giải)','GET /practice-sets/:id/questions','web'],
+  ['Nếu bộ ngẫu nhiên, trình duyệt giữ danh sách câu đã hiển thị cố định trong suốt lượt làm','state trong trang','web'],
+  ['Nộp: gửi đáp án + danh sách questionIds đã phát','POST /practice-sets/:id/attempts','web'],
+  ['Server chỉ chấm các câu đã phát; câu chưa làm tính sai; loại bỏ câu ngoài danh sách','grading.util + served-questions.util','db'],
+  ['Lưu PracticeAttempt (điểm thang 10, số câu đúng); lần đầu cộng 5 EXP; đánh dấu phần luyện tập của bài là xong','PracticeAttempt · LessonPartProgress','db'],
+  ['Trang xem lại hiện đáp án và lời giải của các câu đã làm','GET /practice-attempts/:id/review','web']]},
+ {k:'exam',t:'Làm đề thi',steps:[
+  ['Bấm Bắt đầu','POST /exams/:id/start','web'],
+  ['Kiểm tra: đề đã công bố, đang trong khung giờ, chưa hết số lần làm. Nếu còn lượt đang làm dở thì trả lượt đó (tiếp tục)','Exam · ExamSubmission','db'],
+  ['Gán mã đề, bốc câu ngẫu nhiên từ pool nếu đề bật, ghi thời điểm bắt đầu','ExamCode · ExamSubmission.startedAt','db'],
+  ['Trả nội dung đề (không đáp án), hạn nộp = bắt đầu + thời lượng','GET /exam-submissions/:id/content','web'],
+  ['Trình duyệt lưu nháp đáp án vào localStorage; hết giờ tự nộp','useDraft · useDeadline','web'],
+  ['Nộp: chỉ nhận khóa câu hợp lệ; quá hạn 2 phút thì bỏ đáp án; chuyển trạng thái nguyên tử để chống nộp hai lần','POST /exam-submissions/:id/submit','db'],
+  ['Chấm tự động; tự luận để chờ giáo viên; cập nhật điểm tổng hợp; cộng 20 EXP','ExamStudentStats · UserExpLog','db'],
+  ['Nếu đề ẩn kết quả, API giấu điểm/đáp án cho học sinh đến khi giáo viên công bố','withoutResult()','db']]},
+ {k:'assign',t:'Bài tập: giao → làm → chấm',steps:[
+  ['Giáo viên tạo bài, chọn câu từ ngân hàng (câu hệ thống hoặc của mình), công bố','POST /assignments · PATCH /status','web'],
+  ['Thông báo gửi cho học sinh trong lớp','Notification: assignment_published','db'],
+  ['Học sinh làm, nộp trước hạn (hoặc trễ nếu được phép)','POST /assignments/:id/submissions','web'],
+  ['Chấm tự động phần trắc nghiệm; tự luận đặt trạng thái chờ chấm','AssignmentSubmission','db'],
+  ['Giáo viên chấm tay từng câu tự luận, tổng điểm tay không quá 10','PATCH /assignment-submissions/:id/grade','web'],
+  ['Điểm cuối được cập nhật, học sinh nhận thông báo "đã chấm"','Notification: assignment_graded','db']]},
+ {k:'pay',t:'Mua gói thành viên',steps:[
+  ['Học sinh chọn gói, nhập mã giảm giá để xem trước giá','GET /coupons/preview','web'],
+  ['Tạo đơn: kiểm tra gói đúng vai trò, mã hợp lệ (phần trăm tối đa 100, không vượt lượt dùng)','POST /payments','db'],
+  ['Đơn 0 đồng (mã 100%) hoàn tất ngay; còn lại tạo link thanh toán PayOS','Payment: pending','ext'],
+  ['Khách trả tiền trên PayOS; PayOS gọi ngược API (webhook, không qua giới hạn tần suất)','POST /payments/webhook/payos','ext'],
+  ['Một giao dịch duy nhất: "giành" trạng thái pending → completed (chống xử lý hai lần), khóa dòng người dùng, cộng ngày vào gói','Payment · UserMembership','db'],
+  ['Cùng gói thì cộng nối đuôi; khác gói thì xếp hàng sau gói hiện tại','membership-extension.util','db'],
+  ['Gửi thông báo thanh toán thành công','Notification: payment_completed','db'],
+  ['Admin đối soát hoặc đổi giao dịch đã xong sang thất bại thì thu hồi số ngày đã cộng','PATCH /payments/:id/reconcile','db']]},
+ {k:'chat',t:'Chat lớp (thời gian thực)',steps:[
+  ['Trình duyệt mở kết nối Socket.IO kèm token','WebSocket','web'],
+  ['Cổng chat xác thực, kiểm tra người dùng thuộc lớp','ClassMember','db'],
+  ['Gửi tin nhắn (1–2000 ký tự); lưu rồi phát cho mọi người trong phòng của lớp','ClassMessage','db'],
+  ['Redis adapter chuyển sự kiện giữa nhiều phiên bản API nếu chạy nhiều','Redis pub/sub','cache'],
+  ['Giáo viên ghim / xóa; admin kiểm duyệt ẩn tin báo cáo','PATCH /class-messages/:id/pin · /delete','web']]},
+ {k:'ai',t:'Hỏi trợ lý AI',steps:[
+  ['Học sinh gửi câu hỏi (tối đa 4000 ký tự, tối đa 15 tin/phút)','POST /ai/conversations/:id/messages','web'],
+  ['Kiểm tra quyền: giáo viên luôn được; học sinh cần gói Premium còn hạn','MembershipAccessService','db'],
+  ['Đọc cài đặt nhà cung cấp AI và khóa API do admin đặt','SystemSetting','db'],
+  ['Gọi nhà cung cấp (OpenAI / Anthropic / Gemini / OpenRouter / NVIDIA) kèm lịch sử hội thoại','HTTPS ra ngoài','ext'],
+  ['Lưu câu hỏi và trả lời; học sinh có thể chấm 👍/👎','AiMessage','db']]}
+];
+
+const HOWS = {
+ stu:{t:'Học sinh',s:[
+  ['Tạo tài khoản','Vào <code>/register</code>, chọn "Học sinh", điền thông tin, nhập mã OTP từ email.'],
+  ['Học bài đầu tiên','Menu <b>Bài học</b> → chọn khối → chọn chương → chọn bài. Xem hết video, lý thuyết, làm luyện tập.'],
+  ['Vào lớp','Menu <b>Lớp học</b> → nhập mã lớp từ giáo viên → chờ được duyệt.'],
+  ['Làm bài tập','Dashboard → "Sắp đến hạn" → Bắt đầu. Đáp án tự lưu. Bấm Nộp bài và xác nhận.'],
+  ['Thi','Menu <b>Kiểm tra</b> → đề đang mở → Bắt đầu. Nhìn đồng hồ; rời tab sẽ hiện trong nhật ký trên màn hình bài làm.'],
+  ['Xem kết quả','Menu <b>Thống kê</b> / <b>Lịch sử</b>. Bấm một bài để xem lại từng câu và lời giải (nếu được mở).'],
+  ['Nâng cấp','Menu <b>Gói thành viên</b> → chọn gói → thanh toán PayOS.']]},
+ tea:{t:'Giáo viên',s:[
+  ['Tạo lớp','Menu <b>Lớp học</b> → Tạo lớp → gửi mã lớp cho học sinh.'],
+  ['Duyệt học sinh','Quản lý lớp → danh sách chờ duyệt → Chấp nhận.'],
+  ['Thêm câu hỏi','Menu <b>Câu hỏi</b> → Thêm mới (biểu mẫu), hoặc dán hàng loạt, hoặc nhờ AI sinh.'],
+  ['Giao bài tập','Menu <b>Bài tập</b> → Tạo → chọn lớp, thêm câu, đặt hạn → Công bố.'],
+  ['Ra đề thi','Menu <b>Đề thi</b> → Tạo → thêm câu vào pool, đặt giờ và số lần → Công bố.'],
+  ['Chấm tự luận','Bài tập / Đề thi → danh sách bài nộp → mở từng bài → nhập điểm.'],
+  ['Công bố kết quả thi','Trang đề thi → bật "Công bố kết quả" (nếu đề đang ẩn điểm).'],
+  ['Xem thống kê','Menu <b>Thống kê</b> → chọn lớp.']]},
+ adm:{t:'Quản trị viên',s:[
+  ['Dựng chương trình','<b>Danh mục</b>: tạo khối → bộ sách → chương (hoặc nhóm chuyên đề → chuyên đề).'],
+  ['Soạn bài','<b>Bài học</b> → Tạo → thêm khối nội dung, ví dụ, bộ luyện tập → xem trước → Công bố.'],
+  ['Cấu hình AI','<b>Cài đặt</b> → chọn nhà cung cấp, dán khóa API.'],
+  ['Mở bán','<b>Gói</b> → tạo gói cho học sinh/giáo viên; <b>Mã giảm giá</b> nếu cần; kiểm tra PayOS đã cấu hình.'],
+  ['Quản lý người dùng','<b>Người dùng</b> → tìm, đổi vai trò, khóa hoặc mở khóa.'],
+  ['Xử lý giao dịch kẹt','<b>Thanh toán</b> → mở giao dịch → Đối soát.'],
+  ['Kiểm duyệt','<b>Báo cáo</b> → ẩn bình luận hoặc tin nhắn vi phạm.'],
+  ['Theo dõi','<b>Tổng quan</b>, <b>Thống kê</b>, <b>Lượt truy cập</b> để xem số liệu.']]}
+};
+
+const RULES = [
+ ['Xác thực','Mật khẩu bcrypt. Access token 15 phút, refresh token 7 ngày lưu băm trong <code>Session</code> và có thể thu hồi. Khóa đăng nhập sau 5 lần sai (email + IP) hoặc 30 lần (email, mọi IP) trong 15 phút. Đăng nhập Google vào tài khoản chưa xác thực email sẽ vô hiệu mật khẩu cũ để chống chiếm tài khoản.'],
+ ['Chống gian lận khi thi','Đáp án đúng không bao giờ gửi xuống trình duyệt khi đang làm. Server tự tính hạn nộp, không tin đồng hồ máy khách. Nộp trễ quá 2 phút bị bỏ đáp án. Việc rời tab chỉ hiện trên màn hình học sinh, không gửi lên server (giáo viên không thấy). Mỗi lượt chỉ nộp được một lần.'],
+ ['Che đáp án & lời giải','Câu hỏi gửi cho học sinh luôn là bản an toàn. Lời giải chỉ trả về nếu học sinh đã được xem lời giải câu đó và không phải đang trong bài thi. Đề ẩn kết quả thì điểm và đáp án bị giấu đến khi công bố.'],
+ ['Bài học nháp & Premium','Bài học, khối nội dung và bộ luyện tập chỉ hiện với học sinh khi bài đã công bố. Cờ Premium chạy từ trên xuống: bộ sách → chương → bài → khối/bộ luyện tập.'],
+ ['Thanh toán an toàn','Hoàn tất đơn là một giao dịch có khóa: chỉ lần "giành" trạng thái đầu tiên được cộng ngày, nên webhook gọi lại hay hai người cùng bấm đối soát không cộng đôi. Hoàn tiền thì thu hồi lại ngày.'],
+ ['Phạm vi dữ liệu giáo viên','Giáo viên chỉ thấy học sinh trong lớp của mình, chỉ gắn vào bài/đề câu hỏi hệ thống hoặc của chính mình, và không xem được kho đề của người khác.'],
+ ['Điểm & EXP','Mọi bài quy về thang 10. EXP: bài học +10, luyện tập lần đầu +5, bài tập +15, đề thi +20. Chuỗi ngày tính theo ngày UTC.'],
+ ['Độ dài đầu vào','Tin nhắn AI tối đa 4000 ký tự; bình luận 2000; tin nhắn lớp 1–2000. API từ chối nội dung vượt giới hạn.']
+];
+const RATE = {
+  head:['API','Giới hạn / phút','Ghi chú'],
+  rows:[
+   ['Toàn hệ thống (mỗi tài khoản hoặc IP)','600',''],
+   ['Đăng nhập','60','kèm khóa theo số lần sai'],
+   ['Đăng ký / Google','30 / 60',''],
+   ['Quên mật khẩu','10','im lặng nếu email không tồn tại'],
+   ['Xác minh / đặt lại mật khẩu','20',''],
+   ['Gửi OTP xác thực email','5','và tối thiểu 60 giây giữa hai lần'],
+   ['Đổi mật khẩu','10',''],
+   ['Tin nhắn AI','15',''],
+   ['Webhook PayOS','không giới hạn','PayOS gọi từ máy chủ của họ']
+  ]};
+
+const DONE = {
+ head:['Khu vực','Trạng thái','Kiểm chứng','Ghi chú'],
+ rows:[
+  ['Xác thực (email, Google, OTP)','ok','Smoke test API','Đăng nhập Google cần Google Client ID thật'],
+  ['Bài học, tiến độ, luyện tập','ok','Smoke test + jest','Luyện tập chưa lưu nháp khi tải lại'],
+  ['Bài tập','lim','Smoke test API','Thời lượng chỉ đếm ở trình duyệt'],
+  ['Đề thi (thi, nộp, chấm, ẩn kết quả)','ok','Smoke test API; <b>chưa thử trên trình duyệt thật</b>','Tự nộp khi hết giờ, tiếp tục khi tải lại cần thử tay'],
+  ['Câu hỏi & nhập hàng loạt','ok','Đọc code, lint','Chưa có nhập Excel'],
+  ['Thống kê & xếp hạng','lim','jest + smoke','Tính lại mỗi lần mở; chưa cache'],
+  ['Gamification','ok','jest (chuỗi ngày)',''],
+  ['Gói & thanh toán PayOS','cfg','Smoke test (đồng thời, hoàn tiền, mã 100%)','Cần khóa PayOS thật; không có thì chạy giả lập'],
+  ['Trợ lý AI','cfg','Đọc code','Cần admin nhập nhà cung cấp + khóa'],
+  ['Chat lớp','lim','Đọc code','Chưa thử nhiều phiên bản API cùng lúc'],
+  ['Thông báo','ok','Đọc code','Chỉ trong ứng dụng; email chủ yếu cho OTP'],
+  ['Quản trị (người dùng, danh mục, kiểm duyệt)','ok','Smoke test (khóa tài khoản)',''],
+  ['Giao diện sáng/tối, điện thoại','lim','tsc, lint; <b>chưa xem bằng mắt</b>','Quy tắc tối viết tập trung; cần kiểm tra từng trang'],
+  ['CI (GitHub Actions)','lim','Đã viết, <b>chưa chạy trên GitHub</b>','tsc, eslint, jest, build'],
+  ['Triển khai production','cfg','—','Chưa có tài liệu deploy từng bước; <code>start:prod</code> chạy migrate + seed + build mỗi lần khởi động']
+ ]};
+
+const TODO = [
+ ['bad','Khóa AWS (<code>khoa-key-aws.pem</code>) đã lộ trong lịch sử repo công khai','Phải thay khóa trên máy chủ, kiểm tra truy cập lạ, rồi xóa khỏi lịch sử git. Mật khẩu tài khoản test trong <code>account.md</code> cũng đã công khai.'],
+ ['bad','Lỗ hổng trong thư viện','<code>pnpm audit</code>: 110 cảnh báo (5 nghiêm trọng, 54 cao). Sửa triệt để cần nâng Next 14 lên 15, cần test giao diện kỹ.'],
+ ['warn','Giáo viên tự đăng ký','Hiện ai cũng đăng ký được vai trò giáo viên. Dữ liệu đã được giới hạn theo lớp, nhưng nếu muốn duyệt giáo viên thì cần thêm bước admin phê duyệt.'],
+ ['warn','Thời lượng bài tập chỉ kiểm ở trình duyệt','Muốn server chặn nộp quá giờ cần thêm cột lưu thời điểm bắt đầu (migration).'],
+ ['warn','Tài khoản bị khóa vẫn dùng được tối đa 15 phút','Đến khi access token đã cấp hết hạn.'],
+ ['warn','Hai thao tác đồng thời có thể vượt giới hạn','Số lượt dùng mã giảm giá và số lần làm đề thi khi nhấn gần như cùng lúc.'],
+ ['warn','Thống kê tính lại mỗi lần','Dashboard làm server chấm lại mọi câu đã làm. Nên cache vài phút hoặc lưu số liệu cộng dồn khi lượng dữ liệu lớn.'],
+ ['warn','Chưa có "khối lớp của học sinh"','Hồ sơ học sinh không lưu khối đang học, nên tiến độ theo khối phải suy ra từ hoạt động gần nhất.'],
+ ['warn','Chống gian lận mới ở mức hiển thị','Việc rời tab chỉ hiện cho học sinh, chưa gửi về server để giáo viên xem hay trừ điểm.'],
+ ['warn','Chưa có bài kiểm thử tự động cho phân quyền','Các kịch bản kiểm tra quyền mới nằm trong script chạy thủ công, chưa đưa vào repo.']
+];
+
+const ENV = {
+ head:['Biến','Dùng cho','Ví dụ / ghi chú'],
+ rows:[
+  ['DATABASE_URL','Kết nối PostgreSQL','postgresql://user:pass@localhost:5432/db'],
+  ['REDIS_URL','Cache, khóa đăng nhập, Socket.IO','redis://localhost:6379'],
+  ['JWT_ACCESS_SECRET / JWT_REFRESH_SECRET','Ký token','chuỗi dài ngẫu nhiên, khác nhau'],
+  ['JWT_ACCESS_EXPIRES_IN / JWT_REFRESH_EXPIRES_IN','Thời gian sống token','15m / 7d'],
+  ['CORS_ORIGIN','Các địa chỉ web được gọi API','http://localhost:3000,http://localhost:3200'],
+  ['TRUST_PROXY','Số lớp proxy tin cậy','0 khi chạy thẳng; 1 sau nginx'],
+  ['RESEND_API_KEY','Gửi email OTP','từ resend.com'],
+  ['PAYOS_*','Thanh toán PayOS','không có thì chạy giả lập'],
+  ['NEXT_PUBLIC_API_URL (web)','Địa chỉ API','http://localhost:4000'],
+  ['NEXT_PUBLIC_GOOGLE_CLIENT_ID (web)','Đăng nhập Google','Client ID từ Google Cloud']
+ ]};
+
+const ERD = [
+ ['Tài khoản','User · Role · UserOtp · Session · Tenant','Người dùng, vai trò, OTP, phiên đăng nhập. Mọi bảng khác đều có tenantId.'],
+ ['Lớp học','Class · ClassMember · ClassAnnouncement · ClassScheduleEvent · ClassMessage','Lớp, học sinh (chờ duyệt / đã duyệt), thông báo, lịch, chat.'],
+ ['Chương trình','Grade · TextbookSet · Chapter · TopicGroup · Topic · ProgramType','Hai nhánh: sách giáo khoa và chuyên đề. Có cờ Premium theo tầng.'],
+ ['Bài học','Lesson · LessonContentBlock · LessonExample · LessonProgress · LessonPartProgress · LessonBookmark · LessonRating · LessonComment','Nội dung, tiến độ từng phần, đánh giá, bình luận.'],
+ ['Câu hỏi','Question · QuestionType · DifficultyLevel · QuestionBookmark','6 loại câu, 4 mức độ khó, bookmark.'],
+ ['Luyện tập & bài tập','PracticeSet · PracticeSetQuestion · PracticeAttempt · Assignment · AssignmentQuestion · AssignmentSubmission','Bộ luyện tập theo bài, bài tập giao cho lớp.'],
+ ['Đề thi','Exam · ExamQuestionPool · ExamCode · ExamSubmission · ExamStudentStats · ExamCategory','Đề, kho câu, mã đề, bài nộp, điểm tổng hợp.'],
+ ['Thành viên & tiền','MembershipPlan · UserMembership · Payment · Coupon · PaymentMethod','Gói, đăng ký, giao dịch PayOS, mã giảm giá.'],
+ ['Gamification & khác','Badge · UserBadge · UserExpLog · UserStreak · Notification · NotificationPreference · NotificationBroadcast · AiConversation · AiMessage · SystemSetting · AdminActionLog · PageView · BlogPost','EXP, huy hiệu, thông báo, AI, cài đặt, nhật ký quản trị, lượt truy cập, blog.']
+];
+const QT = {
+ head:['Loại câu','options','correctAnswer','Cách chấm'],
+ rows:[
+  ['Trắc nghiệm 1 đáp án','<code>{options:[{id,text}]}</code>','<code>{correctOption:"A"}</code>','Đúng/sai (0 hoặc 1)'],
+  ['Trắc nghiệm nhiều đáp án','<code>{options:[…]}</code>','<code>{correctOptions:["A","C"]}</code>','Phải chọn đúng tập'],
+  ['Đúng/Sai từng ý','<code>{options:[{id:"a",text}]}</code>','<code>{a:true,b:false,…}</code>','Điểm từng phần theo số ý đúng'],
+  ['Điền đáp số ngắn','—','<code>{answer:"2.5"}</code>','So số với sai số 0.01, hoặc so chuỗi'],
+  ['Điền đáp số theo ô','<code>{cellCount:n}</code>','<code>{answer:"1234"}</code>','So từng ô'],
+  ['Tự luận','—','—','Giáo viên chấm tay, bài tập / đề thi mới có, luyện tập không nhận']
+ ]};
+const COLORS = [['--bg','Nền trang'],['--card','Thẻ'],['--ink','Chữ'],['--muted','Chữ phụ'],['--line','Viền'],['--accent','Nhấn (xanh cobalt)'],['--ok','Thành công'],['--warn','Cảnh báo'],['--bad','Lỗi']];
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
+const table=(id,d)=>{$(id).innerHTML='<thead><tr>'+d.head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+d.rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</tbody>'};
+
+// nav
+const SECTIONS=[['tong-quan','Tổng quan'],['kien-truc','1 · Kiến trúc'],['vai-tro','2 · Vai trò & quyền'],['tinh-nang','3 · Tính năng'],['luong-du-lieu','4 · Dữ liệu đi thế nào'],['mo-hinh-du-lieu','5 · Mô hình dữ liệu'],['thiet-ke','6 · Thiết kế giao diện'],['thao-tac','7 · Hướng dẫn thao tác'],['quy-tac','8 · Quy tắc & bảo mật'],['hoan-thien','9 · Mức độ hoàn thiện'],['chay-local','10 · Chạy & triển khai']];
+$('#side').innerHTML='<div class="grp">Mục lục</div>'+SECTIONS.map(([i,t])=>`<a href="#${i}" data-s="${i}">${t}</a>`).join('');
+
+// guards
+$('#guardFlow').innerHTML=GUARDS.map((g,i)=>`<div class="step"><div class="dot">${i+1}</div><div><div class="t">${g[0]}</div><div class="d">${g[1]}</div></div></div>`).join('');
+
+// roles + perms
+$('#roleCards').innerHTML=ROLES.map(r=>`<div class="card"><span class="pill ${ROLE[r.k].cls}">${r.t}</span><p>${r.d}</p><p class="mono" style="color:var(--muted)">${r.m}</p></div>`).join('');
+table('#permTable',PERM);
+
+// features
+let curTab='stu';
+const TABS=[['stu','Học sinh'],['tea','Giáo viên'],['adm','Quản trị'],['all','Chung']];
+function featHtml(f){
+  const [sl,sc]=ST[f.s];
+  const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+  return `<details class="feat" data-g="${f.g}"><summary><span>${f.t}</span><span class="sp"><span class="pill ${ROLE[f.r].cls}">${ROLE[f.r].label}</span><span class="pill ${sc}">${sl}</span></span></summary>
+  <div class="fbody">
+    <div class="full"><h4>Làm gì</h4><p style="margin:0">${f.what}</p></div>
+    <div><h4>Thao tác</h4><ol>${f.how.map(x=>`<li>${x}</li>`).join('')}</ol></div>
+    <div><h4>Dữ liệu đi qua</h4>${li(f.data)}</div>
+    <div><h4>API</h4>${li(f.api.map(x=>`<span class="mono">${x}</span>`))}</div>
+    <div><h4>Màn hình</h4>${li(f.pages.map(x=>`<span class="mono">${x}</span>`))}</div>
+    ${f.note?`<div class="full"><div class="note ${f.s==='ok'?'':'warn'}">${f.note}</div></div>`:''}
+  </div></details>`;
+}
+function renderFeats(){
+  $('#featTabs').innerHTML=TABS.map(([k,t])=>`<button data-k="${k}" class="${k===curTab?'on':''}">${t} <small>(${FEATS.filter(f=>f.g===k).length})</small></button>`).join('');
+  $('#featList').innerHTML=FEATS.filter(f=>f.g===curTab).map(featHtml).join('');
+  applySearch();
+}
+$('#featTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curTab=b.dataset.k;renderFeats()});
+
+// flows
+let curFlow=FLOWS[0].k;
+const KIND={web:'node web',db:'node db',cache:'node cache',ext:'node ext'};
+const KIND_L={web:'Trình duyệt / API',db:'Dữ liệu',cache:'Redis',ext:'Dịch vụ ngoài'};
+function renderFlow(){
+  $('#flowSw').innerHTML=FLOWS.map(f=>`<button data-k="${f.k}" class="${f.k===curFlow?'on':''}">${f.t}</button>`).join('');
+  const f=FLOWS.find(x=>x.k===curFlow);
+  $('#flowOut').innerHTML=`<div class="legend"><span><i style="background:var(--stu)"></i>Trình duyệt / API</span><span><i style="background:var(--adm)"></i>Ghi dữ liệu</span><span><i style="background:var(--warn)"></i>Redis</span><span><i style="background:var(--tea)"></i>Dịch vụ ngoài</span></div><div class="flow">`+
+   f.steps.map((s,i)=>`<div class="step"><div class="dot">${i+1}</div><div><div class="t">${s[0]}</div><div class="d"><span class="${KIND[s[2]]}" style="padding:1px 8px;font-size:12px">${s[1]}</span></div></div></div>`).join('')+'</div>';
+}
+$('#flowSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curFlow=b.dataset.k;renderFlow()});
+
+// how-to
+let curHow='stu';
+function renderHow(){
+  $('#howSw').innerHTML=Object.entries(HOWS).map(([k,v])=>`<button data-k="${k}" class="${k===curHow?'on':''}">${v.t}</button>`).join('');
+  $('#howOut').innerHTML='<div class="flow">'+HOWS[curHow].s.map((s,i)=>`<div class="step"><div class="dot">${i+1}</div><div><div class="t">${s[0]}</div><div class="d">${s[1]}</div></div></div>`).join('')+'</div>';
+}
+$('#howSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curHow=b.dataset.k;renderHow()});
+
+// misc
+$('#erd').innerHTML=ERD.map(g=>`<div class="grp"><h4>${g[0]}</h4><div class="tags">${g[1].split(' · ').map(x=>`<span>${x}</span>`).join('')}</div><p>${g[2]}</p></div>`).join('');
+table('#qTable',QT);
+$('#rules').innerHTML=RULES.map(r=>`<div class="card"><b>${r[0]}</b><p style="margin:6px 0 0">${r[1]}</p></div>`).join('');
+table('#rateTable',RATE);
+DONE.rows=DONE.rows.map(r=>[r[0],`<span class="pill ${ST[r[1]][1]}">${ST[r[1]][0]}</span>`,r[2],r[3]]);
+table('#doneTable',DONE);
+$('#todo').innerHTML=TODO.map(t=>`<div class="note ${t[0]==='bad'?'bad':t[0]==='warn'?'warn':''}"><b>${t[1]}</b><br>${t[2]}</div>`).join('');
+table('#envTable',ENV);
+$('#swatches').innerHTML=COLORS.map(c=>`<div class="sw1"><i style="background:var(${c[0]})"></i><b>${c[0]}</b><br><span style="color:var(--muted)">${c[1]}</span></div>`).join('');
+
+renderFeats();renderFlow();renderHow();
+
+// search
+function applySearch(){
+  const q=$('#q').value.trim().toLowerCase();
+  $$('#main mark').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+  $$('#main details.feat').forEach(d=>{
+    const hit=!q||d.textContent.toLowerCase().includes(q);
+    d.classList.toggle('hide',!hit);
+    if(q&&hit)d.open=true;
+  });
+}
+$('#q').addEventListener('input',applySearch);
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
+
+// theme + nav behaviour
+const saved=localStorage.getItem('doc-theme');
+if(saved)document.documentElement.dataset.theme=saved;
+else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';
+$('#themeBtn').onclick=()=>{const d=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=d;localStorage.setItem('doc-theme',d)};
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+$('#side').addEventListener('click',e=>{if(e.target.tagName==='A')$('#side').classList.remove('open')});
+const links=$$('#side a');
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.s===e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+$$('main section').forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
