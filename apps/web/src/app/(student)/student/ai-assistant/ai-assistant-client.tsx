@@ -2,14 +2,32 @@
 
 import type { AiAccess, AiConversation, AiMessage } from '@mathverse/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Info, User } from 'lucide-react';
+import { Bot, Info, Construction, User } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { AiMessageContent } from '@/components/shared/ai-message-content';
-import { PremiumLockCard } from '@/components/shared/lesson-content-panel';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ApiError, apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
+import { Loader } from '@/components/ui/loader';
+
+/** The assistant is not released yet. Flip to false to bring the chat (and its
+ * Premium gate) back — all of the chat code below is kept intact. */
+const AI_IN_DEVELOPMENT = true;
+
+function InDevelopmentCard() {
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl border border-dashed border-line bg-card px-6 py-12 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-bg2 text-accent-ink">
+        <Construction className="h-7 w-7" />
+      </span>
+      <h1 className="text-lg font-bold text-ink">Tính năng đang được phát triển</h1>
+      <p className="text-sm text-muted">
+        Trợ lý AI chưa sẵn sàng sử dụng. Chúng mình đang hoàn thiện và sẽ sớm ra mắt — bạn quay lại sau nhé!
+      </p>
+    </div>
+  );
+}
 
 function ThinkingBubble() {
   return (
@@ -86,13 +104,10 @@ export function AiAssistantPageClient() {
     scrollAnchorRef.current?.scrollIntoView({ block: 'end' });
   }, [messages.data, pendingUserMessage, sendMutation.isPending]);
 
-  if (access.isLoading) return <p className="text-sm text-muted">Đang tải...</p>;
+  if (AI_IN_DEVELOPMENT) return <InDevelopmentCard />;
+  if (access.isLoading) return <Loader />;
   if (access.data && !access.data.allowed) {
-    return (
-      <div className="max-w-md">
-        <PremiumLockCard />
-      </div>
-    );
+    return <InDevelopmentCard />;
   }
 
   return (
@@ -105,7 +120,7 @@ export function AiAssistantPageClient() {
       <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-card">
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
           {conversation.isLoading || messages.isLoading ? (
-            <p className="text-sm text-muted">Đang tải...</p>
+            <Loader />
           ) : messages.data?.length === 0 && !pendingUserMessage ? (
             <p className="text-sm text-muted">Hỏi trợ lý AI bất cứ điều gì về bài toán của bạn.</p>
           ) : null}
