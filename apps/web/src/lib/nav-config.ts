@@ -21,6 +21,7 @@ import {
   Newspaper,
   PenLine,
   RefreshCw,
+  Route,
   Send,
   Settings,
   ShieldAlert,
@@ -39,15 +40,13 @@ export interface NavItem {
 
 // Top-level student header nav. Lớp học is the home for class-scoped social
 // features (Chat lớp/Bài tập/Thông báo/Lịch học, as small tabs once a class
-// is picked); Bài học is purely curriculum browsing. Thành tích/Thống kê
+// is picked); Bài học is purely curriculum browsing (shown as "Lộ trình"). Thành tích/Thống kê
 // live behind the user-avatar dropdown instead — see STUDENT_MENU_EXTRA.
 export const STUDENT_NAV: NavItem[] = [
   { label: 'Tổng quan', href: '/student/dashboard', icon: LayoutDashboard },
-  { label: 'Lớp học', href: '/student/classes', icon: GraduationCap },
-  { label: 'Bài học', href: '/student/lessons', icon: FileText },
-  { label: 'Đề thi', href: '/student/exams', icon: FileText },
-  { label: 'Gói thành viên', href: '/student/membership', icon: CreditCard },
-  { label: 'Trợ lý AI', href: '/student/ai-assistant', icon: Bot },
+  { label: 'Lộ trình', href: '/student/lessons', icon: Route },
+  { label: 'Đề thi', href: '/student/exams', icon: ClipboardList },
+  { label: 'Lớp học của tôi', href: '/student/classes', icon: GraduationCap },
 ];
 
 /** Secondary student links surfaced from the user-avatar dropdown, not the main header nav. */
@@ -56,6 +55,8 @@ export const STUDENT_MENU_EXTRA: NavItem[] = [
   { label: 'Thống kê', href: '/student/statistics', icon: BarChart3 },
   { label: 'Lịch sử làm bài', href: '/student/history', icon: History },
   { label: 'Bài học đã lưu', href: '/student/bookmarks', icon: Bookmark },
+  { label: 'Gói thành viên', href: '/student/membership', icon: CreditCard },
+  { label: 'Trợ lý AI (sắp ra mắt)', href: '/student/ai-assistant', icon: Bot },
 ];
 
 export const TEACHER_NAV: NavItem[] = [
