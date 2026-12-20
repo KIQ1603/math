@@ -7,9 +7,16 @@ import { StatisticsService } from './statistics.service';
 export class StatisticsController {
   constructor(private readonly statisticsService: StatisticsService) {}
 
+  /** `lite=true` skips the per-difficulty/chapter breakdown, which has to
+   * re-grade every stored answer — the dashboard does not need it. */
   @Get('me')
-  async getMine(@CurrentUser('userId') userId: number) {
-    return this.bundle(userId, true);
+  async getMine(@CurrentUser('userId') userId: number, @Query('lite') lite?: string) {
+    return this.bundle(userId, true, lite === 'true');
+  }
+
+  @Get('me/average')
+  getMyAverage(@CurrentUser('userId') userId: number) {
+    return this.statisticsService.getSystemAverage(userId);
   }
 
   @Get('students/:id')
@@ -71,13 +78,15 @@ export class StatisticsController {
 
   /** `revealedOnly` = the student is looking at their own numbers, so exam
    * results the teacher has not published yet must stay out. */
-  private async bundle(studentId: number, revealedOnly: boolean) {
-    const [history, scoreOverTime, lessonProgress, strengthsWeaknesses] = await Promise.all([
+  private async bundle(studentId: number, revealedOnly: boolean, lite = false) {
+    const [history, lessonProgress, strengthsWeaknesses] = await Promise.all([
       this.statisticsService.getFullHistory(studentId, revealedOnly),
-      this.statisticsService.getScoreOverTime(studentId, revealedOnly),
       this.statisticsService.getLessonProgress(studentId),
-      this.statisticsService.getStrengthsWeaknesses(studentId, revealedOnly),
+      lite
+        ? Promise.resolve({ byDifficulty: [], byChapter: [] })
+        : this.statisticsService.getStrengthsWeaknesses(studentId, revealedOnly),
     ]);
+    const scoreOverTime = this.statisticsService.scoreOverTimeFrom(history);
     return { history, scoreOverTime, lessonProgress, strengthsWeaknesses };
   }
 }

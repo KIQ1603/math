@@ -97,10 +97,48 @@ export class StatisticsService {
   }
 
   async getScoreOverTime(studentId: number, revealedOnly: boolean) {
-    const history = await this.fetchAllHistory(studentId, revealedOnly);
+    return this.scoreOverTimeFrom(await this.fetchAllHistory(studentId, revealedOnly));
+  }
+
+  /** Derive the score timeline from an already-fetched history, so the bundle
+   * does not query the same three tables a second time. */
+  scoreOverTimeFrom(history: Awaited<ReturnType<StatisticsService['fetchAllHistory']>>) {
     return history
       .filter((h) => h.score !== null)
       .sort((a, b) => (a.date?.getTime() ?? 0) - (b.date?.getTime() ?? 0));
+  }
+
+  /** Average score over SYSTEM content only — practice attempts and library
+   * (hệ thống) exams. Class assignments and class-scoped exams never count.
+   * Exams whose result is hidden from the student are left out. Two AVG/COUNT
+   * aggregates, no re-grading. */
+  async getSystemAverage(studentId: number) {
+    const [practice, exam, practicedSets] = await Promise.all([
+      this.prisma.practiceAttempt.aggregate({
+        where: { studentId, score: { not: null } },
+        _sum: { score: true },
+        _count: { score: true },
+      }),
+      this.prisma.examSubmission.aggregate({
+        where: {
+          studentId,
+          status: { not: 'in_progress' },
+          score: { not: null },
+          exam: { scope: 'library', showResultImmediately: true },
+        },
+        _sum: { score: true },
+        _count: { score: true },
+      }),
+      // One row per practice set, however many times it was retried.
+      this.prisma.practiceAttempt.groupBy({ by: ['practiceSetId'], where: { studentId } }),
+    ]);
+    const count = practice._count.score + exam._count.score;
+    const sum = Number(practice._sum.score ?? 0) + Number(exam._sum.score ?? 0);
+    return {
+      average: count > 0 ? Math.round((sum / count) * 10) / 10 : null,
+      count,
+      practicedSets: practicedSets.length,
+    };
   }
 
   /** PART-level (video/lý thuyết/PDF/bài luyện tập/ví dụ) completion rollup,

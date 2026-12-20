@@ -62,6 +62,17 @@ export interface StatisticsBundle {
   strengthsWeaknesses: StrengthsWeaknesses;
 }
 
+/** Average score over SYSTEM content only: practice attempts and library
+ * (hệ thống) exams. Class assignments and class exams are excluded. */
+export interface SystemAverage {
+  /** Null until the student has at least one scored system attempt. */
+  average: number | null;
+  count: number;
+  /** Distinct practice sets the student has attempted — retries of the same
+   * set count once. */
+  practicedSets: number;
+}
+
 export interface LeaderboardEntry {
   studentId: number;
   fullName: string | null;

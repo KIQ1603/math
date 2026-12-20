@@ -8,6 +8,7 @@ import type {
   GamificationProfile,
   Grade,
   LeaderboardEntry,
+  SystemAverage,
   StatisticsBundle,
   TopicGroup,
 } from '@mathverse/shared-types';
@@ -32,6 +33,7 @@ import {
   PlayCircle,
   Star,
   Target,
+  Zap,
   Trophy,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -191,7 +193,7 @@ const QUICK_LINKS = [
   {
     href: '/student/ai-assistant',
     label: 'Trợ lý AI',
-    subtitle: 'Gợi mở từng bước',
+    subtitle: 'Đang phát triển',
     icon: Bot,
     iconBg:
       'bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-[0_6px_14px_-4px_rgba(14,165,233,0.45)]',
@@ -293,14 +295,19 @@ export default function StudentDashboardPage() {
     queryFn: () => apiClient.get<GamificationProfile>('/gamification/me'),
   });
 
+  // `lite` skips the per-difficulty breakdown, which re-grades every stored
+  // answer; accuracy comes from the cheap counters endpoint instead.
   const stats = useQuery({
-    queryKey: queryKeys.statistics.me(),
-    queryFn: () => apiClient.get<StatisticsBundle>('/statistics/me'),
+    queryKey: [...queryKeys.statistics.me(), 'lite'],
+    queryFn: () => apiClient.get<StatisticsBundle>('/statistics/me?lite=true'),
+  });
+  // Điểm TB counts system content only (practice + library exams), not class work.
+  const average = useQuery({
+    queryKey: [...queryKeys.statistics.me(), 'average'],
+    queryFn: () => apiClient.get<SystemAverage>('/statistics/me/average'),
   });
   const history = stats.data?.history ?? [];
-  const scored = history.filter((h) => h.score !== null).map((h) => h.score!);
-  const avgScoreNum =
-    scored.length > 0 ? scored.reduce((a, b) => a + b, 0) / scored.length : null;
+  const avgScoreNum = average.data?.average ?? null;
   const avgScore = avgScoreNum !== null ? avgScoreNum.toFixed(1) : '—';
 
   const classes = useQuery({
@@ -331,16 +338,6 @@ export default function StudentDashboardPage() {
   const continueGradeName = grades.data?.find((g) => g.id === continueLearning.data?.gradeId)?.name;
   const fallbackGradeId = continueLearning.data?.gradeId ?? grades.data?.[0]?.id;
   const continuePercent = Math.min(100, Math.max(0, continueChapterProgress?.percent ?? 0));
-
-  // Overall accuracy across every answered question (all grades/chapters), from
-  // the per-difficulty breakdown: weighted by how many questions each level had.
-  const difficultyRows = stats.data?.strengthsWeaknesses.byDifficulty ?? [];
-  const answeredTotal = difficultyRows.reduce((sum, r) => sum + r.total, 0);
-  const answeredCorrect = difficultyRows.reduce(
-    (sum, r) => sum + Math.round((r.correctRate / 100) * r.total),
-    0,
-  );
-  const accuracyPercent = answeredTotal > 0 ? Math.round((answeredCorrect / answeredTotal) * 100) : null;
 
   const topicGroups = useQuery({
     queryKey: ['topic-groups'],
@@ -460,38 +457,41 @@ export default function StudentDashboardPage() {
         style={{ animationDelay: '60ms' }}
       >
         <StatTile
-          icon={Target}
-          label="Tỉ lệ đúng"
-          value={accuracyPercent ?? '—'}
-          unit={accuracyPercent !== null ? '%' : undefined}
+          icon={Zap}
+          label="Điểm EXP"
+          value={gamification.data?.expTotal ?? '—'}
+          unit="EXP"
           caption={
-            answeredTotal > 0
-              ? `${answeredCorrect}/${answeredTotal} câu đã trả lời`
-              : 'Chưa trả lời câu nào'
+            gamification.data
+              ? `Kỷ lục chuỗi ${gamification.data.longestStreak} ngày`
+              : 'Tích lũy khi học và làm bài'
           }
           tint="blue"
-          progressPercent={accuracyPercent ?? undefined}
-          loading={stats.isLoading}
+          loading={gamification.isLoading}
         />
         <StatTile
           icon={CheckCircle2}
-          label="Đã làm"
-          value={history.length}
+          label="Đã luyện tập"
+          value={average.data?.practicedSets ?? '—'}
           unit="bài"
-          caption="Bài luyện & kiểm tra"
+          caption="Mỗi bài chỉ đếm một lần"
           tint="emerald"
-          progressPercent={Math.min(100, history.length * 5)}
-          loading={stats.isLoading}
+          progressPercent={Math.min(100, (average.data?.practicedSets ?? 0) * 5)}
+          loading={average.isLoading}
         />
         <StatTile
           icon={Star}
           label="Điểm TB"
           value={avgScore}
           unit="/ 10"
-          caption="Trung bình các bài chấm"
+          caption={
+            average.data && average.data.count > 0
+              ? `${average.data.count} bài luyện & đề hệ thống`
+              : 'Luyện tập & đề thi hệ thống'
+          }
           tint="amber"
           progressPercent={avgScoreNum !== null ? avgScoreNum * 10 : undefined}
-          loading={stats.isLoading}
+          loading={average.isLoading}
         />
       </div>
 
